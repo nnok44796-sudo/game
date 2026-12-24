@@ -462,9 +462,6 @@ function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
   let lungeX = 0, bodyLean = 0, swordAngle = 0.72, torsoDrop = 0;
   let armAngle = 0.25, elbowBend = 0.35, twoHanded = false;
   let lThighA = 0.14, lShinA = 0.05, rThighA = -0.18, rShinA = 0.08;
-  if (isParry) {
-    bodyLean = -0.2; torsoDrop = 4; armAngle = 0.85; elbowBend = -1.25; swordAngle = -1.35; twoHanded = true;
-    lThighA = 0.55; lShinA = 0.45; rThighA = -0.52; rShinA = 0.35;
     if (isParry) {
     bodyLean = -0.2; torsoDrop = 4; armAngle = 0.85; elbowBend = -1.25; swordAngle = -1.35; twoHanded = true;
     lThighA = 0.55; lShinA = 0.45; rThighA = -0.52; rShinA = 0.35;
