@@ -219,7 +219,7 @@
   <div id="start-screen" class="overlay">
     <h1>ASHEN BLADE</h1>
     <div class="subtitle">Хроники холодной луны</div>
-    <button class="btn" id="start-btn">Начать путь</button>
+    <button class="btn" id="start-btn" onclick="startGame()">Начать путь</button>
     <div class="controls-grid">
       <div><span class="key">A</span><span class="key">D</span> или <span class="key">←</span><span class="key">→</span> Бег</div>
       <div><span class="key">SPACE</span> Прыжок / Двойной прыжок</div>
@@ -231,7 +231,7 @@
   <div id="end-screen" class="overlay hidden">
     <h1 id="end-title">ПАЛ В ТЕМНОТЕ</h1>
     <div class="subtitle" id="end-sub">Пепел развеялся по ветру</div>
-    <button class="btn" id="restart-btn">Возродиться</button>
+    <button class="btn" id="restart-btn" onclick="startGame()">Возродиться</button>
   </div>
 </div>
 
@@ -365,8 +365,8 @@ const player = {
       this.dashCooldown = 36;
       this.invuln = 16;
       this.vy = 0;
-      this.vx = this.facing * 17;
-     AudioEngine.dash();
+this.vx = this.facing * 17;
+AudioEngine.dash();
 spawnParticles(this.x + this.w / 2, this.y + this.h / 2, '#7ba8e0', 16, 4.5, 25);
 }
 },
@@ -397,7 +397,7 @@ en.hurtTimer = 10;
 AudioEngine.hit();
 addShake(en.isBoss ? 7 : 5, 8);
 spawnParticles(en.x + en.w / 2, en.y + en.h / 2, '#9ec5ff', 14, 5, 26);
-addFloatingText(en.x + en.w / 2, en.y - 10, -${dmg}, '#8ab8ff');
+addFloatingText(en.x + en.w / 2, en.y - 10, '-' + dmg, '#8ab8ff');
 if (en.hp <= 0) {
 score += en.isBoss ? 500 : 100;
 spawnParticles(en.x + en.w / 2, en.y + en.h / 2, '#dce8fa', 28, 6, 38);
@@ -473,7 +473,7 @@ this.vy = -7;
 AudioEngine.hit();
 addShake(9, 14);
 spawnParticles(this.x + this.w / 2, this.y + this.h / 2, '#6ea8ff', 18, 5, 28);
-addFloatingText(this.x + this.w / 2, this.y - 12, -${amount}, '#78aaff');
+addFloatingText(this.x + this.w / 2, this.y - 12, '-' + amount, '#78aaff');
 if (this.hp <= 0) {
 endGame(false);
 }
@@ -698,7 +698,7 @@ if (rectIntersect(player, en)) {
 player.takeDamage(en.isBoss ? 24 : 15);
 }
 if (en.isBoss) {
-document.getElementById('boss-hp-fill').style.width = ${Math.max(0, (en.hp / en.maxHp) * 100)}%;
+document.getElementById('boss-hp-fill').style.width = Math.max(0, (en.hp / en.maxHp) * 100) + '%';
 }
 }
 if (currentLevel === levels.length - 1 && enemies.every(e => e.hp <= 0)) {
@@ -862,7 +862,7 @@ const alpha = arc.life / arc.maxLife;
 ctx.save();
 ctx.translate(arc.x, arc.y);
 if (arc.facing === -1) ctx.scale(-1, 1);
-ctx.strokeStyle = rgba(195, 228, 255, ${alpha});
+ctx.strokeStyle = 'rgba(195, 228, 255, ' + alpha + ')';
 ctx.shadowColor = '#7cb8ff';
 ctx.shadowBlur = 16;
 ctx.lineWidth = 10 * alpha;
@@ -898,9 +898,9 @@ if (ft.life <= 0) floatingTexts.splice(i, 1);
 ctx.globalAlpha = 1;
 }
 function updateHUD() {
-document.getElementById('hp-fill').style.width = ${(player.hp / player.maxHp) * 100}%;
-document.getElementById('stamina-fill').style.width = ${(player.stamina / player.maxStamina) * 100}%;
-document.getElementById('score-text').textContent = ОСКОЛКИ: ${score};
+document.getElementById('hp-fill').style.width = ((player.hp / player.maxHp) * 100) + '%';
+document.getElementById('stamina-fill').style.width = ((player.stamina / player.maxStamina) * 100) + '%';
+document.getElementById('score-text').textContent = 'ОСКОЛКИ: ' + score;
 }
 function gameLoop() {
 if (gameState === 'playing') {
@@ -947,12 +947,10 @@ const sub = document.getElementById('end-sub');
 endScreen.classList.remove('hidden');
 if (victory) {
 title.textContent = 'СТРАЖ ПОВЕРЖЕН';
-sub.textContent = Лунный тракт очищен • Собрано осколков: ${score};
+sub.textContent = 'Лунный тракт очищен • Собрано осколков: ' + score;
 } else {
 title.textContent = 'ПАЛ В ТЕМНОТЕ';
-sub.textContent = Пепел развеялся по ветру • Осколков: ${score};
+sub.textContent = 'Пепел развеялся по ветру • Осколков: ' + score;
 }
 }
-document.getElementById('start-btn').addEventListener('click', startGame);
-document.getElementById('restart-btn').addEventListener('click', startGame);
 requestAnimationFrame(gameLoop);
