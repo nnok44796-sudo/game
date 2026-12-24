@@ -229,7 +229,7 @@ bgmList: [],
       cur.volume = this.getTargetBgmVol();
       cur.play().catch(() => {});
     }
-    const list = ['slash1', 'slash2', 'slash3', 'hit', 'jump', 'land', 'dash', 'step'];
+    const list = ['slash1', 'slash2', 'slash3', 'hit', 'jump', 'land', 'dash', 'step', 'oni_step', 'oni_roar', 'oni_smash', 'oni_swing'];
     list.forEach(name => this.loadBuffer(name));
   },
   startTrack(idx) {
@@ -325,6 +325,23 @@ bgmList: [],
   hit() { this.play('hit', 0.85); },
   dash() { this.play('dash', 0.7); },
   step() { this.play('step', 0.32, 0.92 + Math.random() * 0.16); },
+  oniStep() {
+  if (this.buffers['oni_step'] && this.buffers['oni_step'] !== 'loading') this.play('oni_step', 0.75, 0.92 + Math.random() * 0.14);
+  else this.tone(68, 'triangle', 0.16, 0.12, 32);
+},
+oniRoar() {
+  if (this.buffers['oni_roar'] && this.buffers['oni_roar'] !== 'loading') this.play('oni_roar', 0.85);
+  else this.tone(95, 'sawtooth', 0.45, 0.14, 42);
+},
+oniSmash() {
+  if (this.buffers['oni_smash'] && this.buffers['oni_smash'] !== 'loading') this.play('oni_smash', 0.9);
+  else this.tone(58, 'square', 0.28, 0.16, 26);
+},
+oniSwing() {
+  if (this.buffers['oni_swing'] && this.buffers['oni_swing'] !== 'loading') this.play('oni_swing', 0.8);
+  else this.tone(140, 'triangle', 0.2, 0.11, 55);
+},
+
   coin() { this.tone(780, 'square', 0.14, 0.08, 1200); }
 };
 function hoverBtnFx(el) {
@@ -781,8 +798,9 @@ function getEnemySprite(isArcher, isHurt) {
 }
 function drawOniBoss(en) {
   const x = Math.round(en.x), y = Math.round(en.y);
-  const s = 1.85; // В ~2.2 раза выше игрока (высота ~98 px)
+  const s = 1.95;
   const isHurt = en.hurt > 0;
+  const isIntro = (en.introT || 0) > 0;
   const isStun = en.stun > 0;
   const isAir = !en.grounded;
   const isRun = en.grounded && Math.abs(en.vx) > 0.35;
@@ -791,11 +809,10 @@ function drawOniBoss(en) {
   const isRushing = (en.rushT || 0) > 0;
   const isSwing = en.shootCd > 48 && !isWarn && !isRecover && !isRushing;
 
-  // Вторая фаза (< 50% HP): темная алая аура ярости вокруг тела
   if (en.phase2 && !isHurt) {
-    const auraR = 56 + Math.round(Math.sin(globalTick * 0.25) * 6);
-    const ag = ctx.createRadialGradient(x + en.w / 2, y + en.h / 2, 10, x + en.w / 2, y + en.h / 2, auraR);
-    ag.addColorStop(0, 'rgba(220, 38, 38, 0.36)');
+    const auraR = 64 + Math.round(Math.sin(globalTick * 0.25) * 6);
+    const ag = ctx.createRadialGradient(x + en.w / 2, y + en.h / 2, 12, x + en.w / 2, y + en.h / 2, auraR);
+    ag.addColorStop(0, 'rgba(220, 38, 38, 0.38)');
     ag.addColorStop(0.65, 'rgba(127, 29, 29, 0.16)');
     ag.addColorStop(1, 'rgba(127, 29, 29, 0)');
     ctx.fillStyle = ag;
@@ -803,237 +820,218 @@ function drawOniBoss(en) {
   }
 
   const pal = isHurt
-    ? { skinD: '#ffffff', skinM: '#ffffff', skinH: '#ffffff', hair: '#ffffff', horn: '#ffffff', fur: '#ffffff', furHi: '#ffffff', iron: '#ffffff', silver: '#ffffff', dark: '#e2e8f0' }
-    : { skinD: '#5c0e0e', skinM: '#991b1b', skinH: '#dc2626', hair: '#090b10', horn: '#fef08a', fur: '#b45309', furHi: '#f59e0b', iron: '#1e293b', silver: '#cbd5e1', dark: '#05070c' };
+    ? { skinD: '#ffffff', skinM: '#ffffff', skinH: '#ffffff', skinBright: '#ffffff', hair: '#ffffff', horn: '#ffffff', fur: '#ffffff', furHi: '#ffffff', iron: '#ffffff', silver: '#ffffff', dark: '#e2e8f0' }
+    : { skinD: '#4c0808', skinM: '#881313', skinH: '#c81e1e', skinBright: '#ef4444', hair: '#090b10', horn: '#fef08a', fur: '#d97706', furHi: '#facc15', iron: '#1e293b', silver: '#cbd5e1', dark: '#05070c' };
 
-  let bodyLean = 0.08, torsoDrop = 0, clubAngle = -0.85;
-  let armAngle = -0.35, elbowBend = 0.65, twoHanded = false;
-  let lThighA = 0.24, lShinA = 0.05, rThighA = -0.24, rShinA = 0.08;
+  let bodyLean = 0.06, torsoDrop = 0, clubAngle = -0.82;
+  let armAngle = -0.25, elbowBend = 0.55, twoHanded = false;
+  let lThighA = 0.34, lShinA = -0.08, rThighA = -0.34, rShinA = 0.08;
 
-  if (isStun) {
-    bodyLean = 0.56; torsoDrop = 6; armAngle = 0.35; elbowBend = 0.2; clubAngle = 1.45;
-    lThighA = 0.45; lShinA = 0.35; rThighA = -0.35; rShinA = 0.4;
+  if (isIntro) {
+    if (en.introT > 55) {
+      bodyLean = 0.45; torsoDrop = 7; armAngle = -0.3; elbowBend = 0.6; clubAngle = -0.5;
+      lThighA = 0.75; lShinA = 0.35; rThighA = -0.65; rShinA = 0.35;
+    } else {
+      bodyLean = -0.22; torsoDrop = -1; armAngle = -2.6; elbowBend = 0.25; clubAngle = -1.9;
+      lThighA = 0.38; lShinA = -0.05; rThighA = -0.38; rShinA = 0.05;
+    }
+  } else if (isStun) {
+    bodyLean = 0.52; torsoDrop = 6; armAngle = 0.35; elbowBend = 0.2; clubAngle = 1.45;
+    lThighA = 0.48; lShinA = 0.25; rThighA = -0.38; rShinA = 0.3;
   } else if (isRecover) {
-    // Палица застряла в земле после Overhead Smash (окно для атаки игрока)
-    bodyLean = 0.65; torsoDrop = 7; armAngle = 1.25; elbowBend = 0.1; clubAngle = 1.48; twoHanded = true;
-    lThighA = 0.85; lShinA = 0.25; rThighA = -0.75; rShinA = -0.35;
+    bodyLean = 0.62; torsoDrop = 7; armAngle = 1.25; elbowBend = 0.1; clubAngle = 1.48; twoHanded = true;
+    lThighA = 0.85; lShinA = 0.15; rThighA = -0.75; rShinA = -0.25;
   } else if (isRushing) {
-    // Свирепый таран: рога и плечо опущены вперед
     const cyc = en.anim * 0.42;
-    bodyLean = 0.72; torsoDrop = 5 + Math.abs(Math.sin(cyc)) * 2;
+    bodyLean = 0.68; torsoDrop = 5 + Math.abs(Math.sin(cyc)) * 2;
     armAngle = -0.45; elbowBend = 0.85; clubAngle = 2.95;
-    lThighA = Math.sin(cyc) * 0.95 + 0.2; lShinA = -0.25;
-    rThighA = Math.sin(cyc + Math.PI) * 0.95 + 0.2; rShinA = -0.25;
+    lThighA = Math.sin(cyc) * 0.9 + 0.25; lShinA = -0.25;
+    rThighA = Math.sin(cyc + Math.PI) * 0.9 + 0.25; rShinA = -0.25;
   } else if (isWarn) {
     if (en.atkType === 0 || en.atkType === 3) {
-      // Атака 1 (Overhead) и Атака 4 (Ground Slam): занос Канабо двумя руками над головой
-      bodyLean = -0.32; torsoDrop = 2; armAngle = -2.75; elbowBend = 0.3; clubAngle = -2.15; twoHanded = true;
-      lThighA = 0.42; lShinA = 0.35; rThighA = -0.42; rShinA = 0.25;
+      bodyLean = -0.28; torsoDrop = 2; armAngle = -2.75; elbowBend = 0.3; clubAngle = -2.15; twoHanded = true;
+      lThighA = 0.46; lShinA = 0.25; rThighA = -0.46; rShinA = 0.2;
     } else if (en.atkType === 1) {
-      // Атака 2 (Таран): низкий присед, рога вперед
-      bodyLean = 0.58; torsoDrop = 7; armAngle = -0.4; elbowBend = 0.8; clubAngle = 2.9;
-      lThighA = 0.95; lShinA = 0.45; rThighA = -0.75; rShinA = 0.35;
+      bodyLean = 0.55; torsoDrop = 7; armAngle = -0.4; elbowBend = 0.8; clubAngle = 2.9;
+      lThighA = 0.95; lShinA = 0.35; rThighA = -0.75; rShinA = 0.25;
     } else {
-      // Атака 3 (Sweeping Cleave): широкий разворот корпуса для горизонтального замаха
-      bodyLean = -0.22; torsoDrop = 3; armAngle = -1.35; elbowBend = 0.85; clubAngle = 2.75;
-      lThighA = 0.5; lShinA = 0.3; rThighA = -0.45; rShinA = 0.2;
+      bodyLean = -0.2; torsoDrop = 3; armAngle = -1.35; elbowBend = 0.85; clubAngle = 2.75;
+      lThighA = 0.52; lShinA = 0.22; rThighA = -0.48; rShinA = 0.18;
     }
   } else if (isSwing) {
     if (en.atkType === 2) {
-      // Размашистый горизонтальный удар с шагом
-      bodyLean = 0.38; torsoDrop = 4; armAngle = 1.52; elbowBend = 0.05; clubAngle = 0.06;
+      bodyLean = 0.36; torsoDrop = 4; armAngle = 1.52; elbowBend = 0.05; clubAngle = 0.06;
     } else {
-      bodyLean = 0.58; torsoDrop = 6; armAngle = 1.32; elbowBend = 0.08; clubAngle = 1.42; twoHanded = true;
+      bodyLean = 0.55; torsoDrop = 6; armAngle = 1.32; elbowBend = 0.08; clubAngle = 1.42; twoHanded = true;
     }
-    lThighA = 0.88; lShinA = 0.22; rThighA = -0.82; rShinA = -0.45;
+    lThighA = 0.88; lShinA = 0.15; rThighA = -0.82; rShinA = -0.35;
   } else if (isAir) {
-    bodyLean = 0.22; torsoDrop = -1; armAngle = -1.9; elbowBend = 0.45; clubAngle = -1.6;
+    bodyLean = 0.2; torsoDrop = -1; armAngle = -1.9; elbowBend = 0.45; clubAngle = -1.6;
     lThighA = 0.85; lShinA = -0.25; rThighA = -0.25; rShinA = -0.45;
   } else if (isRun) {
-    // Тяжелая, переваливающаяся поступь великана
     const cyc = en.anim * 0.15;
     const s1 = Math.sin(cyc), c1 = Math.cos(cyc);
     const s2 = Math.sin(cyc + Math.PI), c2 = Math.cos(cyc + Math.PI);
-    bodyLean = 0.26 + Math.sin(cyc * 2) * 0.05;
-    torsoDrop = Math.abs(s1) * 2.4 + 1;
-    armAngle = -0.25 + s1 * 0.18; elbowBend = 0.72; clubAngle = -0.75 + s1 * 0.14;
-    lThighA = s1 * 0.72 + 0.15; lShinA = c1 > 0 ? lThighA - c1 * 1.15 : lThighA - 0.1;
-    rThighA = s2 * 0.72 + 0.15; rShinA = c2 > 0 ? rThighA - c2 * 1.15 : rThighA - 0.1;
+    bodyLean = 0.22 + Math.sin(cyc * 2) * 0.06;
+    torsoDrop = Math.abs(s1) * 2.6 + 1;
+    armAngle = -0.2 + s1 * 0.18; elbowBend = 0.65; clubAngle = -0.75 + s1 * 0.14;
+    lThighA = s1 * 0.65 + 0.25; lShinA = c1 > 0 ? lThighA - c1 * 1.05 : lThighA - 0.15;
+    rThighA = s2 * 0.65 - 0.15; rShinA = c2 > 0 ? rThighA - c2 * 1.05 : rThighA + 0.15;
   } else {
     torsoDrop = Math.sin(en.anim * 0.06) * 1.1;
-    clubAngle = -0.85 + Math.sin(en.anim * 0.06) * 0.06;
+    clubAngle = -0.82 + Math.sin(en.anim * 0.06) * 0.06;
   }
 
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
-  if (en.facing === -1) { ctx.translate(30, 0); ctx.scale(-1, 1); }
+  if (en.facing === -1) { ctx.translate(32, 0); ctx.scale(-1, 1); }
 
-  const hipX = 15, hipY = 31 + torsoDrop;
-  const shoulderX = hipX + Math.sin(bodyLean) * 15, shoulderY = hipY - Math.cos(bodyLean) * 15;
-  const headX = shoulderX + Math.sin(bodyLean * 0.8) * 5, headY = shoulderY - Math.cos(bodyLean * 0.8) * 5;
+  const hipX = 16, hipY = 30 + torsoDrop;
+  const shoulderX = hipX + Math.sin(bodyLean) * 14, shoulderY = hipY - Math.cos(bodyLean) * 14;
+  const headX = shoulderX + Math.sin(bodyLean * 0.75) * 4, headY = shoulderY - Math.cos(bodyLean * 0.75) * 4;
 
-  // 1. Могучие ноги с рельефными икрами, стальными браслетами на лодыжках и сандалиями гэта
-  const thighLen = 11, shinLen = 10;
+  const thighLen = 10, shinLen = 9;
   const drawOniLeg = (offX, tA, sA, back) => {
     const hx = hipX + offX, hy = hipY;
     const kx = hx + Math.sin(tA) * thighLen, ky = hy + Math.cos(tA) * thighLen;
     const fx = kx + Math.sin(sA) * shinLen, fy = ky + Math.cos(sA) * shinLen;
-    // Голень и икроножная мышца
-    drawPixelLimb(kx, ky, fx, fy, 3.0, 2.1, back ? pal.skinD : pal.skinM, pal.skinH, pal.dark);
-    // Массивный серебряный браслет на лодыжке
-    px(fx - 2, fy - 3, 5, 2, pal.silver);
-    px(fx - 2, fy - 2, 5, 1, '#64748b');
-    // Деревянные гэта
-    px(fx - 2, fy, 7, 2, '#451a03');
-    // Бедро с квадрицепсом
-    drawPixelLimb(hx, hy, kx, ky, 4.4, 3.4, back ? pal.skinD : pal.skinM, pal.skinH, pal.dark);
+    drawPixelLimb(kx, ky, fx, fy, 3.8, 2.7, back ? pal.skinD : pal.skinM, pal.skinH, pal.dark);
+    px(fx - 3, fy - 3, 7, 2, pal.silver);
+    px(fx - 3, fy - 2, 7, 1, '#64748b');
+    px(fx - 3, fy, 8, 2, '#451a03');
+    drawPixelLimb(hx, hy, kx, ky, 5.4, 4.4, back ? pal.skinD : pal.skinM, pal.skinH, pal.dark);
+    if (!back) px(hx + 1, hy + 2, 3, 5, pal.skinBright);
   };
-  drawOniLeg(-2, rThighA, rShinA, true);
-  drawOniLeg(2, lThighA, lShinA, false);
+  drawOniLeg(-4, rThighA, rShinA, true);
+  drawOniLeg(4, lThighA, lShinA, false);
 
-  // 2. Перекачанный анатомический торс (широчайшие мышцы, грудь, кубики пресса с тенями и бликами)
-  drawPixelPoly([
-    [hipX - 5, hipY + 1],
-    [shoulderX - 8, shoulderY + 1],
-    [shoulderX - 4, shoulderY - 3],
-    [shoulderX + 6, shoulderY - 3],
-    [shoulderX + 8, shoulderY + 2],
-    [hipX + 5, hipY + 1]
-  ], pal.skinM, pal.dark);
-  // Рельеф грудных мышц и мышц спины
-  drawPixelPoly([[shoulderX - 1, shoulderY], [shoulderX + 7, shoulderY], [shoulderX + 6, shoulderY + 5], [shoulderX - 1, shoulderY + 5]], pal.skinH, null);
-  px(shoulderX + 3, shoulderY + 1, 1, 4, pal.skinD); // линия между грудными мышцами
-  // Рельеф пресса (3 ряда кубиков с тенью)
-  for (let ab = 0; ab < 3; ab++) {
-    const ay = shoulderY + 6 + ab * 3;
-    px(hipX, ay, 4, 2, pal.skinH);
-    px(hipX - 1, ay + 2, 5, 1, pal.skinD);
-  }
-
-  // 3. Рваная тигровая набедренная повязка (фундоси) с зубчатым краем и толстым золотым поясом-верёвкой
-  drawPixelPoly([
-    [hipX - 6, hipY - 2],
-    [hipX + 6, hipY - 2],
-    [hipX + 8, hipY + 6],
-    [hipX + 5, hipY + 4],
-    [hipX + 3, hipY + 8],
-    [hipX, hipY + 5],
-    [hipX - 3, hipY + 8],
-    [hipX - 6, hipY + 5]
-  ], pal.fur, pal.dark);
-  // Блики меха и тигровые чёрные полосы
-  px(hipX - 4, hipY, 3, 2, pal.furHi);
-  px(hipX + 2, hipY + 1, 3, 2, pal.furHi);
-  px(hipX - 5, hipY + 2, 3, 1, pal.dark);
-  px(hipX + 1, hipY + 3, 4, 1, pal.dark);
-  px(hipX - 2, hipY + 5, 2, 2, pal.dark);
-  // Толстый витой жёлтый пояс-верёвка с узлом спереди
-  drawPixelLimb(hipX - 6, hipY - 2, hipX + 6, hipY - 2, 1.6, 1.6, '#eab308', '#fef08a', pal.dark);
-  px(hipX + 3, hipY - 3, 4, 4, '#facc15');
-  px(hipX + 4, hipY - 2, 2, 2, '#a16207');
-
-  // 4. Задняя массивная рука с бицепсом и серебряным браслетом
-  const elbX = shoulderX + Math.sin(armAngle) * 7, elbY = shoulderY + Math.cos(armAngle) * 7;
+  const backShX = shoulderX - 7, backShY = shoulderY + 1;
+  const elbX = shoulderX + 6 + Math.sin(armAngle) * 7, elbY = shoulderY + 1 + Math.cos(armAngle) * 7;
   const handX = elbX + Math.sin(armAngle + elbowBend) * 7, handY = elbY + Math.cos(armAngle + elbowBend) * 7;
   if (twoHanded) {
-    drawPixelLimb(shoulderX - 3, shoulderY + 1, handX - 2, handY - 1, 3.2, 2.5, pal.skinD, pal.skinM, pal.dark);
-    px(handX - 3, handY - 2, 3, 2, pal.silver);
+    drawPixelLimb(backShX, backShY, handX - 2, handY - 1, 4.2, 3.0, pal.skinD, pal.skinM, pal.dark);
   } else {
-    const bElbX = shoulderX - 4, bElbY = shoulderY + 6;
-    const bHandX = hipX - 3, bHandY = hipY + 4;
-    drawPixelLimb(shoulderX - 3, shoulderY + 1, bElbX, bElbY, 3.4, 2.8, pal.skinD, pal.skinM, pal.dark);
-    drawPixelLimb(bElbX, bElbY, bHandX, bHandY, 2.8, 2.2, pal.skinD, null, pal.dark);
-    px(bHandX - 2, bHandY - 2, 4, 2, pal.silver);
+    const bElbX = backShX - 4, bElbY = backShY + 6;
+    const bHandX = hipX - 8, bHandY = hipY + 5;
+    drawPixelLimb(backShX, backShY, bElbX, bElbY, 4.6, 3.8, pal.skinD, pal.skinM, pal.dark);
+    drawPixelLimb(bElbX, bElbY, bHandX, bHandY, 3.8, 3.0, pal.skinD, null, pal.dark);
+    px(bHandX - 2, bHandY - 2, 5, 2, pal.silver);
   }
 
-  // 5. Звериная голова Они: дикая лохматая грива, густая борода вокруг пасти, нахмуренные брови, клыки и изогнутые рога
-  const hairWave = Math.sin(en.anim * 0.14) * 2;
-  // Задняя лохматая грива (зубчатые пряди)
   drawPixelPoly([
-    [headX - 2, headY - 7],
-    [headX - 9, headY - 8 + hairWave],
-    [headX - 13, headY - 3],
-    [headX - 10, headY + 1 - hairWave],
-    [headX - 13, headY + 6],
-    [headX - 8, headY + 9],
+    [hipX - 8, hipY + 1],
+    [shoulderX - 12, shoulderY + 2],
+    [shoulderX - 8, shoulderY - 4],
+    [shoulderX + 8, shoulderY - 4],
+    [shoulderX + 12, shoulderY + 2],
+    [hipX + 8, hipY + 1]
+  ], pal.skinM, pal.dark);
+  drawPixelPoly([[shoulderX - 7, shoulderY - 1], [shoulderX, shoulderY - 1], [shoulderX - 1, shoulderY + 5], [shoulderX - 8, shoulderY + 4]], pal.skinH, null);
+  drawPixelPoly([[shoulderX + 2, shoulderY - 1], [shoulderX + 10, shoulderY - 1], [shoulderX + 9, shoulderY + 5], [shoulderX + 2, shoulderY + 5]], pal.skinH, null);
+  px(shoulderX - 5, shoulderY, 3, 2, pal.skinBright);
+  px(shoulderX + 4, shoulderY, 4, 2, pal.skinBright);
+  px(shoulderX + 1, shoulderY - 1, 1, 14, pal.skinD);
+  for (let ab = 0; ab < 3; ab++) {
+    const ay = shoulderY + 6 + ab * 3;
+    px(hipX - 4, ay, 4, 2, pal.skinH);
+    px(hipX + 2, ay, 5, 2, pal.skinH);
+    px(hipX - 5, ay + 2, 12, 1, pal.skinD);
+  }
+
+  drawPixelPoly([
+    [hipX - 9, hipY - 2],
+    [hipX + 9, hipY - 2],
+    [hipX + 10, hipY + 7],
+    [hipX + 6, hipY + 5],
+    [hipX + 3, hipY + 8],
+    [hipX, hipY + 6],
+    [hipX - 4, hipY + 8],
+    [hipX - 8, hipY + 6]
+  ], pal.fur, pal.dark);
+  px(hipX - 7, hipY, 5, 2, pal.furHi);
+  px(hipX + 3, hipY + 1, 5, 2, pal.furHi);
+  px(hipX - 7, hipY + 3, 4, 1, pal.dark);
+  px(hipX + 4, hipY + 3, 4, 1, pal.dark);
+  px(hipX - 1, hipY + 4, 3, 1, pal.dark);
+  drawPixelLimb(hipX - 9, hipY - 2, hipX + 9, hipY - 2, 1.8, 1.8, '#eab308', '#fef08a', pal.dark);
+  px(hipX + 2, hipY - 3, 5, 4, '#facc15');
+  px(hipX + 3, hipY - 2, 3, 2, '#a16207');
+
+  const hairWave = Math.sin(en.anim * 0.14) * 2;
+  drawPixelPoly([
+    [headX - 3, headY - 8],
+    [headX - 11, headY - 9 + hairWave],
+    [headX - 15, headY - 3],
+    [headX - 12, headY + 2 - hairWave],
+    [headX - 14, headY + 7],
+    [headX - 8, headY + 10],
     [headX - 3, headY + 7]
   ], pal.hair, pal.dark);
 
-  // Рельефный череп и скулы Они (не квадрат!)
   drawPixelPoly([
-    [headX - 3, headY - 5],
-    [headX + 3, headY - 5],
-    [headX + 6, headY - 1],
-    [headX + 5, headY + 4],
+    [headX - 4, headY - 5],
+    [headX + 4, headY - 5],
+    [headX + 7, headY - 1],
+    [headX + 6, headY + 4],
     [headX, headY + 5],
-    [headX - 4, headY + 3]
+    [headX - 5, headY + 3]
   ], pal.skinM, pal.dark);
-  // Скула и надбровная дуга
-  px(headX + 2, headY - 1, 3, 2, pal.skinH);
-  // Густая чёрная борода и бакенбарды вокруг пасти
+  px(headX + 2, headY - 1, 4, 2, pal.skinH);
   drawPixelPoly([
-    [headX - 4, headY + 1],
+    [headX - 5, headY + 1],
     [headX - 1, headY + 1],
     [headX + 1, headY + 4],
-    [headX + 4, headY + 4],
+    [headX + 5, headY + 4],
     [headX + 2, headY + 6],
-    [headX - 3, headY + 6]
+    [headX - 4, headY + 6]
   ], pal.hair, null);
 
-  // Широкий звериный оскал и длинные изогнутые белые клыки
-  px(headX + 1, headY + 2, 4, 2, '#2a0404');
-  px(headX + 1, headY + 1, 1, 3, '#ffffff'); // нижний/верхний клык
-  px(headX + 4, headY + 1, 1, 3, '#ffffff'); // передний клык
-  px(headX + 2, headY + 2, 2, 1, '#fca5a5'); // зубы
+  px(headX + 1, headY + 2, 5, 2, '#2a0404');
+  px(headX + 1, headY + 1, 1, 3, '#ffffff');
+  px(headX + 5, headY + 1, 1, 3, '#ffffff');
+  px(headX + 2, headY + 2, 3, 1, '#fca5a5');
 
-  // Нахмуренные чёрные брови и светящиеся яростные глаза
-  drawPixelLimb(headX, headY - 3, headX + 5, headY - 2, 1.0, 0.8, pal.hair, null, null);
-  const eyeCol = (isWarn || isRushing || en.phase2) ? '#ffffff' : '#facc15';
+  drawPixelLimb(headX, headY - 3, headX + 6, headY - 2, 1.1, 0.9, pal.hair, null, null);
+  const eyeCol = (isWarn || isRushing || en.phase2 || isIntro) ? '#ffffff' : '#facc15';
   px(headX + 2, headY - 2, 2, 1, eyeCol);
-  if ((isWarn || isRushing || en.phase2) && !isHurt) {
-px(headX + 1, headY - 2, 6, 1, 'rgba(250, 204, 21, 0.75)');
-}
-// Два острых изогнутых рога с тёмным основанием и светлым остриём
-drawPixelPoly([[headX + 1, headY - 4], [headX + 3, headY - 8], [headX + 6, headY - 12], [headX + 4, headY - 7], [headX + 3, headY - 4]], pal.horn, pal.dark);
-drawPixelPoly([[headX - 2, headY - 4], [headX - 3, headY - 8], [headX - 1, headY - 11], [headX - 1, headY - 7], [headX, headY - 4]], pal.horn, pal.dark);
-px(headX + 1, headY - 5, 2, 2, '#78350f'); // тёмное основание рога
-px(headX - 2, headY - 5, 2, 2, '#78350f');
-// 6. Ведущая перекачанная рука (огромный бицепс, предплечье, серебряный браслет на запястье)
-drawPixelLimb(shoulderX + 2, shoulderY + 1, elbX, elbY, 4.0, 3.2, pal.skinM, pal.skinH, pal.dark);
-drawPixelLimb(elbX, elbY, handX, handY, 3.4, 2.5, pal.skinM, pal.skinH, pal.dark);
-// Серебряный браслет на запястье
-px(handX - 2, handY - 2, 4, 2, pal.silver);
-px(handX - 2, handY - 1, 4, 1, '#64748b');
-// 7. Огромная коническая железная палица КАНАБО с длинной обмотанной рукоятью и крупными шипами
-const gripX = handX - Math.cos(clubAngle) * 6, gripY = handY - Math.sin(clubAngle) * 6;
+  if ((isWarn || isRushing || en.phase2 || isIntro) && !isHurt) {
+    px(headX + 1, headY - 2, 7, 1, 'rgba(250, 204, 21, 0.8)');
+  }
+
+  drawPixelPoly([[headX + 1, headY - 4], [headX + 4, headY - 9], [headX + 7, headY - 13], [headX + 5, headY - 8], [headX + 4, headY - 4]], pal.horn, pal.dark);
+  drawPixelPoly([[headX - 2, headY - 4], [headX - 4, headY - 9], [headX - 1, headY - 12], [headX - 1, headY - 8], [headX, headY - 4]], pal.horn, pal.dark);
+  px(headX + 1, headY - 5, 2, 2, '#78350f');
+  px(headX - 2, headY - 5, 2, 2, '#78350f');
+
+  const frontShX = shoulderX + 6, frontShY = shoulderY + 1;
+  drawPixelLimb(frontShX, frontShY, elbX, elbY, 5.2, 4.2, pal.skinM, pal.skinH, pal.dark);
+  px(frontShX - 2, frontShY - 2, 5, 4, pal.skinBright);
+  drawPixelLimb(elbX, elbY, handX, handY, 4.2, 3.2, pal.skinM, pal.skinH, pal.dark);
+  px(handX - 2, handY - 2, 5, 2, pal.silver);
+  px(handX - 2, handY - 1, 5, 1, '#64748b');
+ const gripX = handX - Math.cos(clubAngle) * 6, gripY = handY - Math.sin(clubAngle) * 6;
 const shaftEndX = handX + Math.cos(clubAngle) * 10, shaftEndY = handY + Math.sin(clubAngle) * 10;
-const clubEndX = handX + Math.cos(clubAngle) * 34, clubEndY = handY + Math.sin(clubAngle) * 34;
-// Длинная обмотанная рукоять с золотым кольцом-навершием
-drawPixelLimb(gripX, gripY, shaftEndX, shaftEndY, 1.8, 2.2, '#78350f', '#d97706', pal.dark);
+const clubEndX = handX + Math.cos(clubAngle) * 35, clubEndY = handY + Math.sin(clubAngle) * 35;
+drawPixelLimb(gripX, gripY, shaftEndX, shaftEndY, 2.0, 2.4, '#78350f', '#d97706', pal.dark);
 px(gripX - 1, gripY - 1, 3, 3, '#eab308');
-// Расширяющийся к концу массивный железный ствол палицы
-drawPixelLimb(shaftEndX, shaftEndY, clubEndX, clubEndY, 2.6, 4.8, pal.iron, '#64748b', pal.dark);
-// Крупные стальные шипы по обеим сторонам и на торце Канабо
+drawPixelLimb(shaftEndX, shaftEndY, clubEndX, clubEndY, 2.8, 5.2, pal.iron, '#64748b', pal.dark);
 const nx = -Math.sin(clubAngle), ny = Math.cos(clubAngle);
-for (let k = 12; k <= 32; k += 5) {
-const progress = (k - 10) / 24;
-const halfW = 2.6 + progress * 2.2;
+for (let k = 12; k <= 33; k += 5) {
+const progress = (k - 10) / 25;
+const halfW = 2.8 + progress * 2.4;
 const sx = handX + Math.cos(clubAngle) * k, sy = handY + Math.sin(clubAngle) * k;
-// Верхний шип
 drawPixelPoly([
 [sx + nx * halfW, sy + ny * halfW],
-[sx + nx * (halfW + 3.2), sy + ny * (halfW + 3.2)],
+[sx + nx * (halfW + 3.4), sy + ny * (halfW + 3.4)],
 [sx + nx * halfW + Math.cos(clubAngle) * 2, sy + ny * halfW + Math.sin(clubAngle) * 2]
 ], pal.silver, pal.dark);
-// Нижний шип
 drawPixelPoly([
 [sx - nx * halfW, sy - ny * halfW],
-[sx - nx * (halfW + 3.2), sy - ny * (halfW + 3.2)],
+[sx - nx * (halfW + 3.4), sy - ny * (halfW + 3.4)],
 [sx - nx * halfW + Math.cos(clubAngle) * 2, sy - ny * halfW + Math.sin(clubAngle) * 2]
 ], pal.silver, pal.dark);
 }
-// Центральный шип на навершии палицы
 px(clubEndX + Math.cos(clubAngle) * 2 - 1, clubEndY + Math.sin(clubAngle) * 2 - 1, 3, 3, pal.silver);
 ctx.restore();
 if (isStun) {
@@ -1041,7 +1039,7 @@ const stX = x + Math.round(en.w / 2 + Math.sin(globalTick * 0.25) * 10);
 px(stX, y - 12, 3, 3, '#facc15');
 px(x + Math.round(en.w / 2 - Math.sin(globalTick * 0.25) * 10), y - 12, 3, 3, '#fef08a');
 }
-const barW = 58;
+const barW = 64;
 const barX = x + Math.round((en.w - barW) / 2);
 const barY = y - 14;
 px(barX - 1, barY - 1, barW + 2, 4, '#05080f');
@@ -1479,9 +1477,9 @@ if (isBossStage) {
     { x: 890, y: 250, kind: 'pillar' }
   );
     enemies.push({
-    x: 740, y: 150, startX: 480, patrol: 360, w: 56, h: 98,
-    vx: 0, vy: 0, hp: 520 + num * 90, maxHp: 520 + num * 90,
-    boss: true, oni: true, atkType: 0, phase2: false, recoverT: 0, rushT: 0,
+    x: 740, y: 20, startX: 480, patrol: 360, w: 68, h: 102,
+    vx: 0, vy: 2, hp: 520 + num * 90, maxHp: 520 + num * 90,
+    boss: true, oni: true, introT: 85, atkType: 0, phase2: false, recoverT: 0, rushT: 0,
     facing: -1, hurt: 0, stun: 0, atkWarn: 0, shootCd: 60, anim: 0
   });
   gate = null; document.getElementById('boss-hud').classList.remove('hidden');
@@ -1573,6 +1571,31 @@ function updateEnemies() {
 
   for (const en of enemies) {
     if (en.hp <= 0) continue;
+
+    if (en.boss && en.introT > 0) {
+      en.introT--;
+      en.anim++;
+      const wasAir = !en.grounded;
+      en.vy += 0.35;
+      en.y += en.vy;
+      for (const p of platforms) {
+        if (p.type !== 'bridge' && hitBox(en, p) && en.vy > 0) {
+          en.y = p.y - en.h; en.vy = 0; en.grounded = true;
+          if (wasAir) {
+            shake = 14;
+            AudioSys.oniSmash();
+            spawnPx(en.x + en.w / 2, en.y + en.h - 2, '#f97316', 28, 3.8);
+          }
+        }
+      }
+      if (en.introT === 52) {
+        AudioSys.oniRoar();
+        shake = 12;
+        spawnPx(en.x + en.w / 2, en.y + 24, '#ef4444', 24, 3.5);
+      }
+      continue;
+    }
+
     if (en.stun > 0) {
       en.stun--; en.vx *= 0.82; const pBot = en.y + en.h; en.vy += 0.31; en.x += en.vx; en.y += en.vy;
       for (const p of platforms) {
@@ -1595,7 +1618,7 @@ function updateEnemies() {
     if (en.boss && !en.phase2 && en.hp <= en.maxHp * 0.5) {
       en.phase2 = true;
       shake = 12;
-      AudioSys.hit();
+      AudioSys.oniRoar();
       spawnPx(en.x + en.w / 2, en.y + en.h / 2, '#ef4444', 32, 4.2);
     }
 
@@ -1625,7 +1648,7 @@ function updateEnemies() {
         en.stun = 60;
         en.vx = -en.facing * 2.5;
         shake = 12;
-        AudioSys.hit();
+        AudioSys.oniSmash();
         spawnPx(en.facing === 1 ? 946 : 14, en.y + 40, '#fde047', 26, 3.8);
       }
     } else if (en.archer) {
@@ -1659,7 +1682,7 @@ function updateEnemies() {
             en.atkType = 3;
             en.atkWarn = Math.round(38 / spdMult);
             en.shootCd = Math.round(125 / spdMult);
-            AudioSys.tone(110, 'sawtooth', 0.24, 0.1, 55);
+            AudioSys.oniRoar();
           } else if (absDx < 92 && absDy < 65) {
             en.atkType = 0;
             en.atkWarn = Math.round(42 / spdMult);
@@ -1674,7 +1697,7 @@ function updateEnemies() {
             en.atkType = 1;
             en.atkWarn = Math.round(48 / spdMult);
             en.shootCd = Math.round(145 / spdMult);
-            AudioSys.tone(130, 'square', 0.22, 0.09, 65);
+            AudioSys.oniRoar();
           }
         }
 
@@ -1692,7 +1715,7 @@ function updateEnemies() {
             }
             en.recoverT = 36;
             shake = 12;
-            AudioSys.hit();
+            AudioSys.oniSmash();
             const impactX = en.facing === 1 ? en.x + en.w + 26 : en.x - 26;
             spawnPx(impactX, en.y + en.h - 4, '#f97316', 26, 3.8);
             arrows.push({ x: impactX + 10, y: en.y + en.h - 8, vx: 4.5, vy: 0, wave: true, reflected: false, life: 95 });
@@ -1706,7 +1729,7 @@ function updateEnemies() {
             const cleaveBox = { x: cleaveX, y: en.y + 22, w: 76, h: 48 };
             slashes.push({ x: en.x + en.w / 2 + en.facing * 36, y: en.y + 46, facing: en.facing, life: 13, combo: 0, crit: true });
             shake = 8;
-            AudioSys.slash(2);
+            AudioSys.oniSwing();
             if (hitBox(player, cleaveBox)) {
               player.damage(22, en);
               player.vx = en.facing * 8.2;
@@ -1714,7 +1737,7 @@ function updateEnemies() {
             }
           } else if (en.atkType === 3) {
             shake = 14;
-            AudioSys.hit();
+            AudioSys.oniSmash();
             spawnPx(en.x + en.w / 2, en.y + en.h - 4, '#ef4444', 28, 4.0);
             for (let d = 0; d < 4; d++) {
               const dropX = Math.max(40, Math.min(920, player.x + (d - 1.5) * 95 + (Math.random() * 40 - 20)));
@@ -1778,29 +1801,32 @@ function updateEnemies() {
           if (Math.abs(dx) > (en.boss ? 58 : 18)) {
             en.vx += (en.facing * spd - en.vx) * 0.2;
             if (en.boss && en.anim % 21 === 0) {
-              spawnPx(en.x + en.w / 2, en.y + en.h - 2, '#94a3b8', 5, 1.4);
-              if (shake < 2) shake = 2;
-            }
-          } else {
-            en.vx *= 0.75;
-          }
-        }
-      }
-    } else if (en.grounded) {
-      if (en.x > en.startX + en.patrol) en.facing = -1;
-      if (en.x < en.startX - en.patrol) en.facing = 1;
-      en.vx += (en.facing * 0.75 - en.vx) * 0.15;
-    }
-
-    if (en.grounded && curPlat) {
-      const lookX = en.facing === 1 ? en.x + en.w + 4 : en.x - 4;
-      const footY = en.y + en.h + 6;
-      const hasGround = platforms.some(p => lookX >= p.x && lookX <= p.x + p.w && footY >= p.y && footY <= p.y + p.h + 12);
-      if (!hasGround) {
-        en.facing *= -1;
-        en.vx = 0;
-      }
-    }
+              const footX = en.x + en.w / 2 + (Math.sin(en.anim * 0.15) > 0 ? 12 : -12);
+spawnPx(footX, en.y + en.h - 2, '#f97316', 7, 1.9);
+spawnPx(footX, en.y + en.h - 2, '#facc15', 5, 1.5);
+spawnPx(footX, en.y + en.h - 2, '#94a3b8', 5, 1.2);
+AudioSys.oniStep();
+shake = Math.max(shake, 5);
+}
+} else {
+en.vx *= 0.75;
+}
+}
+}
+} else if (en.grounded) {
+if (en.x > en.startX + en.patrol) en.facing = -1;
+if (en.x < en.startX - en.patrol) en.facing = 1;
+en.vx += (en.facing * 0.75 - en.vx) * 0.15;
+}
+if (en.grounded && curPlat) {
+const lookX = en.facing === 1 ? en.x + en.w + 4 : en.x - 4;
+const footY = en.y + en.h + 6;
+const hasGround = platforms.some(p => lookX >= p.x && lookX <= p.x + p.w && footY >= p.y && footY <= p.y + p.h + 12);
+if (!hasGround) {
+en.facing *= -1;
+en.vx = 0;
+}
+}
 en.vy += 0.31;
 en.x += en.vx;
 for (const p of platforms) {
@@ -1832,8 +1858,6 @@ document.getElementById('boss-hud').classList.add('hidden');
 if (!gate) { gate = { x: 625, y: 210 }; spawnPx(625, 210, '#fde047', 28, 3.4); }
 }
 }
-
-  
 function drawParallaxBackground(scrollX) {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, '#040507'); sky.addColorStop(0.55, '#0d1016'); sky.addColorStop(1, '#161a21');
