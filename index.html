@@ -1,4 +1,5 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>JADE RONIN</title><style>*{margin:0;padding:0;box-sizing:border-box;user-select:none}body{background:#05080c;color:#e6edf5;font-family:'Courier New',monospace;overflow:hidden;height:100vh}#game-container{position:relative;width:100vw;height:100vh}#game-container.hide-cursor,#game-container.hide-cursor *{cursor:none!important}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;filter:contrast(1.18) brightness(0.84) saturate(0.58) sepia(0.16)}#game-container::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(circle at center,transparent 48%,rgba(3,5,8,0.82) 100%)}#ui-layer{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}.jp-frame{position:relative;background:linear-gradient(180deg,rgba(13,20,30,0.92),rgba(8,13,20,0.95));border:2px solid #4e6e85;box-shadow:0 0 0 2px #090e14,0 0 0 3px #283c4a,6px 6px 0 rgba(0,0,0,0.65);padding:10px 16px}.jp-frame::before,.jp-frame::after{content:'';position:absolute;width:6px;height:6px;background:#93c5fd;border:1px solid #090e14}.jp-frame::before{top:-3px;left:-3px}.jp-frame::after{bottom:-3px;right:-3px}.stat-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}.stat-row:last-child{margin-bottom:0}.kanji-badge{width:22px;height:22px;background:#162333;border:1px solid #537894;color:#bae6fd;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:0 0 6px rgba(147,197,253,0.6)}.bar-wrap{width:170px;height:11px;background:#0c121a;border:2px solid #324a5c;position:relative;padding:1px}.bar-fill{height:100%;transition:width .12s ease-out}#hp-fill{background:linear-gradient(90deg,#1d4ed8,#3b82f6,#93c5fd)}#stamina-fill{background:linear-gradient(90deg,#334155,#64748b,#cbd5e1)}.stage-title{font-size:14px;font-weight:700;color:#e0f2fe;letter-spacing:1.5px;text-shadow:2px 2px 0 #090e14}.coin-row{font-size:12px;font-weight:700;color:#fde047;margin-top:4px;letter-spacing:1px}#boss-hud{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:min(520px,86vw);background:rgba(15,10,14,0.92);border:2px solid #b91c1c;box-shadow:0 0 0 2px #090608,0 0 0 3px #7f1d1d,6px 6px 0 rgba(0,0,0,0.7);padding:9px 16px;z-index:5;pointer-events:none}#boss-name{font-size:13px;letter-spacing:3px;color:#fecaca;margin-bottom:6px;text-align:center;font-weight:700;text-shadow:2px 2px 0 #450a0a}#boss-bar-wrap{width:100%;height:11px;background:#1c0b0e;border:1px solid #991b1b;padding:1px}#boss-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#991b1b,#dc2626,#f87171);transition:width .1s}#start-screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:6vh 7vw 4vh 7vw;z-index:10;pointer-events:none}.menu-panel{pointer-events:auto;display:flex;flex-direction:column;align-items:center;margin-top:5vh;max-width:520px;width:100%}.title-wrap{position:relative;display:flex;align-items:center;gap:14px;margin-bottom:10px}.jp-stamp{width:38px;height:54px;background:#991b1b;border:2px solid #fca5a5;color:#fef2f2;font-size:16px;font-weight:900;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:3px 3px 0 #070b10;transform:rotate(-3deg)}.game-logo{font-size:clamp(38px,5.5vw,68px);font-weight:900;letter-spacing:6px;color:#f0f9ff;text-shadow:0 0 22px rgba(96,165,250,0.45),4px 4px 0 #1e3a5f,7px 7px 0 #070b10;position:relative}.logo-slash{position:absolute;left:-6%;right:-6%;top:52%;height:3px;background:linear-gradient(90deg,transparent,#bae6fd,#ffffff,#bae6fd,transparent);box-shadow:0 0 10px #7dd3fc;transform:rotate(-2deg)}.menu-sub{font-size:13px;letter-spacing:4px;color:#93c5fd;text-transform:uppercase;margin-bottom:38px;text-shadow:2px 2px 0 #070b10}.scroll-btn{position:relative;background:linear-gradient(180deg,#1e3a5f 0%,#13253d 100%);color:#f8fafc;border:3px solid #7dd3fc;padding:16px 46px;font-size:18px;font-weight:900;letter-spacing:3px;cursor:pointer;font-family:inherit;box-shadow:0 0 0 3px #0a111a,0 0 24px rgba(56,189,248,0.3),6px 6px 0 #05080c;transition:transform .15s,box-shadow .15s,background .15s;animation:pulseBtn 2.4s infinite ease-in-out}.scroll-btn::before,.scroll-btn::after{content:'';position:absolute;top:-6px;bottom:-6px;width:8px;background:#0f172a;border:2px solid #38bdf8}.scroll-btn::before{left:-10px}.scroll-btn::after{right:-10px}.scroll-btn:hover{background:linear-gradient(180deg,#254b7a 0%,#183152 100%);transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 3px #0a111a,0 0 34px rgba(125,211,252,0.6),8px 8px 0 #05080c}@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 3px #0a111a,0 0 18px rgba(56,189,248,0.25),6px 6px 0 #05080c}50%{box-shadow:0 0 0 3px #0a111a,0 0 32px rgba(125,211,252,0.55),6px 6px 0 #05080c}}.bottom-controls{pointer-events:auto;align-self:center;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;background:rgba(10,16,24,0.82);border:2px solid #334e63;padding:9px 18px;box-shadow:4px 4px 0 rgba(0,0,0,0.6);font-size:12px;color:#cbd5e1}.key-cap{display:inline-block;background:#182433;border:1px solid #60a5fa;border-bottom-width:3px;color:#e0f2fe;padding:1px 7px;font-weight:700;margin-right:5px;font-size:11px}#end-screen{position:absolute;inset:0;background:rgba(6,10,16,0.92);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:12;text-align:center;padding:20px}.hidden{display:none!important}</style></head><body><div id="game-container"><canvas id="gameCanvas"></canvas><div id="ui-layer" class="hidden"><div class="jp-frame"><div class="stat-row"><div class="kanji-badge">命</div><div class="bar-wrap"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div></div><div class="stat-row"><div class="kanji-badge">気</div><div class="bar-wrap"><div id="stamina-fill" class="bar-fill" style="width:100%"></div></div></div></div><div class="jp-frame" style="text-align:right"><div class="stage-title" id="level-text">ЭТАП 1 — БАМБУКОВЫЙ ТРАКТ</div><div class="coin-row" id="score-text">РЁ: 0</div></div></div><div id="boss-hud" class="hidden"><div id="boss-name">ВОЕВОДА АЛОГО КЛАНА • О-ЁРОЙ</div><div id="boss-bar-wrap"><div id="boss-hp-fill"></div></div></div><div id="start-screen"><div class="menu-panel"><div class="title-wrap"><div class="jp-stamp"><span>青</span><span>浪</span><span>人</span></div><div class="game-logo">JADE RONIN<div class="logo-slash"></div></div></div><div class="menu-sub">Хроники Нефритовой Луны</div><button class="scroll-btn" onmouseenter="hoverBtnFx(this)" onclick="startGame()">ВСТУПИТЬ В БОЙ</button></div><div class="bottom-controls"><div><span class="key-cap">A / D</span>Бег</div><div><span class="key-cap">SPACE</span>Прыжок x2</div><div><span class="key-cap">ЛКМ / Q</span>Атака</div><div><span class="key-cap">ПКМ / E</span>Парирование</div><div><span class="key-cap">SHIFT</span>Рывок</div></div></div><div id="end-screen" class="hidden"><div class="game-logo" style="font-size:46px;margin-bottom:12px">КЛИНОК СЛОМЛЕН</div><div class="menu-sub" id="end-sub" style="margin-bottom:28px">Пройдено этапов: 1 • Рё: 0</div><button class="scroll-btn" onclick="startGame()">ВОЗРОДИТЬСЯ</button></div></div><script>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>JADE RONIN</title><style>*{margin:0;padding:0;box-sizing:border-box;user-select:none}body{background:#05080c;color:#e6edf5;font-family:'Courier New',monospace;overflow:hidden;height:100vh}#game-container{position:relative;width:100vw;height:100vh}#game-container.hide-cursor,#game-container.hide-cursor *{cursor:none!important}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;filter:contrast(1.18) brightness(0.84) saturate(0.58) sepia(0.16)}#game-container::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(circle at center,transparent 48%,rgba(3,5,8,0.82) 100%)}#ui-layer{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}.jp-frame{position:relative;background:linear-gradient(180deg,rgba(13,20,30,0.92),rgba(8,13,20,0.95));border:2px solid #4e6e85;box-shadow:0 0 0 2px #090e14,0 0 0 3px #283c4a,6px 6px 0 rgba(0,0,0,0.65);padding:10px 16px}.jp-frame::before,.jp-frame::after{content:'';position:absolute;width:6px;height:6px;background:#93c5fd;border:1px solid #090e14}.jp-frame::before{top:-3px;left:-3px}.jp-frame::after{bottom:-3px;right:-3px}.stat-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}.stat-row:last-child{margin-bottom:0}.kanji-badge{width:22px;height:22px;background:#162333;border:1px solid #537894;color:#bae6fd;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:0 0 6px rgba(147,197,253,0.6)}.bar-wrap{width:170px;height:11px;background:#0c121a;border:2px solid #324a5c;position:relative;padding:1px}.bar-fill{height:100%;transition:width .12s ease-out}#hp-fill{background:linear-gradient(90deg,#1d4ed8,#3b82f6,#93c5fd)}#stamina-fill{background:linear-gradient(90deg,#334155,#64748b,#cbd5e1)}.stage-title{font-size:14px;font-weight:700;color:#e0f2fe;letter-spacing:1.5px;text-shadow:2px 2px 0 #090e14}.coin-row{font-size:12px;font-weight:700;color:#fde047;margin-top:4px;letter-spacing:1px}#boss-hud{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:min(520px,86vw);background:rgba(15,10,14,0.92);border:2px solid #b91c1c;box-shadow:0 0 0 2px #090608,0 0 0 3px #7f1d1d,6px 6px 0 rgba(0,0,0,0.7);padding:9px 16px;z-index:5;pointer-events:none}#boss-name{font-size:13px;letter-spacing:3px;color:#fecaca;margin-bottom:6px;text-align:center;font-weight:700;text-shadow:2px 2px 0 #450a0a}#boss-bar-wrap{width:100%;height:11px;background:#1c0b0e;border:1px solid #991b1b;padding:1px}#boss-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#991b1b,#dc2626,#f87171);transition:width .1s}#start-screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:6vh 7vw 4vh 7vw;z-index:10;pointer-events:none}.menu-panel{pointer-events:auto;display:flex;flex-direction:column;align-items:center;margin-top:5vh;max-width:520px;width:100%}.title-wrap{position:relative;display:flex;align-items:center;gap:14px;margin-bottom:10px}.jp-stamp{width:38px;height:54px;background:#991b1b;border:2px solid #fca5a5;color:#fef2f2;font-size:16px;font-weight:900;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:3px 3px 0 #070b10;transform:rotate(-3deg)}.game-logo{font-size:clamp(38px,5.5vw,68px);font-weight:900;letter-spacing:6px;color:#f0f9ff;text-shadow:0 0 22px rgba(96,165,250,0.45),4px 4px 0 #1e3a5f,7px 7px 0 #070b10;position:relative}.logo-slash{position:absolute;left:-6%;right:-6%;top:52%;height:3px;background:linear-gradient(90deg,transparent,#bae6fd,#ffffff,#bae6fd,transparent);box-shadow:0 0 10px #7dd3fc;transform:rotate(-2deg)}.menu-sub{font-size:13px;letter-spacing:4px;color:#93c5fd;text-transform:uppercase;margin-bottom:38px;text-shadow:2px 2px 0 #070b10}.scroll-btn{position:relative;background:linear-gradient(180deg,#1e3a5f 0%,#13253d 100%);color:#f8fafc;border:3px solid #7dd3fc;padding:16px 46px;font-size:18px;font-weight:900;letter-spacing:3px;cursor:pointer;font-family:inherit;box-shadow:0 0 0 3px #0a111a,0 0 24px rgba(56,189,248,0.3),6px 6px 0 #05080c;transition:transform .15s,box-shadow .15s,background .15s;animation:pulseBtn 2.4s infinite ease-in-out}.scroll-btn::before,.scroll-btn::after{content:'';position:absolute;top:-6px;bottom:-6px;width:8px;background:#0f172a;border:2px solid #38bdf8}.scroll-btn::before{left:-10px}.scroll-btn::after{right:-10px}.scroll-btn:hover{background:linear-gradient(180deg,#254b7a 0%,#183152 100%);transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 3px #0a111a,0 0 34px rgba(125,211,252,0.6),8px 8px 0 #05080c}@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 3px #0a111a,0 0 18px rgba(56,189,248,0.25),6px 6px 0 #05080c}50%{box-shadow:0 0 0 3px #0a111a,0 0 32px rgba(125,211,252,0.55),6px 6px 0 #05080c}}.bottom-controls{pointer-events:auto;align-self:center;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;background:rgba(10,16,24,0.82);border:2px solid #334e63;padding:9px 18px;box-shadow:4px 4px 0 rgba(0,0,0,0.6);font-size:12px;color:#cbd5e1}.key-cap{display:inline-block;background:#182433;border:1px solid #60a5fa;border-bottom-width:3px;color:#e0f2fe;padding:1px 7px;font-weight:700;margin-right:5px;font-size:11px}#end-screen{position:absolute;inset:0;background:rgba(6,10,16,0.92);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:12;text-align:center;padding:20px}.hidden{display:none!important}</style></head><body><div id="game-container"><canvas id="gameCanvas"></canvas><div id="ui-layer" class="hidden"><div class="jp-frame"><div class="stat-row"><div class="kanji-badge">命</div><div class="bar-wrap"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div></div><div class="stat-row"><div class="kanji-badge">気</div><div class="bar-wrap"><div id="stamina-fill" class="bar-fill" style="width:100%"></div></div></div></div><div class="jp-frame" style="text-align:right"><div class="stage-title" id="level-text">ЭТАП 1 — БАМБУКОВЫЙ ТРАКТ</div><div class="coin-row" id="score-text">РЁ: 0</div><div id="mute-btn" onclick="AudioSys.toggleMute()" style="pointer-events:auto;cursor:pointer;font-size:11px;color:#93c5fd;margin-top:4px">ЗВУК: ВКЛ [M]</div>
+</div></div><div id="boss-hud" class="hidden"><div id="boss-name">ВОЕВОДА АЛОГО КЛАНА • О-ЁРОЙ</div><div id="boss-bar-wrap"><div id="boss-hp-fill"></div></div></div><div id="start-screen"><div class="menu-panel"><div class="title-wrap"><div class="jp-stamp"><span>青</span><span>浪</span><span>人</span></div><div class="game-logo">JADE RONIN<div class="logo-slash"></div></div></div><div class="menu-sub">Хроники Нефритовой Луны</div><button class="scroll-btn" onmouseenter="hoverBtnFx(this)" onclick="startGame()">ВСТУПИТЬ В БОЙ</button></div><div class="bottom-controls"><div><span class="key-cap">A / D</span>Бег</div><div><span class="key-cap">SPACE</span>Прыжок x2</div><div><span class="key-cap">ЛКМ / Q</span>Атака</div><div><span class="key-cap">ПКМ / E</span>Парирование</div><div><span class="key-cap">SHIFT</span>Рывок</div></div></div><div id="end-screen" class="hidden"><div class="game-logo" style="font-size:46px;margin-bottom:12px">КЛИНОК СЛОМЛЕН</div><div class="menu-sub" id="end-sub" style="margin-bottom:28px">Пройдено этапов: 1 • Рё: 0</div><button class="scroll-btn" onclick="startGame()">ВОЗРОДИТЬСЯ</button></div></div><script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const SCALE = 2.2;
 let W = 620, H = 350;
@@ -14,8 +15,24 @@ resize();
 const AudioSys = {
   ctx: null,
   files: {},
+  bgmList: [],
+  bgmIdx: 0,
+  fading: false,
+  muted: false,
+  maxVol: 0.28,
   init() {
     if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.bgmList.length === 0) {
+      for (let i = 1; i <= 2; i++) {
+        const a = new Audio('bgm' + i + '.mp3');
+        a.preload = 'auto';
+        a.volume = 0;
+        this.bgmList.push(a);
+      }
+      this.startTrack(0);
+    } else if (!this.muted && this.bgmList[this.bgmIdx].paused) {
+      this.bgmList[this.bgmIdx].play().catch(() => {});
+    }
     const list = ['slash1', 'slash2', 'slash3', 'hit', 'jump', 'land', 'dash', 'step'];
     list.forEach(name => {
       if (!this.files[name]) {
@@ -25,7 +42,50 @@ const AudioSys = {
       }
     });
   },
+  startTrack(idx) {
+    this.bgmIdx = idx % this.bgmList.length;
+    const cur = this.bgmList[this.bgmIdx];
+    cur.currentTime = 0;
+    cur.volume = this.muted ? 0 : this.maxVol;
+    if (!this.muted) cur.play().catch(() => {});
+  },
+  updateMusic() {
+    if (this.muted || this.bgmList.length === 0) return;
+    const cur = this.bgmList[this.bgmIdx];
+    if (!cur || !cur.duration || cur.paused) return;
+    const left = cur.duration - cur.currentTime;
+    if (left <= 2.5 && !this.fading) {
+      this.fading = true;
+      const nextIdx = (this.bgmIdx + 1) % this.bgmList.length;
+      const next = this.bgmList[nextIdx];
+      next.currentTime = 0;
+      next.volume = 0;
+      next.play().catch(() => {});
+      const step = setInterval(() => {
+        if (this.muted) { cur.pause(); next.pause(); clearInterval(step); this.fading = false; return; }
+        cur.volume = Math.max(0, cur.volume - this.maxVol / 25);
+        next.volume = Math.min(this.maxVol, next.volume + this.maxVol / 25);
+        if (next.volume >= this.maxVol - 0.01) {
+          cur.pause();
+          cur.volume = 0;
+          this.bgmIdx = nextIdx;
+          this.fading = false;
+          clearInterval(step);
+        }
+      }, 100);
+    }
+  },
+  toggleMute() {
+    this.muted = !this.muted;
+    this.bgmList.forEach((a, i) => {
+      if (this.muted) a.pause();
+      else if (i === this.bgmIdx) { a.volume = this.maxVol; a.play().catch(() => {}); }
+    });
+    const btn = document.getElementById('mute-btn');
+    if (btn) btn.textContent = this.muted ? 'ЗВУК: ВЫКЛ [M]' : 'ЗВУК: ВКЛ [M]';
+  },
   play(name, vol = 0.5) {
+    if (this.muted) return;
     const src = this.files[name];
     if (!src) return;
     const snd = src.cloneNode();
@@ -33,7 +93,7 @@ const AudioSys = {
     snd.play().catch(() => {});
   },
   tone(f, t, d, v = 0.08, s = 0) {
-    if (!this.ctx) return;
+    if (!this.ctx || this.muted) return;
     const o = this.ctx.createOscillator(), g = this.ctx.createGain();
     o.type = t; o.frequency.setValueAtTime(f, this.ctx.currentTime);
     if (s) o.frequency.exponentialRampToValueAtTime(s, this.ctx.currentTime + d);
@@ -46,7 +106,15 @@ const AudioSys = {
   land() { this.play('land', 0.4); },
   hit() { this.play('hit', 0.65); },
   dash() { this.play('dash', 0.55); },
-  step() { this.play('step', 0.25); },
+  step() {
+    if (this.muted) return;
+    const src = this.files['step'];
+    if (!src) return;
+    const snd = src.cloneNode();
+    snd.volume = 0.22;
+    snd.playbackRate = 0.92 + Math.random() * 0.16;
+    snd.play().catch(() => {});
+  },
   coin() { this.tone(780, 'square', 0.14, 0.06, 1200); }
 };
 function hoverBtnFx(el) {
@@ -63,6 +131,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Space') player.jump();
   if (e.code === 'KeyQ') player.attack();
   if (e.code === 'KeyE') player.parry();
+  if (e.code === 'KeyM') AudioSys.toggleMute();
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') player.dash();
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
@@ -865,6 +934,7 @@ function drawMenuScene() {
 }
 function loop() {
   globalTick++;
+  AudioSys.updateMusic();
   if (hitStop > 0) { hitStop--; requestAnimationFrame(loop); return; }
   if (gameState === 'menu') {
     drawMenuScene();
