@@ -504,11 +504,24 @@ this.inv = 36; this.vy = -3.4; AudioSys.hit(); shake = 6;
 spawnPx(this.x + 10, this.y + 23, '#ef4444', 15, 2.8);
 if (this.hp <= 0) { this.isDead = true; this.deadTimer = 0; }
 },
-draw() {
-if (!this.isDead && this.inv > 0 && Math.floor(this.inv / 2) % 2 === 0) return;
-const st = this.isDead ? 'dead' : (this.parryT > 0 ? 'parry' : (this.dashT > 0 ? 'dash' : (!this.grounded ? (this.vy < 0 ? 'jump' : 'fall') : (Math.abs(this.vx) > 0.35 ? 'run' : 'idle'))));
-drawBlueRonin(this.x - 1, this.y, this.facing, st, this.anim, this.atkT, 1, 1);
-}
+  draw() {
+    if (!this.isDead && this.inv > 0 && Math.floor(this.inv / 2) % 2 === 0) return;
+    const st = this.isDead ? 'dead' : (this.parryT > 0 ? 'parry' : (this.dashT > 0 ? 'dash' : (!this.grounded ? (this.vy < 0 ? 'jump' : 'fall') : (Math.abs(this.vx) > 0.35 ? 'run' : 'idle'))));
+    // Мягкий холодный лунный ореол за спиной героя, отделяющий силуэт от темного фона
+    const cx = Math.round(this.x + 10), cy = Math.round(this.y + 22);
+    const rim = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
+    rim.addColorStop(0, this.critReady ? 'rgba(253, 224, 71, 0.28)' : 'rgba(147, 197, 253, 0.22)');
+    rim.addColorStop(0.6, 'rgba(96, 165, 250, 0.08)');
+    rim.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    ctx.fillStyle = rim;
+    ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill();
+    // Легкий контровой лунный блик на контуре и одежде
+    ctx.save();
+    ctx.shadowColor = this.critReady ? 'rgba(253, 224, 71, 0.75)' : 'rgba(186, 230, 253, 0.55)';
+    ctx.shadowBlur = 4;
+    drawBlueRonin(this.x - 1, this.y, this.facing, st, this.anim, this.atkT, 1, 1);
+    ctx.restore();
+  }
 };
 let platforms = new Array(), enemies = new Array(), coins = new Array(), decors = new Array(), gate = null, cam = { x: 0, y: 0 };
 function generateStage(num) {
@@ -642,7 +655,7 @@ function drawParallaxBackground(scrollX) {
   const halo = ctx.createRadialGradient(mx, my, 12, mx, my, 92);
   halo.addColorStop(0, 'rgba(226, 232, 240, 0.34)'); halo.addColorStop(0.45, 'rgba(148, 163, 184, 0.11)'); halo.addColorStop(1, 'rgba(20, 24, 30, 0)');
   ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, 92, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#dde3ea'; ctx.beginPath(); ctx.arc(mx, my, 26, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(22, 27, 36, 0.55)'; ctx.beginPath(); ctx.arc(mx, my, 26, 0, Math.PI * 2); ctx.fill();
   for (const cl of clouds) {
     cl.x += cl.spd; if (cl.x > W + 90) cl.x = -100;
     const cx = Math.round(cl.x);
