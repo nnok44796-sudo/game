@@ -458,13 +458,27 @@ const hairPhysics = { tailX: 0, tailY: 0, tipX: 0, tipY: 0 };
 function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
   ctx.save();
   ctx.globalAlpha = alpha;
-  const isRun = state === 'run', isJump = state === 'jump', isFall = state === 'fall', isDash = state === 'dash', isDead = state === 'dead', isParry = state === 'parry', isAtk = atkT > 0;
+  const isRun = state === 'run', isJump = state === 'jump', isFall = state === 'fall', isDash = state === 'dash', isDead = state === 'dead', isParry = state === 'parry', isClimb = state === 'climb', isAtk = atkT > 0;
   let lungeX = 0, bodyLean = 0, swordAngle = 0.72, torsoDrop = 0;
   let armAngle = 0.25, elbowBend = 0.35, twoHanded = false;
   let lThighA = 0.14, lShinA = 0.05, rThighA = -0.18, rShinA = 0.08;
   if (isParry) {
     bodyLean = -0.2; torsoDrop = 4; armAngle = 0.85; elbowBend = -1.25; swordAngle = -1.35; twoHanded = true;
     lThighA = 0.55; lShinA = 0.45; rThighA = -0.52; rShinA = 0.35;
+    if (isParry) {
+    bodyLean = -0.2; torsoDrop = 4; armAngle = 0.85; elbowBend = -1.25; swordAngle = -1.35; twoHanded = true;
+    lThighA = 0.55; lShinA = 0.45; rThighA = -0.52; rShinA = 0.35;
+  } else if (isClimb) {
+    const prog = 1 - (player.climbT / 14);
+    if (prog < 0.45) {
+      // Фаза 1: вис на вытянутых вверх руках у края уступа
+      bodyLean = 0.08; torsoDrop = 4; armAngle = -2.85; elbowBend = 0.2; swordAngle = 2.9; twoHanded = true;
+      lThighA = 0.25; lShinA = -0.35; rThighA = -0.15; rShinA = -0.25;
+    } else {
+      // Фаза 2: выход на уступ с согнутым коленом и наклоном корпуса вперед
+      bodyLean = 0.48; torsoDrop = 7; armAngle = 0.65; elbowBend = 0.9; swordAngle = 2.85;
+      lThighA = 1.25; lShinA = -0.15; rThighA = -0.35; rShinA = -0.45;
+    }
   } else if (isDead) {
     const dt = player.deadTimer;
     if (dt < 12) { bodyLean = 0.08; torsoDrop = 2; lThighA = 0.2; lShinA = 0.25; rThighA = -0.2; rShinA = 0.25; swordAngle = 0.9; }
@@ -512,7 +526,7 @@ function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
   if (scale !== 1) ctx.scale(scale, scale);
   if (facing === -1) { ctx.translate(22, 0); ctx.scale(-1, 1); }
 
-  const isIdle = !isRun && !isJump && !isFall && !isDash && !isAtk && !isDead && !isParry && player.landT <= 0;
+  const isIdle = !isRun && !isJump && !isFall && !isClimb && !isDash && !isAtk && !isDead && !isParry && player.landT <= 0;
   const chestBreath = isIdle ? Math.sin(tick * 0.08) * 0.8 : 0;
   const hipX = 11, hipY = 26 + torsoDrop;
   const shoulderX = hipX + Math.sin(bodyLean) * 15, shoulderY = hipY - Math.cos(bodyLean) * 15 + chestBreath;
@@ -817,13 +831,48 @@ px(barX, barY, Math.max(0, Math.round(barW * (en.hp / en.maxHp))), 2, en.boss ? 
 }
 const player = {
 x: 40, y: 100, w: 20, h: 46, vx: 0, vy: 0, facing: 1, jumps: 2, grounded: false,
-hp: 100, maxHp: 100, stam: 100, atkT: 0, atkCd: 0, dashT: 0, dashCd: 0, parryT: 0, parryCd: 0, critReady: false, inv: 0, anim: 0, comboStep: 0, comboReset: 0, landT: 0, isDead: false, deadTimer: 0,
-init(x, y) { this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.jumps = 2; this.atkT = 0; this.dashT = 0; this.parryT = 0; this.critReady = false; this.isDead = false; this.deadTimer = 0; this.landT = 0; },
+hp: 100, maxHp: 100, stam: 100, atkT: 0, atkCd: 0, dashT: 0, dashCd: 0, parryT: 0, parryCd: 0, critReady: false, inv: 0, anim: 0, comboStep: 0, comboReset: 0, landT: 0, climbT: 0, climbStartX: 0, climbStartY: 0, climbTargetX: 0, climbTargetY: 0, isDead: false, deadTimer: 0,
+init(x, y) { this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.jumps = 2; this.atkT = 0; this.dashT = 0; this.parryT = 0; this.critReady = false; this.isDead = false; this.deadTimer = 0; this.landT = 0; this.climbT = 0; },
 jump() {
-if (gameState === 'playing' && !this.isDead && this.jumps > 0) {
-this.vy = -6.8; this.jumps--; this.grounded = false;
-AudioSys.jump(); spawnPx(this.x + 10, this.y + 46, '#cbd5e1', 8, 1.8);
-}
+  if (gameState !== 'playing' || this.isDead || this.climbT > 0) return;
+  if (!this.grounded && this.vy > -1.5) {
+    const ledge = this.findLedge();
+    if (ledge) {
+      this.climbT = 14;
+      this.vy = 0;
+      this.vx = 0;
+      this.dashT = 0;
+      this.parryT = 0;
+      this.facing = ledge.side;
+      this.climbStartX = ledge.grabX;
+      this.climbStartY = ledge.grabY;
+      this.climbTargetX = ledge.landX;
+      this.climbTargetY = ledge.landY;
+      this.x = ledge.grabX;
+      this.y = ledge.grabY;
+      AudioSys.land();
+      spawnPx(ledge.edgeX, ledge.edgeY, '#e2e8f0', 10, 2.0);
+      return;
+    }
+  }
+  if (this.jumps > 0) {
+    this.vy = -6.8; this.jumps--; this.grounded = false;
+    AudioSys.jump(); spawnPx(this.x + 10, this.y + 46, '#cbd5e1', 8, 1.8);
+  }
+},
+findLedge() {
+  const handY = this.y + 8;
+  for (const p of platforms) {
+    if (Math.abs(handY - p.y) <= 18) {
+      if (Math.abs((this.x + this.w) - p.x) <= 14 && this.x < p.x) {
+        return { side: 1, edgeX: p.x, edgeY: p.y, grabX: p.x - this.w + 2, grabY: p.y - 4, landX: p.x + 4, landY: p.y - this.h };
+      }
+      if (Math.abs(this.x - (p.x + p.w)) <= 14 && this.x + this.w > p.x + p.w) {
+        return { side: -1, edgeX: p.x + p.w, edgeY: p.y, grabX: p.x + p.w - 2, grabY: p.y - 4, landX: p.x + p.w - this.w - 4, landY: p.y - this.h };
+      }
+    }
+  }
+  return null;
 },
 dash() {
 if (gameState === 'playing' && !this.isDead && this.dashCd <= 0 && this.stam >= 25) {
@@ -879,6 +928,23 @@ for (const p of platforms) { if (hitBox(this, p) && this.vy > 0) { this.y = p.y 
 if (this.deadTimer === 68) endGame();
 return;
 }
+   if (this.climbT > 0) {
+   this.climbT--;
+   const t = 1 - (this.climbT / 14);
+   const liftT = Math.min(1, t / 0.65);
+   const stepT = Math.max(0, (t - 0.55) / 0.45);
+   this.y = this.climbStartY + (this.climbTargetY - this.climbStartY) * liftT;
+   this.x = this.climbStartX + (this.climbTargetX - this.climbStartX) * stepT;
+   this.vx = 0;
+   this.vy = 0;
+   if (this.climbT === 0) {
+     this.grounded = true;
+     this.jumps = 2;
+     this.landT = 5;
+     AudioSys.step();
+   }
+   return;
+ }
 if (this.atkT > 0) this.atkT--;
 if (this.atkCd > 0) this.atkCd--;
 if (this.dashCd > 0) this.dashCd--;
@@ -964,7 +1030,7 @@ if (this.hp <= 0) { this.isDead = true; this.deadTimer = 0; }
 },
   draw() {
     if (!this.isDead && this.inv > 0 && Math.floor(this.inv / 2) % 2 === 0) return;
-    const st = this.isDead ? 'dead' : (this.parryT > 0 ? 'parry' : (this.dashT > 0 ? 'dash' : (!this.grounded ? (this.vy < 0 ? 'jump' : 'fall') : (Math.abs(this.vx) > 0.35 ? 'run' : 'idle'))));
+    const st = this.isDead ? 'dead' : (this.climbT > 0 ? 'climb' : (this.parryT > 0 ? 'parry' : (this.dashT > 0 ? 'dash' : (!this.grounded ? (this.vy < 0 ? 'jump' : 'fall') : (Math.abs(this.vx) > 0.35 ? 'run' : 'idle')))));
     const cx = Math.round(this.x + 10), cy = Math.round(this.y + 22);
     const rim = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
     rim.addColorStop(0, this.critReady ? 'rgba(253, 224, 71, 0.32)' : CHAR_CFG.bladeColor.rim);
