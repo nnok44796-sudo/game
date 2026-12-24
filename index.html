@@ -797,7 +797,7 @@ function getPlatformUnder(ent) {
   const footY = ent.y + ent.h;
   let best = null, bestDist = 9999;
   for (const p of platforms) {
-    if (cx >= p.x - 10 && cx <= p.x + p.w + 10 && p.y >= footY - 8) {
+    if (cx >= p.x - 14 && cx <= p.x + p.w + 14 && p.y >= footY - 10) {
       const d = p.y - footY;
       if (d < bestDist) { bestDist = d; best = p; }
     }
@@ -816,8 +816,8 @@ function findNextStepPlatform(startPlat, goalPlat) {
     for (const nxt of platforms) {
       if (visited.has(nxt)) continue;
       const gapX = Math.max(0, Math.max(nxt.x - (cur.x + cur.w), cur.x - (nxt.x + nxt.w)));
-      const dyUp = cur.y - nxt.y; // > 0 если nxt выше cur
-      if (gapX <= 175 && dyUp <= 108) {
+      const dyUp = cur.y - nxt.y;
+      if (gapX <= 240 && dyUp <= 135) {
         visited.add(nxt);
         queue.push([...path, nxt]);
       }
@@ -829,7 +829,7 @@ function findNextStepPlatform(startPlat, goalPlat) {
 function launchJumpToTarget(en, targetX, targetY) {
   const startX = en.x + en.w / 2;
   const startY = en.y + en.h;
-  const apexY = Math.min(startY, targetY) - 28;
+  const apexY = Math.min(startY, targetY) - 30;
   const vy = -Math.sqrt(Math.max(14, 2 * 0.31 * (startY - apexY)));
   const tUp = -vy / 0.31;
   const tDown = Math.sqrt(Math.max(1, 2 * Math.max(4, targetY - apexY) / 0.31));
@@ -843,6 +843,7 @@ function launchJumpToTarget(en, targetX, targetY) {
 
 function updateEnemies() {
   const playerPlat = getPlatformUnder(player);
+
   for (const en of enemies) {
     if (en.hp <= 0) continue;
     if (en.stun > 0) {
@@ -854,12 +855,13 @@ function updateEnemies() {
       }
       continue;
     }
+
     en.anim += 1;
-    if (en.hurt > 0) en.hurt--;
-    if (en.atkWarn > 0) en.atkWarn--;
-    if (en.shootCd > 0) en.shootCd--;
-    if (en.dropT > 0) en.dropT--;
-    if (en.jumpCd > 0) en.jumpCd--;
+    en.hurt = Math.max(0, (en.hurt || 0) - 1);
+    en.atkWarn = Math.max(0, (en.atkWarn || 0) - 1);
+    en.shootCd = Math.max(0, (en.shootCd || 0) - 1);
+    en.dropT = Math.max(0, (en.dropT || 0) - 1);
+    en.jumpCd = Math.max(0, (en.jumpCd || 0) - 1);
 
     const dx = (player.x + player.w / 2) - (en.x + en.w / 2);
     const dy = (player.y + player.h / 2) - (en.y + en.h / 2);
@@ -867,7 +869,7 @@ function updateEnemies() {
     const enCenterX = en.x + en.w / 2;
     const enFootY = en.y + en.h;
     const curPlat = en.grounded
-      ? platforms.find(p => enCenterX >= p.x - 6 && enCenterX <= p.x + p.w + 6 && Math.abs(enFootY - p.y) <= 6)
+      ? platforms.find(p => enCenterX >= p.x - 10 && enCenterX <= p.x + p.w + 10 && Math.abs(enFootY - p.y) <= 8)
       : null;
 
     if (en.archer) {
@@ -888,7 +890,7 @@ function updateEnemies() {
         if (en.x < en.startX - en.patrol) en.facing = 1;
         en.vx += (en.facing * 0.65 - en.vx) * 0.15;
       }
-    } else if (dist < (en.boss ? 750 : 250) && !player.isDead) {
+    } else if (dist < (en.boss ? 850 : 280) && !player.isDead) {
       const spd = en.boss ? 2.1 : 1.55;
 
       // Телеграфирование удара вблизи
@@ -904,39 +906,34 @@ function updateEnemies() {
 
       if (en.grounded && curPlat) {
         if (playerPlat && curPlat !== playerPlat) {
-          // Игрок на другой платформе — ищем следующий шаг маршрута по графу
           const nextPlat = findNextStepPlatform(curPlat, playerPlat);
           if (nextPlat) {
             const nextCenter = nextPlat.x + nextPlat.w / 2;
             const isBelow = nextPlat.y > curPlat.y + 10;
             const overlapX = Math.min(curPlat.x + curPlat.w, nextPlat.x + nextPlat.w) - Math.max(curPlat.x, nextPlat.x);
 
-            if (isBelow && curPlat.type === 'bridge' && overlapX > 20) {
-              // Следующая платформа прямо под текущим мостом — спрыгиваем вниз
+            if (isBelow && curPlat.type === 'bridge' && overlapX > 16) {
               en.dropT = 18;
               en.grounded = false;
               en.y += 4;
               en.vx = (dx > 0 ? 1 : -1) * spd;
             } else {
-              // Выбираем точку отталкивания на текущей платформе в сторону nextPlat
-              const margin = Math.min(18, curPlat.w * 0.25);
+              const margin = Math.min(16, curPlat.w * 0.22);
               let takeOffX = nextCenter;
               if (nextCenter < curPlat.x + margin) takeOffX = curPlat.x + margin;
               else if (nextCenter > curPlat.x + curPlat.w - margin) takeOffX = curPlat.x + curPlat.w - margin;
 
-              if (Math.abs(takeOffX - enCenterX) > 14) {
+              if (Math.abs(takeOffX - enCenterX) > 16) {
                 const dir = takeOffX > enCenterX ? 1 : -1;
                 en.facing = dir;
                 en.vx += (dir * spd - en.vx) * 0.25;
               } else if (en.jumpCd <= 0) {
-                // Точка приземления на следующей платформе
-                const landMargin = Math.min(24, nextPlat.w * 0.3);
+                const landMargin = Math.min(22, nextPlat.w * 0.28);
                 const landX = Math.max(nextPlat.x + landMargin, Math.min(nextPlat.x + nextPlat.w - landMargin, nextCenter));
                 launchJumpToTarget(en, landX, nextPlat.y);
               }
             }
           } else {
-            // Запасной вариант: если игрок ниже моста — спрыгиваем
             if (curPlat.type === 'bridge' && dy > 24) {
               en.dropT = 18; en.grounded = false; en.y += 4;
             } else {
@@ -944,7 +941,6 @@ function updateEnemies() {
             }
           }
         } else {
-          // Враг и игрок на одной платформе — преследуем напрямую
           en.facing = dx > 0 ? 1 : -1;
           if (Math.abs(dx) > (en.boss ? 26 : 18)) {
             en.vx += (en.facing * spd - en.vx) * 0.2;
@@ -959,7 +955,6 @@ function updateEnemies() {
       en.vx += (en.facing * 0.75 - en.vx) * 0.15;
     }
 
-    // Защита от случайного падения с края при патруле или беге на одной платформе
     if (en.grounded && curPlat) {
       const lookX = en.facing === 1 ? en.x + en.w + 4 : en.x - 4;
       const footY = en.y + en.h + 6;
@@ -984,7 +979,7 @@ function updateEnemies() {
     en.grounded = false;
     for (const p of platforms) {
       if (p.type === 'bridge') {
-        if ((!en.dropT || en.dropT <= 0) && en.vy >= 0 && prevEnBottom <= p.y + 6 && hitBox(en, p)) {
+        if (en.dropT <= 0 && en.vy >= 0 && prevEnBottom <= p.y + 6 && hitBox(en, p)) {
           en.y = p.y - en.h; en.vy = 0; en.grounded = true;
         }
       } else if (hitBox(en, p)) {
