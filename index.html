@@ -143,6 +143,12 @@
     </div>
   </div>
 </div><script>
+  window.onerror = function(msg, url, line) {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;top:10px;left:10px;right:10px;background:#7f1d1d;color:#fff;padding:12px;z-index:99999;font-family:monospace;font-size:13px;border:2px solid #fca5a5';
+  d.textContent = 'ОШИБКА НА СТРОКЕ ' + line + ': ' + msg;
+  document.body.appendChild(d);
+};
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const SCALE = 2.2;
 let W = 620, H = 350;
@@ -1518,7 +1524,9 @@ function drawMenuScene() {
   drawSittingRoninAtCampfire(Math.round(ledgeW * 0.24), ledgeY, globalTick);
 }
 let lastFrameTs = performance.now(), fpsSmooth = 60;
+let lastFrameTs = performance.now(), fpsSmooth = 60;
 function loop() {
+  requestAnimationFrame(loop);
   globalTick++;
   const nowTs = performance.now();
   const frameMs = Math.max(1, nowTs - lastFrameTs);
@@ -1543,7 +1551,7 @@ function loop() {
   }
   AudioSys.updateMusic();
 
-    if (hitStop > 0) { hitStop = Math.min(3, hitStop - 1); requestAnimationFrame(loop); return; }
+  if (hitStop > 0) { hitStop = Math.min(3, hitStop - 1); return; }
   if (gameState === 'menu') {
     drawMenuScene();
   } else if (gameState === 'playing') {
@@ -1558,7 +1566,7 @@ function loop() {
     drawAtmosphereParticles();
     ctx.save();
     let sx = 0, sy = 0;
-     if (shake > 0) {
+    if (shake > 0) {
       shake--;
       if (AudioSys.shakeEnabled) {
         sx = Math.round((Math.random() - 0.5) * shake);
@@ -1572,7 +1580,6 @@ function loop() {
     drawItemsAndFx();
     ctx.restore();
   }
-  requestAnimationFrame(loop);
 }
 function startGame() {
   AudioSys.init(); score = 0; player.hp = 100; player.stam = 100;
