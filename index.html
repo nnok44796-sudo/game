@@ -1750,13 +1750,13 @@ function drawPlatformsAndDecor() {
   bg.addColorStop(0, 'rgba(239, 68, 68, 0.38)'); bg.addColorStop(1, 'rgba(239, 68, 68, 0)');
   ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(x + 8, y - 16, 42 + flk, 0, Math.PI * 2); ctx.fill();
   px(x + 2, y - 10, 12, 10, '#0f172a'); px(x, y - 12, 16, 3, '#334155');
-  px(x + 3, y - 18 - flk, 10, 6 + flk, '#dc2626'); px(x + 5, y - 16 - flk, 6, 4 + flk, '#facc15');
-    else {
-      px(x, y - 48, 4, 48, '#14532d'); px(x + 8, y - 38, 3, 38, '#14532d');
-      px(x + 3, y - 48, 1, 48, '#22c55e'); px(x + 4, y - 40, 5, 2, '#22c55e'); px(x - 4, y - 28, 4, 2, '#22c55e');
-    }
-  }
-  for (const p of platforms) {
+    px(x + 3, y - 18 - flk, 10, 6 + flk, '#dc2626'); px(x + 5, y - 16 - flk, 6, 4 + flk, '#facc15');
+} else {
+  px(x, y - 48, 4, 48, '#14532d'); px(x + 8, y - 38, 3, 38, '#14532d');
+  px(x + 3, y - 48, 1, 48, '#22c55e'); px(x + 4, y - 40, 5, 2, '#22c55e'); px(x - 4, y - 28, 4, 2, '#22c55e');
+}
+}
+for (const p of platforms) {
     const x = Math.round(p.x), y = Math.round(p.y);
     if (p.type === 'bridge') {
       px(x + 3, y - 15, 3, 15, '#451a03'); px(x + p.w - 6, y - 15, 3, 15, '#451a03');
