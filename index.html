@@ -676,14 +676,14 @@ function updateEnemies() {
   }
 }
 function drawParallaxBackground(scrollX) {
-const sky = ctx.createLinearGradient(0, 0, 0, H);
-sky.addColorStop(0, '#070b19'); sky.addColorStop(0.55, '#0c1b29'); sky.addColorStop(1, '#10292d');
-ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-const mx = Math.round(W * 0.72 - scrollX * 0.03), my = Math.round(H * 0.24);
-const halo = ctx.createRadialGradient(mx, my, 12, mx, my, 84);
-halo.addColorStop(0, 'rgba(209, 250, 229, 0.36)'); halo.addColorStop(0.45, 'rgba(110, 231, 183, 0.11)'); halo.addColorStop(1, 'rgba(16, 185, 129, 0)');
-ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, 84, 0, Math.PI * 2); ctx.fill();
-ctx.fillStyle = '#ecfdf5'; ctx.beginPath(); ctx.arc(mx, my, 26, 0, Math.PI * 2); ctx.fill();
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#07080a'); sky.addColorStop(0.55, '#111419'); sky.addColorStop(1, '#1a1e24');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  const mx = Math.round(W * 0.72 - scrollX * 0.03), my = Math.round(H * 0.24);
+  const halo = ctx.createRadialGradient(mx, my, 12, mx, my, 84);
+  halo.addColorStop(0, 'rgba(215, 222, 230, 0.28)'); halo.addColorStop(0.45, 'rgba(140, 150, 165, 0.09)'); halo.addColorStop(1, 'rgba(20, 24, 30, 0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, 84, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#d4dae2'; ctx.beginPath(); ctx.arc(mx, my, 26, 0, Math.PI * 2); ctx.fill();
 px(mx - 11, my - 6, 6, 4, '#bbf7d0'); px(mx + 4, my + 5, 7, 5, '#bbf7d0'); px(mx - 3, my - 13, 5, 3, '#bbf7d0');
 px(mx - 10, my - 5, 3, 2, '#86efac'); px(mx + 6, my + 6, 4, 3, '#86efac');
 ctx.fillStyle = 'rgba(15, 31, 46, 0.72)';
