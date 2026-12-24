@@ -381,7 +381,7 @@ const CHAR_CFG = {
   bladeColor: CHAR_OPTS.bladeColors[0]
 };
 const hairPhysics = { tailX: 0, tailY: 0, tipX: 0, tipY: 0 };
-globalTick++) {
+function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
   ctx.save();
   ctx.globalAlpha = alpha;
   const isRun = state === 'run', isJump = state === 'jump', isFall = state === 'fall', isDash = state === 'dash', isDead = state === 'dead', isParry = state === 'parry', isAtk = atkT > 0;
@@ -1435,60 +1435,7 @@ function loop() {
     ctx.restore();
   }
   AudioSys.updateMusic();
-  function buildCreatorUI() {
-  const renderPills = (elId, items, curVal, onPick) => {
-    const box = document.getElementById(elId);
-    box.innerHTML = '';
-    items.forEach(item => {
-      const btn = document.createElement('button');
-      btn.className = 'c-pill' + (item.id === curVal ? ' active' : '');
-      btn.textContent = item.name;
-      btn.onclick = () => { onPick(item.id); buildCreatorUI(); };
-      box.appendChild(btn);
-    });
-  };
-  const renderSwatches = (elId, items, curObj, onPick) => {
-    const box = document.getElementById(elId);
-    box.innerHTML = '';
-    items.forEach(item => {
-      const sw = document.createElement('div');
-      sw.className = 'c-swatch' + (item.id === curObj.id ? ' active' : '');
-      sw.style.background = item.hi || item.light || item.mid;
-      sw.onclick = () => { onPick(item); buildCreatorUI(); };
-      box.appendChild(sw);
-    });
-  };
-  renderPills('opt-hair-style', CHAR_OPTS.hairStyles, CHAR_CFG.hairStyle, v => CHAR_CFG.hairStyle = v);
-  renderSwatches('opt-hair-color', CHAR_OPTS.hairColors, CHAR_CFG.hairColor, v => CHAR_CFG.hairColor = v);
-  renderSwatches('opt-outfit-color', CHAR_OPTS.outfitColors, CHAR_CFG.outfitColor, v => CHAR_CFG.outfitColor = v);
-  renderPills('opt-armor', CHAR_OPTS.armors, CHAR_CFG.armor, v => CHAR_CFG.armor = v);
-  renderPills('opt-headgear', CHAR_OPTS.headgears, CHAR_CFG.headgear, v => CHAR_CFG.headgear = v);
-  renderSwatches('opt-obi-color', CHAR_OPTS.obiColors, CHAR_CFG.obiColor, v => CHAR_CFG.obiColor = v);
-  renderSwatches('opt-blade-color', CHAR_OPTS.bladeColors, CHAR_CFG.bladeColor, v => CHAR_CFG.bladeColor = v);
-}
-function openCreator() {
-  AudioSys.init();
-  buildCreatorUI();
-  document.getElementById('creator-screen').classList.remove('hidden');
-}
-function closeCreator() {
-  document.getElementById('creator-screen').classList.add('hidden');
-}
-function randomizeChar() {
-  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-  CHAR_CFG.hairStyle = pick(CHAR_OPTS.hairStyles).id;
-  CHAR_CFG.hairColor = pick(CHAR_OPTS.hairColors);
-  CHAR_CFG.outfitColor = pick(CHAR_OPTS.outfitColors);
-  CHAR_CFG.armor = pick(CHAR_OPTS.armors).id;
-  CHAR_CFG.headgear = pick(CHAR_OPTS.headgears).id;
-  CHAR_CFG.obiColor = pick(CHAR_OPTS.obiColors);
-  CHAR_CFG.bladeColor = pick(CHAR_OPTS.bladeColors);
-  buildCreatorUI();
-}
-function confirmCreatorAndStart() {
-  closeCreator();
-  startGame();
-}
+
   if (hitStop > 0) { hitStop--; requestAnimationFrame(loop); return; }
   if (gameState === 'menu') {
     drawMenuScene();
@@ -1574,6 +1521,60 @@ function returnToMenu() {
   document.getElementById('boss-hud').classList.add('hidden');
   document.getElementById('start-screen').classList.remove('hidden');
   document.getElementById('game-container').classList.remove('hide-cursor');
+}
+    function buildCreatorUI() {
+  const renderPills = (elId, items, curVal, onPick) => {
+    const box = document.getElementById(elId);
+    box.innerHTML = '';
+    items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'c-pill' + (item.id === curVal ? ' active' : '');
+      btn.textContent = item.name;
+      btn.onclick = () => { onPick(item.id); buildCreatorUI(); };
+      box.appendChild(btn);
+    });
+  };
+  const renderSwatches = (elId, items, curObj, onPick) => {
+    const box = document.getElementById(elId);
+    box.innerHTML = '';
+    items.forEach(item => {
+      const sw = document.createElement('div');
+      sw.className = 'c-swatch' + (item.id === curObj.id ? ' active' : '');
+      sw.style.background = item.hi || item.light || item.mid;
+      sw.onclick = () => { onPick(item); buildCreatorUI(); };
+      box.appendChild(sw);
+    });
+  };
+  renderPills('opt-hair-style', CHAR_OPTS.hairStyles, CHAR_CFG.hairStyle, v => CHAR_CFG.hairStyle = v);
+  renderSwatches('opt-hair-color', CHAR_OPTS.hairColors, CHAR_CFG.hairColor, v => CHAR_CFG.hairColor = v);
+  renderSwatches('opt-outfit-color', CHAR_OPTS.outfitColors, CHAR_CFG.outfitColor, v => CHAR_CFG.outfitColor = v);
+  renderPills('opt-armor', CHAR_OPTS.armors, CHAR_CFG.armor, v => CHAR_CFG.armor = v);
+  renderPills('opt-headgear', CHAR_OPTS.headgears, CHAR_CFG.headgear, v => CHAR_CFG.headgear = v);
+  renderSwatches('opt-obi-color', CHAR_OPTS.obiColors, CHAR_CFG.obiColor, v => CHAR_CFG.obiColor = v);
+  renderSwatches('opt-blade-color', CHAR_OPTS.bladeColors, CHAR_CFG.bladeColor, v => CHAR_CFG.bladeColor = v);
+}
+function openCreator() {
+  AudioSys.init();
+  buildCreatorUI();
+  document.getElementById('creator-screen').classList.remove('hidden');
+}
+function closeCreator() {
+  document.getElementById('creator-screen').classList.add('hidden');
+}
+function randomizeChar() {
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  CHAR_CFG.hairStyle = pick(CHAR_OPTS.hairStyles).id;
+  CHAR_CFG.hairColor = pick(CHAR_OPTS.hairColors);
+  CHAR_CFG.outfitColor = pick(CHAR_OPTS.outfitColors);
+  CHAR_CFG.armor = pick(CHAR_OPTS.armors).id;
+  CHAR_CFG.headgear = pick(CHAR_OPTS.headgears).id;
+  CHAR_CFG.obiColor = pick(CHAR_OPTS.obiColors);
+  CHAR_CFG.bladeColor = pick(CHAR_OPTS.bladeColors);
+  buildCreatorUI();
+}
+function confirmCreatorAndStart() {
+  closeCreator();
+  startGame();
 }
 AudioSys.loadPrefs();
 requestAnimationFrame(loop);
