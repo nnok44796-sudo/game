@@ -774,6 +774,7 @@ enemies.push({
   boss: false, archer: isArcher, facing: -1, hurt: 0, stun: 0, atkWarn: 0, shootCd: 70, anim: Math.random() * 10
 });
 }
+}
 coins.push({ x: curX + w / 2, y: curY - 22, taken: false });
 const gap = 42 + Math.floor(Math.random() * 34);
 curX += w + gap; curY = Math.max(150, Math.min(265, curY + (Math.random() * 58 - 29)));
