@@ -1033,14 +1033,15 @@ function getPlatformUnder(ent) {
   }
   return best;
 }
-
 function findNextStepPlatform(startPlat, goalPlat, isBoss) {
   if (!startPlat || !goalPlat || startPlat === goalPlat) return null;
-  const maxGap = isBoss ? 240 : 110;
-  const maxUp = isBoss ? 135 : 80;
+  const maxGap = isBoss ? 240 : 120;
+  const maxUp = isBoss ? 135 : 85;
   const queue = [[startPlat]];
   const visited = new Set([startPlat]);
-  while (queue.length > 0) {
+  let guard = 0;
+  while (queue.length > 0 && guard < 60) {
+    guard++;
     const path = queue.shift();
     const cur = path[path.length - 1];
     if (cur === goalPlat) return path[1];
