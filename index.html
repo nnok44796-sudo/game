@@ -1531,6 +1531,7 @@ function loop() {
       document.getElementById('fps-counter').textContent = 'FPS: ' + Math.round(fpsSmooth) + ' | ' + frameMs.toFixed(1) + ' мс';
     }
   }
+  const crScreen = document.getElementById('creator-screen');
   if (crScreen && !crScreen.classList.contains('hidden')) {
     const pCan = document.getElementById('previewCanvas');
     const pCtx = pCan.getContext('2d');
