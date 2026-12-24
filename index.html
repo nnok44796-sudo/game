@@ -8,8 +8,18 @@
 .menu-btn-sm:hover{background:linear-gradient(180deg,#254b7a,#183152);transform:translateY(-2px)}
 .menu-btn-sec{margin-top:14px;background:rgba(15,23,42,0.85);color:#bae6fd;border:2px solid #4e6e85;padding:11px 34px;font-size:14px;font-weight:700;letter-spacing:3px;cursor:pointer;font-family:inherit;box-shadow:4px 4px 0 #05080c}
 .menu-btn-sec:hover{border-color:#7dd3fc;color:#ffffff;transform:translateY(-2px)}
+.creator-box{width:min(740px,94vw);background:linear-gradient(180deg,rgba(15,23,35,0.97),rgba(8,13,20,0.99));border:2px solid #60a5fa;box-shadow:0 0 0 3px #070b10,10px 10px 0 rgba(0,0,0,0.85);padding:20px 24px;display:flex;gap:22px;flex-wrap:wrap;align-items:stretch}
+.creator-preview{flex:0 0 210px;background:radial-gradient(circle at center,#162233 0%,#080d14 100%);border:2px solid #334e63;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;position:relative}
+.creator-controls{flex:1;min-width:260px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.c-group{background:rgba(10,16,24,0.75);border:1px solid #283c4a;padding:8px 12px}
+.c-title{font-size:11px;color:#93c5fd;letter-spacing:1.5px;margin-bottom:6px;font-weight:700}
+.c-pills{display:flex;gap:6px;flex-wrap:wrap}
+.c-pill{background:#132030;border:1px solid #4e6e85;color:#cbd5e1;padding:4px 9px;font-size:11px;cursor:pointer;font-family:inherit}
+.c-pill.active{background:#1e3a5f;border-color:#7dd3fc;color:#ffffff;font-weight:700;box-shadow:0 0 8px rgba(56,189,248,0.4)}
+.c-swatch{width:22px;height:22px;border:2px solid #090e14;cursor:pointer;box-shadow:0 0 0 1px #4e6e85}
+.c-swatch.active{box-shadow:0 0 0 2px #ffffff,0 0 10px #38bdf8;transform:scale(1.12)}
 #end-screen{position:absolute;inset:0;background:rgba(6,10,16,0.92);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:12;text-align:center;padding:20px}.hidden{display:none!important}</style></head><body><div id="game-container"><canvas id="gameCanvas"></canvas><div id="ui-layer" class="hidden"><div class="jp-frame"><div class="stat-row"><div class="kanji-badge">命</div><div class="bar-wrap"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div></div><div class="stat-row"><div class="kanji-badge">気</div><div class="bar-wrap"><div id="stamina-fill" class="bar-fill" style="width:100%"></div></div></div></div><div class="jp-frame" style="text-align:right"><div class="stage-title" id="level-text">ЭТАП 1 — БАМБУКОВЫЙ ТРАКТ</div><div class="coin-row" id="score-text">РЁ: 0</div><div id="mute-btn" onclick="AudioSys.toggleMute()" style="pointer-events:auto;cursor:pointer;font-size:11px;color:#93c5fd;margin-top:4px">ЗВУК: ВКЛ [M]</div>
-</div></div><div id="boss-hud" class="hidden"><div id="boss-name">ВОЕВОДА АЛОГО КЛАНА • О-ЁРОЙ</div><div id="boss-bar-wrap"><div id="boss-hp-fill"></div></div></div><div id="start-screen"><div class="menu-panel"><div class="title-wrap"><div class="jp-stamp"><span>青</span><span>浪</span><span>人</span></div><div class="game-logo">JADE RONIN<div class="logo-slash"></div></div></div><div class="menu-sub">Хроники Нефритовой Луны</div><button class="scroll-btn" onmouseenter="hoverBtnFx(this)" onclick="startGame()">ВСТУПИТЬ В БОЙ</button><button class="menu-btn-sec" onclick="openSettings()">НАСТРОЙКИ</button>
+</div></div><div id="boss-hud" class="hidden"><div id="boss-name">ВОЕВОДА АЛОГО КЛАНА • О-ЁРОЙ</div><div id="boss-bar-wrap"><div id="boss-hp-fill"></div></div></div><div id="start-screen"><div class="menu-panel"><div class="title-wrap"><div class="jp-stamp"><span>青</span><span>浪</span><span>人</span></div><div class="game-logo">JADE RONIN<div class="logo-slash"></div></div></div><div class="menu-sub">Хроники Нефритовой Луны</div><button class="scroll-btn" onmouseenter="hoverBtnFx(this)" onclick="openCreator()">ВСТУПИТЬ В БОЙ</button><button class="menu-btn-sec" onclick="openSettings()">НАСТРОЙКИ</button>
 
 </div><div class="bottom-controls"><div><span class="key-cap">A / D</span>Бег</div><div><span class="key-cap">SPACE</span>Прыжок x2</div><div><span class="key-cap">ЛКМ / Q</span>Атака</div><div><span class="key-cap">ПКМ / E</span>Парирование</div><div><span class="key-cap">SHIFT</span>Рывок</div></div></div><div id="end-screen" class="hidden"><div class="game-logo" style="font-size:46px;margin-bottom:12px">КЛИНОК СЛОМЛЕН</div><div class="menu-sub" id="end-sub" style="margin-bottom:28px">Пройдено этапов: 1 • Рё: 0</div><button class="scroll-btn" onclick="startGame()">ВОЗРОДИТЬСЯ</button></div></div></div></div><div id="pause-screen" class="modal-overlay hidden">
   <div class="modal-box">
@@ -39,6 +49,48 @@
       <input type="checkbox" id="opt-shake" checked onchange="updateAudioSettings()" style="width:18px;height:18px;accent-color:#38bdf8;cursor:pointer">
     </div>
     <button class="menu-btn-sm" style="margin-top:18px" onclick="closeSettings()">ГОТОВО</button>
+  </div>
+</div><div id="creator-screen" class="modal-overlay hidden">
+  <div class="creator-box">
+    <div class="creator-preview">
+      <div style="font-size:12px;color:#93c5fd;letter-spacing:2px;margin-bottom:8px;font-weight:700">ОБЛИК ВОИНА</div>
+      <canvas id="previewCanvas" width="110" height="150" style="width:165px;height:225px;image-rendering:pixelated;filter:none"></canvas>
+      <button class="c-pill" style="margin-top:8px" onclick="randomizeChar()">СЛУЧАЙНЫЙ ОБРАЗ</button>
+    </div>
+    <div class="creator-controls">
+      <div class="modal-title" style="margin-bottom:4px;text-align:left;font-size:20px">СОЗДАНИЕ РОНИНА</div>
+      <div class="c-group">
+        <div class="c-title">ПРИЧЁСКА</div>
+        <div class="c-pills" id="opt-hair-style"></div>
+      </div>
+      <div class="c-group">
+        <div class="c-title">ЦВЕТ ВОЛОС</div>
+        <div class="c-pills" id="opt-hair-color"></div>
+      </div>
+      <div class="c-group">
+        <div class="c-title">ЦВЕТ КИМОНО И ХАКАМА</div>
+        <div class="c-pills" id="opt-outfit-color"></div>
+      </div>
+      <div class="c-group">
+        <div class="c-title">ВЕРХНЯЯ ОДЕЖДА / БРОНЯ</div>
+        <div class="c-pills" id="opt-armor"></div>
+      </div>
+      <div class="c-group">
+        <div class="c-title">ГОЛОВНОЙ УБОР / МАСКА</div>
+        <div class="c-pills" id="opt-headgear"></div>
+      </div>
+      <div class="c-group">
+        <div class="c-title">ПОЯС ОБИ И СВЕЧЕНИЕ КЛИНКА</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="c-pills" id="opt-obi-color"></div>
+          <div class="c-pills" id="opt-blade-color"></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="menu-btn-sec" style="margin-top:0;padding:11px 18px" onclick="closeCreator()">НАЗАД</button>
+        <button class="menu-btn-sm" style="margin-top:0;flex:1" onclick="confirmCreatorAndStart()">НАЧАТЬ ПУТЬ</button>
+      </div>
+    </div>
   </div>
 </div><script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
@@ -274,149 +326,238 @@ ctx.lineTo(Math.round(x1 + nx * (w1 * 0.4)), Math.round(y1 + ny * (w1 * 0.4)));
 ctx.stroke();
 }
 }
-const hairPhysics = { tailX: 0, tailY: 0, tipX: 0, tipY: 0 };
-function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
-ctx.save();
-ctx.globalAlpha = alpha;
-const isRun = state === 'run', isJump = state === 'jump', isFall = state === 'fall', isDash = state === 'dash', isDead = state === 'dead', isParry = state === 'parry', isAtk = atkT > 0;
-let lungeX = 0, bodyLean = 0, swordAngle = 0.72, torsoDrop = 0;
-let armAngle = 0.25, elbowBend = 0.35, twoHanded = false;
-let lThighA = 0.14, lShinA = 0.05, rThighA = -0.18, rShinA = 0.08;
-if (isParry) {
-bodyLean = -0.2; torsoDrop = 4; armAngle = 0.85; elbowBend = -1.25; swordAngle = -1.35; twoHanded = true;
-lThighA = 0.55; lShinA = 0.45; rThighA = -0.52; rShinA = 0.35;
-} else if (isDead) {
-const dt = player.deadTimer;
-if (dt < 12) {
-bodyLean = 0.08; torsoDrop = 2; lThighA = 0.2; lShinA = 0.25; rThighA = -0.2; rShinA = 0.25; swordAngle = 0.9;
-} else if (dt < 26) {
-bodyLean = 0.22; torsoDrop = 9; lThighA = 1.1; lShinA = -0.35; rThighA = 0.85; rShinA = -0.55; swordAngle = 1.15;
-} else if (dt < 42) {
-bodyLean = 0.32; torsoDrop = 13; lThighA = 1.35; lShinA = -0.2; rThighA = 1.25; rShinA = -0.35; swordAngle = 1.3; armAngle = 0.4;
-} else {
-bodyLean = 1.52; torsoDrop = 21; lThighA = 1.55; lShinA = 1.55; rThighA = 1.5; rShinA = 1.5; armAngle = 1.4; swordAngle = 0.12;
-}
-} else if (isAtk) {
-const cIdx = player.comboStep % 3;
-const elapsed = 18 - atkT;
-if (cIdx === 0) {
-if (elapsed < 5) {
-lungeX = -2; bodyLean = -0.12; torsoDrop = 2; armAngle = -0.65; elbowBend = 1.1; swordAngle = 0.1;
-lThighA = 0.35; lShinA = 0.45; rThighA = -0.35; rShinA = 0.25;
-} else {
-lungeX = 12; bodyLean = 0.24; torsoDrop = 3; armAngle = 1.48; elbowBend = 0.05; swordAngle = 0.02;
-lThighA = 0.78; lShinA = 0.25; rThighA = -0.75; rShinA = -0.55;
-}
-} else if (cIdx === 1) {
-if (elapsed < 6) {
-lungeX = -1; bodyLean = -0.22; torsoDrop = 1; armAngle = -2.55; elbowBend = 0.45; swordAngle = -1.75; twoHanded = true;
-lThighA = 0.28; lShinA = 0.35; rThighA = -0.28; rShinA = 0.2;
-} else {
-lungeX = 10; bodyLean = 0.42; torsoDrop = 5; armAngle = 1.25; elbowBend = 0.1; swordAngle = 0.22; twoHanded = true;
-lThighA = 0.85; lShinA = 0.35; rThighA = -0.8; rShinA = -0.6;
-}
-} else {
-if (elapsed < 6) {
-lungeX = -3; bodyLean = -0.28; torsoDrop = 3; armAngle = -1.1; elbowBend = 0.8; swordAngle = 2.65;
-lThighA = 0.4; lShinA = 0.55; rThighA = -0.45; rShinA = 0.15;
-} else {
-lungeX = 11; bodyLean = 0.18; torsoDrop = 2; armAngle = 2.05; elbowBend = 0.15; swordAngle = -0.58;
-lThighA = 0.75; lShinA = 0.22; rThighA = -0.7; rShinA = -0.5;
-}
-}
-} else if (isDash) {
-bodyLean = 0.62; torsoDrop = 4; swordAngle = 3.05; armAngle = -0.35; elbowBend = 0.9;
-lThighA = 1.05; lShinA = 1.35; rThighA = -0.85; rShinA = -0.65;
-} else if (isRun) {
-const cyc = tick * 0.23;
-const s1 = Math.sin(cyc), c1 = Math.cos(cyc);
-const s2 = Math.sin(cyc + Math.PI), c2 = Math.cos(cyc + Math.PI);
-bodyLean = 0.54;
-torsoDrop = Math.abs(s1) * 2.2 + 1.5;
-armAngle = -0.25 + s1 * 0.15;
-elbowBend = 1.15;
-swordAngle = 3.08 + Math.sin(cyc * 2) * 0.06;
-lThighA = s1 * 0.95 + 0.22;
-lShinA = c1 > 0 ? lThighA - c1 * 1.65 : lThighA - 0.12;
-rThighA = s2 * 0.95 + 0.22;
-rShinA = c2 > 0 ? rThighA - c2 * 1.65 : rThighA - 0.12;
-} else if (isJump) {
-bodyLean = 0.18; torsoDrop = -2; armAngle = 0.45; elbowBend = 0.9; swordAngle = 2.85;
-lThighA = 0.85; lShinA = -0.15; rThighA = -0.22; rShinA = -0.35;
-} else if (isFall) {
-bodyLean = 0.26; torsoDrop = 1; armAngle = 0.6; elbowBend = 0.8; swordAngle = 2.75;
-lThighA = 0.95; lShinA = 0.15; rThighA = 0.15; rShinA = -0.45;
-} else if (player.landT > 0) {
-bodyLean = 0.35; torsoDrop = 8; armAngle = 0.55; elbowBend = 0.85; swordAngle = 2.8;
-lThighA = 1.15; lShinA = -0.15; rThighA = 0.85; rShinA = -0.35;
-} else {
-torsoDrop = 0;
-swordAngle = 0.76 + Math.sin(tick * 0.08) * 0.03;
-}
-ctx.translate(Math.round(x + lungeX * facing), Math.round(y));
-if (scale !== 1) ctx.scale(scale, scale);
-if (facing === -1) { ctx.translate(22, 0); ctx.scale(-1, 1); }
-const isIdle = !isRun && !isJump && !isFall && !isDash && !isAtk && !isDead && !isParry && player.landT <= 0;
-const chestBreath = isIdle ? Math.sin(tick * 0.08) * 0.8 : 0;
-const hipX = 11, hipY = 26 + torsoDrop;
-const shoulderX = hipX + Math.sin(bodyLean) * 15, shoulderY = hipY - Math.cos(bodyLean) * 15 + chestBreath;
-const headX = shoulderX + Math.sin(bodyLean * 0.85) * 6, headY = shoulderY - Math.cos(bodyLean * 0.85) * 6;
-const isMoving = isRun || isDash || isJump || isFall || isAtk;
-const targetTailX = headX - (isMoving ? 13 : 4);
-const targetTailY = headY + (isMoving ? -3 + (isJump ? 4 : (isFall ? -5 : Math.sin(tick * 0.2) * 1.5)) : 4 + Math.sin(tick * 0.08) * 0.6);
-hairPhysics.tailX += (targetTailX - hairPhysics.tailX) * 0.28;
-hairPhysics.tailY += (targetTailY - hairPhysics.tailY) * 0.28;
-hairPhysics.tipX += (hairPhysics.tailX - (isMoving ? 8 : 2) - hairPhysics.tipX) * 0.22;
-hairPhysics.tipY += (hairPhysics.tailY + (isMoving ? 2 + Math.cos(tick * 0.22) * 2 : 6) - hairPhysics.tipY) * 0.22;
-const scabAngle = isRun || isJump || isFall ? bodyLean - 0.85 : bodyLean - 0.55;
-drawKatanaBlade(hipX - 1, hipY - 1, hipX - Math.cos(scabAngle) * 17, hipY - Math.sin(scabAngle) * 17, -1.0, 0, '#1e293b', '#475569');
-px(hipX - 2, hipY - 2, 3, 2, '#eab308');
-const thighLen = 11, shinLen = 10;
-const drawLeg = (hipOffX, tA, sA, darkTone) => {
-const hx = hipX + hipOffX, hy = hipY;
-const kx = hx + Math.sin(tA) * thighLen, ky = hy + Math.cos(tA) * thighLen;
-const fx = kx + Math.sin(sA) * shinLen, fy = ky + Math.cos(sA) * shinLen;
-drawPixelLimb(kx, ky, fx, fy, 2.2, 1.5, '#0f172a', '#334155');
-px(fx - 1, fy - 1, 5, 2, '#05080f');
-px(fx, fy, 4, 1, '#a66541');
-const flare = isJump || isFall ? 5.0 : 4.2;
-drawPixelLimb(hx, hy, kx + Math.sin(tA) * 2, ky + Math.cos(tA) * 2, 3.2, flare, darkTone ? '#11203b' : '#172b4d', darkTone ? '#1d3557' : '#2a4d85');
+const CHAR_OPTS = {
+  hairStyles: [
+    { id: 'tail', name: 'Хвост (Дефолт)' },
+    { id: 'long', name: 'Распущенные' },
+    { id: 'bun', name: 'Пучок самурая' },
+    { id: 'bandana', name: 'Повязка' }
+  ],
+  hairColors: [
+    { id: 'navy', base: '#0a1222', mid: '#1d3557', hi: '#3c68ad' },
+    { id: 'black', base: '#090a0f', mid: '#181b24', hi: '#33394a' },
+    { id: 'silver', base: '#475569', mid: '#94a3b8', hi: '#e2e8f0' },
+    { id: 'crimson', base: '#3b0707', mid: '#7f1d1d', hi: '#dc2626' },
+    { id: 'white', base: '#94a3b8', mid: '#cbd5e1', hi: '#f8fafc' }
+  ],
+  outfitColors: [
+    { id: 'blue', base: '#11203b', mid: '#1d3557', hi: '#3c68ad' },
+    { id: 'shadow', base: '#0d1017', mid: '#1b202c', hi: '#374151' },
+    { id: 'crimson', base: '#3d0c0c', mid: '#6e1414', hi: '#b91c1c' },
+    { id: 'jade', base: '#0b2b26', mid: '#134e4a', hi: '#2dd4bf' },
+    { id: 'sand', base: '#36291c', mid: '#5c4632', hi: '#9c7a56' }
+  ],
+  armors: [
+    { id: 'kimono', name: 'Кимоно (Дефолт)' },
+    { id: 'haori', name: 'Хаори с узором' },
+    { id: 'pauldron', name: 'Наплечник Содэ' }
+  ],
+  headgears: [
+    { id: 'none', name: 'Нет (Дефолт)' },
+    { id: 'mask', name: 'Маска синоби' },
+    { id: 'hat', name: 'Шляпа Каса' },
+    { id: 'oni', name: 'Маска демона' }
+  ],
+  obiColors: [
+    { id: 'brown', dark: '#693c24', light: '#a66541' },
+    { id: 'red', dark: '#7f1d1d', light: '#dc2626' },
+    { id: 'gold', dark: '#854d0e', light: '#eab308' },
+    { id: 'black', dark: '#0f172a', light: '#334155' }
+  ],
+  bladeColors: [
+    { id: 'jade', outer: '#10b981', mid: '#38bdf8', rim: 'rgba(147,197,253,0.22)' },
+    { id: 'crimson', outer: '#991b1b', mid: '#f87171', rim: 'rgba(248,113,113,0.22)' },
+    { id: 'gold', outer: '#b45309', mid: '#facc15', rim: 'rgba(250,204,21,0.22)' },
+    { id: 'ghost', outer: '#64748b', mid: '#e2e8f0', rim: 'rgba(226,232,240,0.22)' }
+  ]
 };
-drawLeg(-2, rThighA, rShinA, true);
-drawLeg(2, lThighA, lShinA, false);
-drawPixelLimb(hipX, hipY, shoulderX, shoulderY, 4.2, 5.2, '#1d3557', '#2b4c7c');
-const neckX = shoulderX + Math.sin(bodyLean) * 2, neckY = shoulderY - Math.cos(bodyLean) * 2;
-px(neckX + 1, neckY, 3, 5, '#eab686');
-px(neckX + 2, neckY + 1, 2, 4, '#f6cca2');
-drawPixelLimb(hipX - 1, hipY - 2, hipX + 1, hipY + 1, 4.5, 4.5, '#693c24', '#a66541');
-px(hipX + 2, hipY - 2, 4, 3, '#a66541');
-const sashTailX = hipX - 5 - (isRun ? 6 : 0), sashTailY = hipY + 5 + Math.sin(tick * 0.22) * 2;
-drawPixelLimb(hipX - 2, hipY, sashTailX, sashTailY, 1.5, 1.0, '#693c24', '#a66541');
-const elbX = shoulderX + Math.sin(armAngle) * 6, elbY = shoulderY + Math.cos(armAngle) * 6;
-const handX = elbX + Math.sin(armAngle + elbowBend) * 6, handY = elbY + Math.cos(armAngle + elbowBend) * 6;
-if (twoHanded) {
-drawPixelLimb(shoulderX - 1, shoulderY + 1, handX - 2, handY - 1, 2.2, 2.0, '#152847', '#234273');
-} else {
-const backElbX = shoulderX + (isRun ? 4 : -3), backElbY = shoulderY + 5;
-drawPixelLimb(shoulderX - 1, shoulderY + 1, backElbX, backElbY, 2.2, 2.6, '#152847', '#234273');
-drawPixelLimb(backElbX, backElbY, hipX + (isRun ? 5 : 1), hipY - (isRun ? 4 : 1), 2.2, 1.5, '#152847', null);
+const CHAR_CFG = {
+  hairStyle: 'tail',
+  hairColor: CHAR_OPTS.hairColors[0],
+  outfitColor: CHAR_OPTS.outfitColors[0],
+  armor: 'kimono',
+  headgear: 'none',
+  obiColor: CHAR_OPTS.obiColors[0],
+  bladeColor: CHAR_OPTS.bladeColors[0]
+};
+const hairPhysics = { tailX: 0, tailY: 0, tipX: 0, tipY: 0 };
+globalTick++) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  const isRun = state === 'run', isJump = state === 'jump', isFall = state === 'fall', isDash = state === 'dash', isDead = state === 'dead', isParry = state === 'parry', isAtk = atkT > 0;
+  let lungeX = 0, bodyLean = 0, swordAngle = 0.72, torsoDrop = 0;
+  let armAngle = 0.25, elbowBend = 0.35, twoHanded = false;
+  let lThighA = 0.14, lShinA = 0.05, rThighA = -0.18, rShinA = 0.08;
+  if (isParry) {
+    bodyLean = -0.2; torsoDrop = 4; armAngle = 0.85; elbowBend = -1.25; swordAngle = -1.35; twoHanded = true;
+    lThighA = 0.55; lShinA = 0.45; rThighA = -0.52; rShinA = 0.35;
+  } else if (isDead) {
+    const dt = player.deadTimer;
+    if (dt < 12) { bodyLean = 0.08; torsoDrop = 2; lThighA = 0.2; lShinA = 0.25; rThighA = -0.2; rShinA = 0.25; swordAngle = 0.9; }
+    else if (dt < 26) { bodyLean = 0.22; torsoDrop = 9; lThighA = 1.1; lShinA = -0.35; rThighA = 0.85; rShinA = -0.55; swordAngle = 1.15; }
+    else if (dt < 42) { bodyLean = 0.32; torsoDrop = 13; lThighA = 1.35; lShinA = -0.2; rThighA = 1.25; rShinA = -0.35; swordAngle = 1.3; armAngle = 0.4; }
+    else { bodyLean = 1.52; torsoDrop = 21; lThighA = 1.55; lShinA = 1.55; rThighA = 1.5; rShinA = 1.5; armAngle = 1.4; swordAngle = 0.12; }
+  } else if (isAtk) {
+    const cIdx = player.comboStep % 3;
+    const elapsed = 18 - atkT;
+    if (cIdx === 0) {
+      if (elapsed < 5) { lungeX = -2; bodyLean = -0.12; torsoDrop = 2; armAngle = -0.65; elbowBend = 1.1; swordAngle = 0.1; lThighA = 0.35; lShinA = 0.45; rThighA = -0.35; rShinA = 0.25; }
+      else { lungeX = 12; bodyLean = 0.24; torsoDrop = 3; armAngle = 1.48; elbowBend = 0.05; swordAngle = 0.02; lThighA = 0.78; lShinA = 0.25; rThighA = -0.75; rShinA = -0.55; }
+    } else if (cIdx === 1) {
+      if (elapsed < 6) { lungeX = -1; bodyLean = -0.22; torsoDrop = 1; armAngle = -2.55; elbowBend = 0.45; swordAngle = -1.75; twoHanded = true; lThighA = 0.28; lShinA = 0.35; rThighA = -0.28; rShinA = 0.2; }
+      else { lungeX = 10; bodyLean = 0.42; torsoDrop = 5; armAngle = 1.25; elbowBend = 0.1; swordAngle = 0.22; twoHanded = true; lThighA = 0.85; lShinA = 0.35; rThighA = -0.8; rShinA = -0.6; }
+    } else {
+      if (elapsed < 6) { lungeX = -3; bodyLean = -0.28; torsoDrop = 3; armAngle = -1.1; elbowBend = 0.8; swordAngle = 2.65; lThighA = 0.4; lShinA = 0.55; rThighA = -0.45; rShinA = 0.15; }
+      else { lungeX = 11; bodyLean = 0.18; torsoDrop = 2; armAngle = 2.05; elbowBend = 0.15; swordAngle = -0.58; lThighA = 0.75; lShinA = 0.22; rThighA = -0.7; rShinA = -0.5; }
+    }
+  } else if (isDash) {
+    bodyLean = 0.62; torsoDrop = 4; swordAngle = 3.05; armAngle = -0.35; elbowBend = 0.9;
+    lThighA = 1.05; lShinA = 1.35; rThighA = -0.85; rShinA = -0.65;
+  } else if (isRun) {
+    const cyc = tick * 0.23;
+    const s1 = Math.sin(cyc), c1 = Math.cos(cyc);
+    const s2 = Math.sin(cyc + Math.PI), c2 = Math.cos(cyc + Math.PI);
+    bodyLean = 0.54; torsoDrop = Math.abs(s1) * 2.2 + 1.5; armAngle = -0.25 + s1 * 0.15; elbowBend = 1.15;
+    swordAngle = 3.08 + Math.sin(cyc * 2) * 0.06;
+    lThighA = s1 * 0.95 + 0.22; lShinA = c1 > 0 ? lThighA - c1 * 1.65 : lThighA - 0.12;
+    rThighA = s2 * 0.95 + 0.22; rShinA = c2 > 0 ? rThighA - c2 * 1.65 : rThighA - 0.12;
+  } else if (isJump) {
+    bodyLean = 0.18; torsoDrop = -2; armAngle = 0.45; elbowBend = 0.9; swordAngle = 2.85;
+    lThighA = 0.85; lShinA = -0.15; rThighA = -0.22; rShinA = -0.35;
+  } else if (isFall) {
+    bodyLean = 0.26; torsoDrop = 1; armAngle = 0.6; elbowBend = 0.8; swordAngle = 2.75;
+    lThighA = 0.95; lShinA = 0.15; rThighA = 0.15; rShinA = -0.45;
+  } else if (player.landT > 0) {
+    bodyLean = 0.35; torsoDrop = 8; armAngle = 0.55; elbowBend = 0.85; swordAngle = 2.8;
+    lThighA = 1.15; lShinA = -0.15; rThighA = 0.85; rShinA = -0.35;
+  } else {
+    torsoDrop = 0; swordAngle = 0.76 + Math.sin(tick * 0.08) * 0.03;
+  }
+
+  ctx.translate(Math.round(x + lungeX * facing), Math.round(y));
+  if (scale !== 1) ctx.scale(scale, scale);
+  if (facing === -1) { ctx.translate(22, 0); ctx.scale(-1, 1); }
+
+  const isIdle = !isRun && !isJump && !isFall && !isDash && !isAtk && !isDead && !isParry && player.landT <= 0;
+  const chestBreath = isIdle ? Math.sin(tick * 0.08) * 0.8 : 0;
+  const hipX = 11, hipY = 26 + torsoDrop;
+  const shoulderX = hipX + Math.sin(bodyLean) * 15, shoulderY = hipY - Math.cos(bodyLean) * 15 + chestBreath;
+  const headX = shoulderX + Math.sin(bodyLean * 0.85) * 6, headY = shoulderY - Math.cos(bodyLean * 0.85) * 6;
+  const isMoving = isRun || isDash || isJump || isFall || isAtk;
+
+  const targetTailX = headX - (isMoving ? 13 : 4);
+  const targetTailY = headY + (isMoving ? -3 + (isJump ? 4 : (isFall ? -5 : Math.sin(tick * 0.2) * 1.5)) : 4 + Math.sin(tick * 0.08) * 0.6);
+  hairPhysics.tailX += (targetTailX - hairPhysics.tailX) * 0.28;
+  hairPhysics.tailY += (targetTailY - hairPhysics.tailY) * 0.28;
+  hairPhysics.tipX += (hairPhysics.tailX - (isMoving ? 8 : 2) - hairPhysics.tipX) * 0.22;
+  hairPhysics.tipY += (hairPhysics.tailY + (isMoving ? 2 + Math.cos(tick * 0.22) * 2 : 6) - hairPhysics.tipY) * 0.22;
+
+  const oc = CHAR_CFG.outfitColor, hc = CHAR_CFG.hairColor, ob = CHAR_CFG.obiColor;
+
+  // Ножны за спиной
+  const scabAngle = isRun || isJump || isFall ? bodyLean - 0.85 : bodyLean - 0.55;
+  drawKatanaBlade(hipX - 1, hipY - 1, hipX - Math.cos(scabAngle) * 17, hipY - Math.sin(scabAngle) * 17, -1.0, 0, '#1e293b', '#475569');
+  px(hipX - 2, hipY - 2, 3, 2, '#eab308');
+
+  // Ноги и штаны хакама
+  const thighLen = 11, shinLen = 10;
+  const drawLeg = (hipOffX, tA, sA, darkTone) => {
+    const hx = hipX + hipOffX, hy = hipY;
+    const kx = hx + Math.sin(tA) * thighLen, ky = hy + Math.cos(tA) * thighLen;
+    const fx = kx + Math.sin(sA) * shinLen, fy = ky + Math.cos(sA) * shinLen;
+    drawPixelLimb(kx, ky, fx, fy, 2.2, 1.5, '#0f172a', '#334155');
+    px(fx - 1, fy - 1, 5, 2, '#05080f');
+    px(fx, fy, 4, 1, ob.light);
+    const flare = isJump || isFall ? 5.0 : 4.2;
+    drawPixelLimb(hx, hy, kx + Math.sin(tA) * 2, ky + Math.cos(tA) * 2, 3.2, flare, darkTone ? oc.base : oc.mid, darkTone ? oc.mid : oc.hi);
+  };
+  drawLeg(-2, rThighA, rShinA, true);
+  drawLeg(2, lThighA, lShinA, false);
+
+  // Торс (Кимоно или Хаори с каймой)
+  drawPixelLimb(hipX, hipY, shoulderX, shoulderY, 4.2, 5.2, oc.mid, oc.hi);
+  if (CHAR_CFG.armor === 'haori') {
+    drawPixelLimb(hipX + 2, hipY - 1, shoulderX + 2, shoulderY + 1, 1.2, 1.2, '#e2e8f0', null, null);
+  }
+  const neckX = shoulderX + Math.sin(bodyLean) * 2, neckY = shoulderY - Math.cos(bodyLean) * 2;
+  px(neckX + 1, neckY, 3, 5, '#eab686');
+  px(neckX + 2, neckY + 1, 2, 4, '#f6cca2');
+
+  // Пояс Оби
+  drawPixelLimb(hipX - 1, hipY - 2, hipX + 1, hipY + 1, 4.5, 4.5, ob.dark, ob.light);
+  px(hipX + 2, hipY - 2, 4, 3, ob.light);
+  const sashTailX = hipX - 5 - (isRun ? 6 : 0), sashTailY = hipY + 5 + Math.sin(tick * 0.22) * 2;
+  drawPixelLimb(hipX - 2, hipY, sashTailX, sashTailY, 1.5, 1.0, ob.dark, ob.light);
+
+  // Задняя рука
+  const elbX = shoulderX + Math.sin(armAngle) * 6, elbY = shoulderY + Math.cos(armAngle) * 6;
+  const handX = elbX + Math.sin(armAngle + elbowBend) * 6, handY = elbY + Math.cos(armAngle + elbowBend) * 6;
+  if (twoHanded) {
+    drawPixelLimb(shoulderX - 1, shoulderY + 1, handX - 2, handY - 1, 2.2, 2.0, oc.base, oc.mid);
+  } else {
+    const backElbX = shoulderX + (isRun ? 4 : -3), backElbY = shoulderY + 5;
+    drawPixelLimb(shoulderX - 1, shoulderY + 1, backElbX, backElbY, 2.2, 2.6, oc.base, oc.mid);
+    drawPixelLimb(backElbX, backElbY, hipX + (isRun ? 5 : 1), hipY - (isRun ? 4 : 1), 2.2, 1.5, oc.base, null);
+  }
+
+  // Задняя часть прически (хвост, распущенные волосы, пучок или ленты повязки)
+  if (CHAR_CFG.hairStyle === 'tail') {
+    drawPixelPoly([[headX - 3, headY - 2], [hairPhysics.tailX, hairPhysics.tailY - 2], [hairPhysics.tipX, hairPhysics.tipY], [hairPhysics.tailX, hairPhysics.tailY + 3]], hc.base);
+    drawPixelPoly([[headX - 3, headY - 1], [hairPhysics.tailX + 1, hairPhysics.tailY - 1], [hairPhysics.tipX + 2, hairPhysics.tipY + 1], [hairPhysics.tailX, hairPhysics.tailY + 2]], hc.mid, null);
+  } else if (CHAR_CFG.hairStyle === 'long') {
+    drawPixelPoly([[headX - 3, headY - 3], [hairPhysics.tailX - 2, hairPhysics.tailY - 1], [hairPhysics.tipX - 3, hairPhysics.tipY + 5], [hairPhysics.tailX + 1, hairPhysics.tailY + 8], [headX - 3, headY + 4]], hc.base);
+    drawPixelPoly([[headX - 3, headY - 2], [hairPhysics.tailX - 1, hairPhysics.tailY], [hairPhysics.tipX - 1, hairPhysics.tipY + 4], [headX - 3, headY + 3]], hc.mid, null);
+  } else if (CHAR_CFG.hairStyle === 'bun') {
+    px(headX - 5, headY - 7, 5, 5, '#05080f');
+    px(headX - 4, headY - 6, 3, 3, hc.mid);
+    px(headX - 3, headY - 6, 2, 1, hc.hi);
+  } else if (CHAR_CFG.hairStyle === 'bandana') {
+    drawPixelPoly([[headX - 4, headY - 3], [hairPhysics.tailX, hairPhysics.tailY - 1], [hairPhysics.tipX, hairPhysics.tipY + 2], [hairPhysics.tailX, hairPhysics.tailY + 2]], '#991b1b');
+    drawPixelPoly([[headX - 4, headY - 2], [hairPhysics.tailX - 1, hairPhysics.tailY + 1], [hairPhysics.tipX - 2, hairPhysics.tipY + 5], [hairPhysics.tailX - 1, hairPhysics.tailY + 3]], '#dc2626', null);
+  }
+
+  // Голова и лицо
+  px(headX - 1, headY + 1, 3, 4, '#d99e6e');
+  drawPixelPoly([[headX - 2, headY - 4], [headX + 4, headY - 4], [headX + 5, headY + 1], [headX + 2, headY + 3], [headX - 2, headY + 2]], '#f4c79c');
+  px(headX + 2, headY - 2, 2, 4, '#fbd5b0');
+
+  // Маска синоби или маска демона Мэнпо
+  if (CHAR_CFG.headgear === 'mask') {
+    drawPixelPoly([[headX - 1, headY], [headX + 5, headY], [headX + 4, headY + 3], [headX - 1, headY + 3]], '#0f172a', null);
+    px(headX + 1, headY + 1, 3, 1, '#334155');
+  } else if (CHAR_CFG.headgear === 'oni') {
+    drawPixelPoly([[headX - 1, headY], [headX + 5, headY], [headX + 4, headY + 3], [headX - 1, headY + 3]], '#991b1b', null);
+    px(headX + 3, headY + 1, 2, 1, '#f8fafc');
+    px(headX + 2, headY - 6, 2, 2, '#facc15');
+  }
+  // Основная шевелюра и челка
+drawPixelPoly([[headX - 4, headY - 5], [headX + 3, headY - 6], [headX + 5, headY - 3], [headX + 1, headY - 2], [headX, headY + 5], [headX - 4, headY + 4]], hc.base);
+drawPixelPoly([[headX - 3, headY - 4], [headX + 2, headY - 5], [headX + 4, headY - 3], [headX - 1, headY - 2], [headX - 1, headY + 3], [headX - 3, headY + 2]], hc.mid, null);
+px(headX - 1, headY - 4, 3, 1, hc.hi);
+drawPixelPoly([[headX + 3, headY - 4], [headX + 6, headY - 1], [headX + 4, headY + 3], [headX + 3, headY - 1]], hc.base, null);
+if (CHAR_CFG.hairStyle === 'bandana') {
+px(headX - 4, headY - 3, 9, 2, '#dc2626');
 }
-drawPixelPoly([[headX - 3, headY - 2], [hairPhysics.tailX, hairPhysics.tailY - 2], [hairPhysics.tipX, hairPhysics.tipY], [hairPhysics.tailX, hairPhysics.tailY + 3]], '#0b1426');
-drawPixelPoly([[headX - 3, headY - 1], [hairPhysics.tailX + 1, hairPhysics.tailY - 1], [hairPhysics.tipX + 2, hairPhysics.tipY + 1], [hairPhysics.tailX, hairPhysics.tailY + 2]], '#234273', null);
-px(headX - 1, headY + 1, 3, 4, '#d99e6e');
-drawPixelPoly([[headX - 2, headY - 4], [headX + 4, headY - 4], [headX + 5, headY + 1], [headX + 2, headY + 3], [headX - 2, headY + 2]], '#f4c79c');
-px(headX + 2, headY - 2, 2, 4, '#fbd5b0');
-drawPixelPoly([[headX - 4, headY - 5], [headX + 3, headY - 6], [headX + 5, headY - 3], [headX + 1, headY - 2], [headX, headY + 5], [headX - 4, headY + 4]], '#0a1222');
-drawPixelPoly([[headX - 3, headY - 4], [headX + 2, headY - 5], [headX + 4, headY - 3], [headX - 1, headY - 2], [headX - 1, headY + 3], [headX - 3, headY + 2]], '#1d3557', null);
-px(headX - 1, headY - 4, 3, 1, '#3c68ad');
-drawPixelPoly([[headX + 3, headY - 4], [headX + 6, headY - 1], [headX + 4, headY + 3], [headX + 3, headY - 1]], '#0a1222', null);
-drawPixelLimb(shoulderX + 1, shoulderY + 1, elbX, elbY, 2.8, 3.6, '#1d3557', '#3c68ad');
-drawPixelLimb(elbX, elbY, handX, handY, 2.4, 1.8, '#234273', '#3c68ad');
+// Соломенная шляпа Каса
+if (CHAR_CFG.headgear === 'hat') {
+drawPixelPoly([[headX - 10, headY - 3], [headX + 1, headY - 9], [headX + 12, headY - 3], [headX + 1, headY - 2]], '#a16207');
+drawPixelPoly([[headX - 8, headY - 4], [headX + 1, headY - 8], [headX + 10, headY - 4]], '#eab308', null);
+px(headX - 4, headY - 4, 10, 1, '#713f12');
+}
+// Ведущая рука и самурайский наплечник Содэ
+drawPixelLimb(shoulderX + 1, shoulderY + 1, elbX, elbY, 2.8, 3.6, oc.mid, oc.hi);
+if (CHAR_CFG.armor === 'pauldron') {
+drawPixelPoly([[shoulderX - 2, shoulderY - 1], [shoulderX + 4, shoulderY - 1], [shoulderX + 5, shoulderY + 5], [shoulderX - 1, shoulderY + 5]], '#7f1d1d');
+px(shoulderX - 1, shoulderY + 1, 5, 1, '#eab308');
+px(shoulderX - 1, shoulderY + 3, 5, 1, '#eab308');
+}
+drawPixelLimb(elbX, elbY, handX, handY, 2.4, 1.8, oc.mid, oc.hi);
 px(handX - 1, handY - 1, 3, 3, '#f4c79c');
+// Катана
 const hiltX = handX - Math.cos(swordAngle) * 5, hiltY = handY - Math.sin(swordAngle) * 5;
 const guardX = handX + Math.cos(swordAngle) * 3, guardY = handY + Math.sin(swordAngle) * 3;
 const tipX = guardX + Math.cos(swordAngle) * 26, tipY = guardY + Math.sin(swordAngle) * 26;
-drawKatanaBlade(hiltX, hiltY, guardX, guardY, 0, 0, '#693c24', '#a66541');
+drawKatanaBlade(hiltX, hiltY, guardX, guardY, 0, 0, ob.dark, ob.light);
 px(guardX - 1, guardY - 1, 3, 3, '#eab308');
 drawKatanaBlade(guardX, guardY, tipX, tipY, isAtk ? -1.1 : 1.3, 0, '#cbd5e1', '#ffffff');
 if (isParry) {
@@ -1226,9 +1367,9 @@ function drawItemsAndFx() {
     if (s.facing === -1) ctx.scale(-1, 1);
     const ang = s.combo === 0 ? 0.05 : (s.combo === 1 ? 0.55 : -0.45);
     ctx.rotate(ang);
-    ctx.strokeStyle = s.crit ? '#f59e0b' : '#10b981'; ctx.lineWidth = s.crit ? 9 : 7;
-    ctx.beginPath(); ctx.arc(-4, 0, 26, -0.85, 0.85); ctx.stroke();
-    ctx.strokeStyle = s.crit ? '#fef08a' : '#38bdf8'; ctx.lineWidth = 4;
+   ctx.strokeStyle = s.crit ? '#f59e0b' : CHAR_CFG.bladeColor.outer; ctx.lineWidth = s.crit ? 9 : 7;
+   ctx.beginPath(); ctx.arc(-4, 0, 26, -0.85, 0.85); ctx.stroke();
+   ctx.strokeStyle = s.crit ? '#fef08a' : CHAR_CFG.bladeColor.mid; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(-2, 0, 27, -0.75, 0.75); ctx.stroke();
     ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(0, 0, 28, -0.65, 0.65); ctx.stroke();
@@ -1281,7 +1422,73 @@ function drawMenuScene() {
 }
 function loop() {
   globalTick++;
+  const crScreen = document.getElementById('creator-screen');
+  if (crScreen && !crScreen.classList.contains('hidden')) {
+    const pCan = document.getElementById('previewCanvas');
+    const pCtx = pCan.getContext('2d');
+    pCtx.imageSmoothingEnabled = false;
+    pCtx.clearRect(0, 0, pCan.width, pCan.height);
+    ctx.save();
+    ctx.clearRect(0, 0, 110, 150);
+    drawBlueRonin(14, 16, 1, 'idle', globalTick, 0, 2.3, 1);
+    pCtx.drawImage(canvas, 0, 0, 110, 150, 0, 0, 110, 150);
+    ctx.restore();
+  }
   AudioSys.updateMusic();
+  function buildCreatorUI() {
+  const renderPills = (elId, items, curVal, onPick) => {
+    const box = document.getElementById(elId);
+    box.innerHTML = '';
+    items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.className = 'c-pill' + (item.id === curVal ? ' active' : '');
+      btn.textContent = item.name;
+      btn.onclick = () => { onPick(item.id); buildCreatorUI(); };
+      box.appendChild(btn);
+    });
+  };
+  const renderSwatches = (elId, items, curObj, onPick) => {
+    const box = document.getElementById(elId);
+    box.innerHTML = '';
+    items.forEach(item => {
+      const sw = document.createElement('div');
+      sw.className = 'c-swatch' + (item.id === curObj.id ? ' active' : '');
+      sw.style.background = item.hi || item.light || item.mid;
+      sw.onclick = () => { onPick(item); buildCreatorUI(); };
+      box.appendChild(sw);
+    });
+  };
+  renderPills('opt-hair-style', CHAR_OPTS.hairStyles, CHAR_CFG.hairStyle, v => CHAR_CFG.hairStyle = v);
+  renderSwatches('opt-hair-color', CHAR_OPTS.hairColors, CHAR_CFG.hairColor, v => CHAR_CFG.hairColor = v);
+  renderSwatches('opt-outfit-color', CHAR_OPTS.outfitColors, CHAR_CFG.outfitColor, v => CHAR_CFG.outfitColor = v);
+  renderPills('opt-armor', CHAR_OPTS.armors, CHAR_CFG.armor, v => CHAR_CFG.armor = v);
+  renderPills('opt-headgear', CHAR_OPTS.headgears, CHAR_CFG.headgear, v => CHAR_CFG.headgear = v);
+  renderSwatches('opt-obi-color', CHAR_OPTS.obiColors, CHAR_CFG.obiColor, v => CHAR_CFG.obiColor = v);
+  renderSwatches('opt-blade-color', CHAR_OPTS.bladeColors, CHAR_CFG.bladeColor, v => CHAR_CFG.bladeColor = v);
+}
+function openCreator() {
+  AudioSys.init();
+  buildCreatorUI();
+  document.getElementById('creator-screen').classList.remove('hidden');
+}
+function closeCreator() {
+  document.getElementById('creator-screen').classList.add('hidden');
+}
+function randomizeChar() {
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  CHAR_CFG.hairStyle = pick(CHAR_OPTS.hairStyles).id;
+  CHAR_CFG.hairColor = pick(CHAR_OPTS.hairColors);
+  CHAR_CFG.outfitColor = pick(CHAR_OPTS.outfitColors);
+  CHAR_CFG.armor = pick(CHAR_OPTS.armors).id;
+  CHAR_CFG.headgear = pick(CHAR_OPTS.headgears).id;
+  CHAR_CFG.obiColor = pick(CHAR_OPTS.obiColors);
+  CHAR_CFG.bladeColor = pick(CHAR_OPTS.bladeColors);
+  buildCreatorUI();
+}
+function confirmCreatorAndStart() {
+  closeCreator();
+  startGame();
+}
   if (hitStop > 0) { hitStop--; requestAnimationFrame(loop); return; }
   if (gameState === 'menu') {
     drawMenuScene();
