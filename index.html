@@ -107,7 +107,7 @@ window.addEventListener('resize', resize);
 resize();
 const AudioSys = {
   ctx: null,
-  files: {},
+  buffers: {},
   bgmList: [],
   bgmIdx: 0,
   fading: false,
@@ -117,6 +117,7 @@ const AudioSys = {
   bgmVol: 0.35,
   sfxVol: 0.75,
   shakeEnabled: true,
+  lastPlayTime: {},
   loadPrefs() {
     try {
       const saved = JSON.parse(localStorage.getItem('jade_ronin_opts') || '{}');
@@ -137,8 +138,20 @@ const AudioSys = {
     document.getElementById('vol-sfx-val').textContent = Math.round(this.sfxVol * 100) + '%';
   },
   getTargetBgmVol() { return this.muted ? 0 : this.masterVol * this.bgmVol; },
+  async loadBuffer(name) {
+    if (!this.ctx || this.buffers[name]) return;
+    this.buffers[name] = 'loading';
+    try {
+      const res = await fetch(name + '.mp3');
+      const arr = await res.arrayBuffer();
+      this.buffers[name] = await this.ctx.decodeAudioData(arr);
+    } catch (e) {
+      this.buffers[name] = null;
+    }
+  },
   init() {
     if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     if (this.bgmList.length === 0) {
       for (let i = 1; i <= 2; i++) {
         const a = new Audio('bgm' + i + '.mp3');
@@ -156,13 +169,7 @@ const AudioSys = {
       cur.play().catch(() => {});
     }
     const list = ['slash1', 'slash2', 'slash3', 'hit', 'jump', 'land', 'dash', 'step'];
-    list.forEach(name => {
-      if (!this.files[name]) {
-        const a = new Audio(name + '.mp3');
-        a.preload = 'auto';
-        this.files[name] = a;
-      }
-    });
+    list.forEach(name => this.loadBuffer(name));
   },
   startTrack(idx) {
     this.bgmIdx = idx % this.bgmList.length;
@@ -194,9 +201,7 @@ const AudioSys = {
       cur.volume = Math.max(0, maxV * (1 - ratio));
       next.volume = Math.min(1, maxV * ratio);
       if (ratio >= 1) {
-        cur.pause();
-        cur.currentTime = 0;
-        cur.volume = 0;
+        cur.pause(); cur.currentTime = 0; cur.volume = 0;
         this.bgmIdx = nextIdx;
         this.fading = false;
         clearInterval(this.fadeTimer);
@@ -207,9 +212,7 @@ const AudioSys = {
     if (this.muted || this.bgmList.length === 0 || this.fading) return;
     const cur = this.bgmList[this.bgmIdx];
     if (!cur || !cur.duration || isNaN(cur.duration) || cur.paused) return;
-    if (cur.duration - cur.currentTime <= 2.2) {
-      this.switchNextTrack(false);
-    }
+    if (cur.duration - cur.currentTime <= 2.2) this.switchNextTrack(false);
   },
   applyVolumes() {
     this.refreshLabels();
@@ -226,14 +229,24 @@ const AudioSys = {
     const btn = document.getElementById('mute-btn');
     if (btn) btn.textContent = this.muted ? 'ЗВУК: ВЫКЛ [M]' : 'ЗВУК: ВКЛ [M]';
   },
-  play(name, baseVol = 0.6) {
+  play(name, baseVol = 0.6, rate = 1.0) {
     const finalVol = this.muted ? 0 : Math.min(1, baseVol * this.masterVol * this.sfxVol);
-    if (finalVol <= 0.005) return;
-    const src = this.files[name];
-    if (!src) return;
-    const snd = src.cloneNode();
-    snd.volume = finalVol;
-    snd.play().catch(() => {});
+    if (finalVol <= 0.005 || !this.ctx) return;
+    const now = performance.now();
+    // Анти-спам: не запускаем один и тот же звук чаще чем раз в 45 мс
+    if (this.lastPlayTime[name] && now - this.lastPlayTime[name] < 45) return;
+    this.lastPlayTime[name] = now;
+    const buf = this.buffers[name];
+    if (!buf || buf === 'loading') return;
+    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    const src = this.ctx.createBufferSource();
+    const gain = this.ctx.createGain();
+    src.buffer = buf;
+    src.playbackRate.value = rate;
+    gain.gain.value = finalVol;
+    src.connect(gain);
+    gain.connect(this.ctx.destination);
+    src.start(0);
   },
   tone(f, t, d, v = 0.08, s = 0) {
     const finalVol = this.muted ? 0 : Math.min(1, v * this.masterVol * this.sfxVol);
@@ -250,16 +263,7 @@ const AudioSys = {
   land() { this.play('land', 0.55); },
   hit() { this.play('hit', 0.85); },
   dash() { this.play('dash', 0.7); },
-  step() {
-    const finalVol = this.muted ? 0 : Math.min(1, 0.32 * this.masterVol * this.sfxVol);
-    if (finalVol <= 0.005) return;
-    const src = this.files['step'];
-    if (!src) return;
-    const snd = src.cloneNode();
-    snd.volume = finalVol;
-    snd.playbackRate = 0.92 + Math.random() * 0.16;
-    snd.play().catch(() => {});
-  },
+  step() { this.play('step', 0.32, 0.92 + Math.random() * 0.16); },
   coin() { this.tone(780, 'square', 0.14, 0.08, 1200); }
 };
 function hoverBtnFx(el) {
@@ -673,24 +677,37 @@ const SAMURAI_MATRIX = [
 ];
 const PAL_EN = { 'k':'#060911','r':'#8f1616','R':'#cc2424','p':'#f87171','f':'#f4c79c','w':'#ffffff','u':'#1e293b','y':'#facc15','b':'#152847','c':'#a66541' };
 const PAL_ARCHER = { 'k':'#060911','r':'#334155','R':'#475569','p':'#94a3b8','f':'#f4c79c','w':'#ffffff','u':'#0f172a','y':'#bae6fd','b':'#1e293b','c':'#78716c' };
+const ENEMY_SPRITES = {};
+function getEnemySprite(isArcher, isHurt) {
+  const key = (isArcher ? 'arch' : 'sw') + (isHurt ? '_h' : '');
+  if (ENEMY_SPRITES[key]) return ENEMY_SPRITES[key];
+  const off = document.createElement('canvas');
+  off.width = 32; off.height = 35;
+  const octx = off.getContext('2d');
+  const pal = isArcher ? PAL_ARCHER : PAL_EN;
+  for (let r = 0; r < SAMURAI_MATRIX.length; r++) {
+    const line = SAMURAI_MATRIX[r];
+    for (let c = 0; c < line.length; c++) {
+      const ch = line[c];
+      if (ch !== '.' && pal[ch]) {
+        octx.fillStyle = isHurt ? '#ffffff' : pal[ch];
+        octx.fillRect(c, r, 1, 1);
+      }
+    }
+  }
+  ENEMY_SPRITES[key] = off;
+  return off;
+}
 function drawRedSamurai(en) {
   if (en.hp <= 0) return;
   const x = Math.round(en.x), y = Math.round(en.y);
   const s = en.boss ? 1.55 : 1;
   const bob = en.stun > 0 ? 0 : Math.abs(Math.round(Math.sin(en.anim * 0.28) * 1.5));
-  const pal = en.archer ? PAL_ARCHER : PAL_EN;
   ctx.save();
   ctx.translate(x, y);
   if (s !== 1) ctx.scale(s, s);
   if (en.facing === -1) { ctx.translate(32, 0); ctx.scale(-1, 1); }
-  if (en.hurt > 0) ctx.filter = 'brightness(2.5)';
-  for (let r = 0; r < SAMURAI_MATRIX.length; r++) {
-    const line = SAMURAI_MATRIX[r];
-    for (let c = 0; c < line.length; c++) {
-      const ch = line[c];
-      if (ch !== '.' && pal[ch]) { ctx.fillStyle = pal[ch]; ctx.fillRect(c, r + bob, 1, 1); }
-    }
-  }
+  ctx.drawImage(getEnemySprite(en.archer, en.hurt > 0), 0, bob);
 if (en.archer) {
   // Изогнутый деревянный лук и тетива
   ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
@@ -878,20 +895,13 @@ if (this.hp <= 0) { this.isDead = true; this.deadTimer = 0; }
   draw() {
     if (!this.isDead && this.inv > 0 && Math.floor(this.inv / 2) % 2 === 0) return;
     const st = this.isDead ? 'dead' : (this.parryT > 0 ? 'parry' : (this.dashT > 0 ? 'dash' : (!this.grounded ? (this.vy < 0 ? 'jump' : 'fall') : (Math.abs(this.vx) > 0.35 ? 'run' : 'idle'))));
-    // Мягкий холодный лунный ореол за спиной героя, отделяющий силуэт от темного фона
     const cx = Math.round(this.x + 10), cy = Math.round(this.y + 22);
     const rim = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
     rim.addColorStop(0, this.critReady ? 'rgba(253, 224, 71, 0.32)' : CHAR_CFG.bladeColor.rim);
-    rim.addColorStop(0.6, 'rgba(96, 165, 250, 0.08)');
     rim.addColorStop(1, 'rgba(15, 23, 42, 0)');
     ctx.fillStyle = rim;
     ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2); ctx.fill();
-    // Легкий контровой лунный блик на контуре и одежде
-    ctx.save();
-    ctx.shadowColor = this.critReady ? 'rgba(253, 224, 71, 0.75)' : 'rgba(186, 230, 253, 0.55)';
-    ctx.shadowBlur = 4;
     drawBlueRonin(this.x - 1, this.y, this.facing, st, this.anim, this.atkT, 1, 1);
-    ctx.restore();
   }
 };
 let platforms = new Array(), enemies = new Array(), coins = new Array(), decors = new Array(), arrows = new Array(), gate = null, cam = { x: 0, y: 0 };
@@ -1452,7 +1462,7 @@ function loop() {
   }
   AudioSys.updateMusic();
 
-  if (hitStop > 0) { hitStop--; requestAnimationFrame(loop); return; }
+    if (hitStop > 0) { hitStop = Math.min(3, hitStop - 1); requestAnimationFrame(loop); return; }
   if (gameState === 'menu') {
     drawMenuScene();
   } else if (gameState === 'playing') {
