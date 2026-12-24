@@ -18,8 +18,18 @@
 .c-pill.active{background:#1e3a5f;border-color:#7dd3fc;color:#ffffff;font-weight:700;box-shadow:0 0 8px rgba(56,189,248,0.4)}
 .c-swatch{width:22px;height:22px;border:2px solid #090e14;cursor:pointer;box-shadow:0 0 0 1px #4e6e85}
 .c-swatch.active{box-shadow:0 0 0 2px #ffffff,0 0 10px #38bdf8;transform:scale(1.12)}
-#end-screen{position:absolute;inset:0;background:rgba(6,10,16,0.92);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:12;text-align:center;padding:20px}.hidden{display:none!important}</style></head><body><div id="game-container"><canvas id="gameCanvas"></canvas><div id="ui-layer" class="hidden"><div class="jp-frame"><div class="stat-row"><div class="kanji-badge">命</div><div class="bar-wrap"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div></div><div class="stat-row"><div class="kanji-badge">気</div><div class="bar-wrap"><div id="stamina-fill" class="bar-fill" style="width:100%"></div></div></div></div><div class="jp-frame" style="text-align:right"><div class="stage-title" id="level-text">ЭТАП 1 — БАМБУКОВЫЙ ТРАКТ</div><div class="coin-row" id="score-text">РЁ: 0</div><div id="mute-btn" onclick="AudioSys.toggleMute()" style="pointer-events:auto;cursor:pointer;font-size:11px;color:#93c5fd;margin-top:4px">ЗВУК: ВКЛ [M]</div>
-</div></div><div id="boss-hud" class="hidden"><div id="boss-name">ВОЕВОДА АЛОГО КЛАНА • О-ЁРОЙ</div><div id="boss-bar-wrap"><div id="boss-hp-fill"></div></div></div><div id="start-screen"><div class="menu-panel"><div class="title-wrap"><div class="jp-stamp"><span>青</span><span>浪</span><span>人</span></div><div class="game-logo">JADE RONIN<div class="logo-slash"></div></div></div><div class="menu-sub">Хроники Нефритовой Луны</div><button class="scroll-btn" onmouseenter="hoverBtnFx(this)" onclick="openCreator()">ВСТУПИТЬ В БОЙ</button><button class="menu-btn-sec" onclick="openSettings()">НАСТРОЙКИ</button>
+.tab-bar{display:flex;gap:6px;margin-bottom:16px;border-bottom:2px solid #283c4a;padding-bottom:8px}
+.tab-btn{flex:1;background:#101926;border:1px solid #4e6e85;color:#94a3b8;padding:7px 6px;font-size:11px;font-weight:700;letter-spacing:1px;cursor:pointer;font-family:inherit}
+.tab-btn.active{background:#1e3a5f;border-color:#7dd3fc;color:#ffffff;box-shadow:0 0 8px rgba(56,189,248,0.35)}
+.tab-pane.hidden{display:none}
+.bind-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #1e293b;font-size:12px;color:#cbd5e1}
+.bind-row:last-child{border-bottom:none}
+#fps-counter{position:absolute;bottom:10px;right:14px;background:rgba(8,13,20,0.82);border:1px solid #324a5c;color:#7dd3fc;font-size:11px;padding:3px 8px;z-index:6;pointer-events:none;font-weight:700}
+#game-container.clear-look canvas{filter:contrast(1.08) brightness(1.06) saturate(0.95)}
+#game-container.clear-look::after{background:radial-gradient(circle at center,transparent 68%,rgba(3,5,8,0.42) 100%)}
+  #end-screen{position:absolute;inset:0;background:rgba(6,10,16,0.92);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:12;text-align:center;padding:20px}.hidden{display:none!important}</style></head><body><div id="game-container"><canvas id="gameCanvas"></canvas><div id="ui-layer" class="hidden"><div class="jp-frame"><div class="stat-row"><div class="kanji-badge">命</div><div class="bar-wrap"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div></div><div class="stat-row"><div class="kanji-badge">気</div><div class="bar-wrap"><div id="stamina-fill" class="bar-fill" style="width:100%"></div></div></div></div><div class="jp-frame" style="text-align:right"><div class="stage-title" id="level-text">ЭТАП 1 — БАМБУКОВЫЙ ТРАКТ</div><div class="coin-row" id="score-text">РЁ: 0</div><div id="mute-btn" onclick="AudioSys.toggleMute()" style="pointer-events:auto;cursor:pointer;font-size:11px;color:#93c5fd;margin-top:4px">ЗВУК: ВКЛ [M]</div>
+</div></div><div id="fps-counter" class="hidden">FPS: 60 | 16.6 мс</div>
+<div id="boss-hud" class="hidden"><div id="boss-name">ВОЕВОДА АЛОГО КЛАНА • О-ЁРОЙ</div><div id="boss-bar-wrap"><div id="boss-hp-fill"></div></div></div><div id="start-screen"><div class="menu-panel"><div class="title-wrap"><div class="jp-stamp"><span>青</span><span>浪</span><span>人</span></div><div class="game-logo">JADE RONIN<div class="logo-slash"></div></div></div><div class="menu-sub">Хроники Нефритовой Луны</div><button class="scroll-btn" onmouseenter="hoverBtnFx(this)" onclick="openCreator()">ВСТУПИТЬ В БОЙ</button><button class="menu-btn-sec" onclick="openSettings()">НАСТРОЙКИ</button>
 
 </div><div class="bottom-controls"><div><span class="key-cap">A / D</span>Бег</div><div><span class="key-cap">SPACE</span>Прыжок x2</div><div><span class="key-cap">ЛКМ / Q</span>Атака</div><div><span class="key-cap">ПКМ / E</span>Парирование</div><div><span class="key-cap">SHIFT</span>Рывок</div></div></div><div id="end-screen" class="hidden"><div class="game-logo" style="font-size:46px;margin-bottom:12px">КЛИНОК СЛОМЛЕН</div><div class="menu-sub" id="end-sub" style="margin-bottom:28px">Пройдено этапов: 1 • Рё: 0</div><button class="scroll-btn" onclick="startGame()">ВОЗРОДИТЬСЯ</button></div></div></div></div><div id="pause-screen" class="modal-overlay hidden">
   <div class="modal-box">
@@ -30,26 +40,66 @@
   </div>
 </div>
 <div id="settings-screen" class="modal-overlay hidden">
-  <div class="modal-box">
-    <div class="modal-title">НАСТРОЙКИ</div>
-    <div class="opt-row">
-      <div class="opt-label"><span>ОБЩАЯ ГРОМКОСТЬ</span><span id="vol-master-val">100%</span></div>
-      <input type="range" class="opt-slider" id="vol-master" min="0" max="100" value="100" oninput="updateAudioSettings()">
+  <div class="modal-box" style="width:min(460px,92vw)">
+    <div class="modal-title" style="margin-bottom:12px">НАСТРОЙКИ</div>
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-btn-audio" onclick="switchSettingsTab('audio')">ЗВУК</button>
+      <button class="tab-btn" id="tab-btn-gfx" onclick="switchSettingsTab('gfx')">ГРАФИКА</button>
+      <button class="tab-btn" id="tab-btn-keys" onclick="switchSettingsTab('keys')">НАЗНАЧЕНИЕ КЛАВИШ</button>
     </div>
-    <div class="opt-row">
-      <div class="opt-label"><span>ГРОМКОСТЬ МУЗЫКИ</span><span id="vol-bgm-val">35%</span></div>
-      <input type="range" class="opt-slider" id="vol-bgm" min="0" max="100" value="35" oninput="updateAudioSettings()">
+
+    <div id="tab-audio" class="tab-pane">
+      <div class="opt-row">
+        <div class="opt-label"><span>ОБЩАЯ ГРОМКОСТЬ</span><span id="vol-master-val">100%</span></div>
+        <input type="range" class="opt-slider" id="vol-master" min="0" max="100" value="100" oninput="updateAudioSettings()">
+      </div>
+      <div class="opt-row">
+        <div class="opt-label"><span>ГРОМКОСТЬ МУЗЫКИ</span><span id="vol-bgm-val">35%</span></div>
+        <input type="range" class="opt-slider" id="vol-bgm" min="0" max="100" value="35" oninput="updateAudioSettings()">
+      </div>
+      <div class="opt-row">
+        <div class="opt-label"><span>ГРОМКОСТЬ ЭФФЕКТОВ</span><span id="vol-sfx-val">75%</span></div>
+        <input type="range" class="opt-slider" id="vol-sfx" min="0" max="100" value="75" oninput="updateAudioSettings()">
+      </div>
     </div>
-    <div class="opt-row">
-      <div class="opt-label"><span>ГРОМКОСТЬ ЭФФЕКТОВ</span><span id="vol-sfx-val">75%</span></div>
-      <input type="range" class="opt-slider" id="vol-sfx" min="0" max="100" value="75" oninput="updateAudioSettings()">
+    <div id="tab-gfx" class="tab-pane hidden">
+      <div class="opt-row">
+        <div class="opt-label"><span>ИНТЕНСИВНОСТЬ ЧАСТИЦ</span></div>
+        <div class="c-pills">
+          <button class="c-pill active" id="p-high" onclick="setOpt('particles', 1)">Высокая</button>
+          <button class="c-pill" id="p-low" onclick="setOpt('particles', 0.3)">Низкая</button>
+          <button class="c-pill" id="p-off" onclick="setOpt('particles', 0)">Выкл</button>
+        </div>
+      </div>
+      <div class="opt-row">
+        <div class="opt-label"><span>ЛУННЫЕ ЛУЧИ И ЦВЕТОКОР</span></div>
+        <div class="c-pills">
+          <button class="c-pill active" id="v-atm" onclick="setOpt('visualMode', 'atm')">Атмосферный</button>
+          <button class="c-pill" id="v-clear" onclick="setOpt('visualMode', 'clear')">Чёткий</button>
+        </div>
+      </div>
+      <div class="opt-row" style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:#bae6fd;font-weight:700">СЧЁТЧИК FPS И ПИНГА КАДРОВ</span>
+        <input type="checkbox" id="opt-fps" onchange="updateAudioSettings()" style="width:18px;height:18px;accent-color:#38bdf8;cursor:pointer">
+      </div>
+      <div class="opt-row" style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;color:#bae6fd;font-weight:700">ТРЯСКА ЭКРАНА В БОЮ</span>
+        <input type="checkbox" id="opt-shake" checked onchange="updateAudioSettings()" style="width:18px;height:18px;accent-color:#38bdf8;cursor:pointer">
+      </div>
     </div>
-    <div class="opt-row" style="display:flex;justify-content:space-between;align-items:center;margin-top:18px">
-      <span style="font-size:13px;color:#bae6fd;font-weight:700">ТРЯСКА ЭКРАНА В БОЮ</span>
-      <input type="checkbox" id="opt-shake" checked onchange="updateAudioSettings()" style="width:18px;height:18px;accent-color:#38bdf8;cursor:pointer">
+    <div id="tab-keys" class="tab-pane hidden">
+      <div class="opt-row">
+        <div class="opt-label"><span>СХЕМА УПРАВЛЕНИЯ</span></div>
+        <div class="c-pills">
+          <button class="c-pill active" id="ctrl-mouse" onclick="setOpt('controlScheme', 'mouse')">Мышь + WASD</button>
+          <button class="c-pill" id="ctrl-kbd" onclick="setOpt('controlScheme', 'kbd')">Только клавиатура</button>
+        </div>
+      </div>
+      <div id="keybinds-list" style="background:rgba(10,16,24,0.75);border:1px solid #283c4a;padding:8px 12px;margin-top:8px"></div>
     </div>
-    <button class="menu-btn-sm" style="margin-top:18px" onclick="closeSettings()">ГОТОВО</button>
+    <button class="menu-btn-sm" style="margin-top:16px" onclick="closeSettings()">ГОТОВО</button>
   </div>
+</div>
 </div><div id="creator-screen" class="modal-overlay hidden">
   <div class="creator-box">
     <div class="creator-preview">
@@ -117,7 +167,10 @@ const AudioSys = {
   bgmVol: 0.35,
   sfxVol: 0.75,
   shakeEnabled: true,
-  lastPlayTime: {},
+  particles: 1,
+  visualMode: 'atm',
+  showFps: false,
+  controlScheme: 'mouse',
   loadPrefs() {
     try {
       const saved = JSON.parse(localStorage.getItem('jade_ronin_opts') || '{}');
@@ -125,11 +178,17 @@ const AudioSys = {
       if (saved.bgmVol !== undefined) this.bgmVol = saved.bgmVol;
       if (saved.sfxVol !== undefined) this.sfxVol = saved.sfxVol;
       if (saved.shakeEnabled !== undefined) this.shakeEnabled = saved.shakeEnabled;
+      if (saved.particles !== undefined) this.particles = saved.particles;
+      if (saved.visualMode !== undefined) this.visualMode = saved.visualMode;
+      if (saved.showFps !== undefined) this.showFps = saved.showFps;
+      if (saved.controlScheme !== undefined) this.controlScheme = saved.controlScheme;
       document.getElementById('vol-master').value = Math.round(this.masterVol * 100);
       document.getElementById('vol-bgm').value = Math.round(this.bgmVol * 100);
       document.getElementById('vol-sfx').value = Math.round(this.sfxVol * 100);
       document.getElementById('opt-shake').checked = this.shakeEnabled;
+      document.getElementById('opt-fps').checked = this.showFps;
       this.refreshLabels();
+      applyVisualAndControlPrefs();
     } catch (e) {}
   },
   refreshLabels() {
@@ -277,20 +336,27 @@ function hoverBtnFx(el) {
 const keys = {};
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
-  if (e.code === 'Space') player.jump();
-  if (e.code === 'KeyQ') player.attack();
-  if (e.code === 'KeyE') player.parry();
-    if (e.code === 'Escape') {
+  if (e.code === 'Escape') {
     if (!document.getElementById('settings-screen').classList.contains('hidden')) closeSettings();
     else if (gameState === 'playing' || gameState === 'paused') togglePause();
   }
   if (e.code === 'KeyM') AudioSys.toggleMute();
-  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') player.dash();
+  if (AudioSys.controlScheme === 'kbd') {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') player.jump();
+    if (e.code === 'KeyZ') player.attack();
+    if (e.code === 'KeyX') player.parry();
+    if (e.code === 'KeyC') player.dash();
+  } else {
+    if (e.code === 'Space') player.jump();
+    if (e.code === 'KeyQ') player.attack();
+    if (e.code === 'KeyE') player.parry();
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') player.dash();
+  }
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
 window.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('mousedown', e => {
-  if (gameState !== 'playing') return;
+  if (gameState !== 'playing' || AudioSys.controlScheme === 'kbd') return;
   if (e.button === 0) player.attack();
   if (e.button === 2) player.parry();
 });
@@ -300,6 +366,8 @@ for (let i = 0; i < 45; i++) leaves.push({ x: Math.random() * 800, y: Math.rando
 for (let i = 0; i < 28; i++) fireflies.push({ x: Math.random() * 800, y: 40 + Math.random() * 240, phase: Math.random() * 6 });
 for (let i = 0; i < 6; i++) clouds.push({ x: i * 150, y: 26 + (i % 3) * 20, w: 80 + (i % 2) * 40, spd: 0.09 + (i % 3) * 0.03 });
 function spawnPx(x, y, col, n, spd = 2.4) {
+  if (AudioSys.particles <= 0) return;
+n = Math.max(1, Math.round(n * AudioSys.particles));
 for (let i = 0; i < n; i++) {
 const a = Math.random() * Math.PI * 2, s = Math.random() * spd;
 particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.6, col, life: 16 + Math.random() * 12 });
@@ -1184,25 +1252,27 @@ function drawParallaxBackground(scrollX) {
     ctx.beginPath(); ctx.moveTo(metX, metY); ctx.lineTo(metX + 18, metY - 8); ctx.stroke();
   }
   const mx = Math.round(W * 0.72 - scrollX * 0.03), my = Math.round(H * 0.22);
-  // Объемные лунные лучи (God Rays) сквозь лес
-  ctx.save();
-  ctx.globalCompositeOperation = 'screen';
-  for (let r = -1; r <= 1; r++) {
-    const beamShift = Math.sin(globalTick * 0.01 + r) * 8;
-    const rayGrad = ctx.createLinearGradient(mx, my, mx - 70 + r * 55 + beamShift, H);
-    rayGrad.addColorStop(0, 'rgba(203, 213, 225, 0.09)');
-    rayGrad.addColorStop(0.65, 'rgba(148, 163, 184, 0.035)');
-    rayGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
-    ctx.fillStyle = rayGrad;
-    ctx.beginPath();
-    ctx.moveTo(mx - 8 + r * 6, my + 12);
-    ctx.lineTo(mx + 12 + r * 6, my + 12);
-    ctx.lineTo(mx - 20 + r * 75 + beamShift, H);
-    ctx.lineTo(mx - 110 + r * 75 + beamShift, H);
-    ctx.closePath();
-    ctx.fill();
+  // Объемные лунные лучи (God Rays) только в атмосферном режиме
+  if (AudioSys.visualMode === 'atm') {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let r = -1; r <= 1; r++) {
+      const beamShift = Math.sin(globalTick * 0.01 + r) * 8;
+      const rayGrad = ctx.createLinearGradient(mx, my, mx - 70 + r * 55 + beamShift, H);
+      rayGrad.addColorStop(0, 'rgba(203, 213, 225, 0.09)');
+      rayGrad.addColorStop(0.65, 'rgba(148, 163, 184, 0.035)');
+      rayGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.moveTo(mx - 8 + r * 6, my + 12);
+      ctx.lineTo(mx + 12 + r * 6, my + 12);
+      ctx.lineTo(mx - 20 + r * 75 + beamShift, H);
+      ctx.lineTo(mx - 110 + r * 75 + beamShift, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
   }
-  ctx.restore();
  const halo = ctx.createRadialGradient(mx, my, 12, mx, my, 92);
   halo.addColorStop(0, 'rgba(226, 232, 240, 0.34)'); halo.addColorStop(0.45, 'rgba(148, 163, 184, 0.11)'); halo.addColorStop(1, 'rgba(20, 24, 30, 0)');
   ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, 92, 0, Math.PI * 2); ctx.fill();
@@ -1409,7 +1479,9 @@ function drawItemsAndFx() {
   }
 }
 function drawAtmosphereParticles() {
-  for (let i = 0; i < leaves.length; i++) {
+  if (AudioSys.particles <= 0) return;
+  const step = AudioSys.particles < 1 ? 3 : 1;
+  for (let i = 0; i < leaves.length; i += step) {
     const lf = leaves[i];
     lf.x += lf.vx * 0.75; lf.y += lf.vy * 0.7 + Math.sin(globalTick * 0.04 + lf.phase) * 0.2;
     if (lf.x < -10) lf.x = W + 10; if (lf.y > H + 10) { lf.y = -10; lf.x = Math.random() * W; }
@@ -1419,7 +1491,8 @@ function drawAtmosphereParticles() {
       px(lf.x, lf.y, 2, 1, '#64748b'); px(lf.x + 1, lf.y + 1, 1, 1, '#334155');
     }
   }
-  for (const ff of fireflies) {
+  for (let fi = 0; fi < fireflies.length; fi += step) {
+    const ff = fireflies[fi];
     const fx = Math.round(ff.x + Math.sin(globalTick * 0.02 + ff.phase) * 14);
     const fy = Math.round(ff.y + Math.cos(globalTick * 0.018 + ff.phase) * 9);
     const alpha = 0.4 + Math.sin(globalTick * 0.08 + ff.phase) * 0.4;
@@ -1446,9 +1519,18 @@ function drawMenuScene() {
   for (let gx = 4; gx < ledgeW - 4; gx += 4) { const gh = (gx * 5) % 4 + 1; px(gx, ledgeY - gh, 2, gh, '#4ade80'); }
   drawSittingRoninAtCampfire(Math.round(ledgeW * 0.24), ledgeY, globalTick);
 }
+let lastFrameTs = performance.now(), fpsSmooth = 60;
 function loop() {
   globalTick++;
-  const crScreen = document.getElementById('creator-screen');
+  const nowTs = performance.now();
+  const frameMs = Math.max(1, nowTs - lastFrameTs);
+  lastFrameTs = nowTs;
+  if (AudioSys.showFps) {
+    fpsSmooth += (1000 / frameMs - fpsSmooth) * 0.12;
+    if (globalTick % 8 === 0) {
+      document.getElementById('fps-counter').textContent = 'FPS: ' + Math.round(fpsSmooth) + ' | ' + frameMs.toFixed(1) + ' мс';
+    }
+  }
   if (crScreen && !crScreen.classList.contains('hidden')) {
     const pCan = document.getElementById('previewCanvas');
     const pCtx = pCan.getContext('2d');
@@ -1525,18 +1607,60 @@ function openSettings() {
 function closeSettings() {
   document.getElementById('settings-screen').classList.add('hidden');
 }
+function switchSettingsTab(tab) {
+  ['audio', 'gfx', 'keys'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
+  });
+}
+function setOpt(key, val) {
+  AudioSys[key] = val;
+  updateAudioSettings();
+}
+function applyVisualAndControlPrefs() {
+  document.getElementById('game-container').classList.toggle('clear-look', AudioSys.visualMode === 'clear');
+  document.getElementById('fps-counter').classList.toggle('hidden', !AudioSys.showFps);
+  document.getElementById('p-high').classList.toggle('active', AudioSys.particles === 1);
+  document.getElementById('p-low').classList.toggle('active', AudioSys.particles === 0.3);
+  document.getElementById('p-off').classList.toggle('active', AudioSys.particles === 0);
+  document.getElementById('v-atm').classList.toggle('active', AudioSys.visualMode === 'atm');
+  document.getElementById('v-clear').classList.toggle('active', AudioSys.visualMode === 'clear');
+  document.getElementById('ctrl-mouse').classList.toggle('active', AudioSys.controlScheme === 'mouse');
+  document.getElementById('ctrl-kbd').classList.toggle('active', AudioSys.controlScheme === 'kbd');
+
+  const isKbd = AudioSys.controlScheme === 'kbd';
+  const binds = isKbd
+    ? [['Движение', '← / → или A / D'], ['Прыжок x2', 'SPACE / ↑ / W'], ['Атака катаной', 'Z'], ['Парирование', 'X'], ['Рывок тени', 'C'], ['Пауза', 'ESC']]
+    : [['Движение', 'A / D или ← / →'], ['Прыжок x2', 'SPACE'], ['Атака катаной', 'ЛКМ / Q'], ['Парирование', 'ПКМ / E'], ['Рывок тени', 'SHIFT'], ['Пауза', 'ESC']];
+  document.getElementById('keybinds-list').innerHTML = binds.map(b =>
+    `<div class="bind-row"><span>${b[0]}</span><span class="key-cap" style="margin-right:0">${b[1]}</span></div>`
+  ).join('');
+
+  const bc = document.querySelector('.bottom-controls');
+  if (bc) {
+    bc.innerHTML = isKbd
+      ? `<div><span class="key-cap">← / →</span>Бег</div><div><span class="key-cap">SPACE / ↑</span>Прыжок x2</div><div><span class="key-cap">Z</span>Атака</div><div><span class="key-cap">X</span>Парирование</div><div><span class="key-cap">C</span>Рывок</div>`
+      : `<div><span class="key-cap">A / D</span>Бег</div><div><span class="key-cap">SPACE</span>Прыжок x2</div><div><span class="key-cap">ЛКМ / Q</span>Атака</div><div><span class="key-cap">ПКМ / E</span>Парирование</div><div><span class="key-cap">SHIFT</span>Рывок</div>`;
+  }
+}
 function updateAudioSettings() {
   AudioSys.masterVol = document.getElementById('vol-master').value / 100;
   AudioSys.bgmVol = document.getElementById('vol-bgm').value / 100;
   AudioSys.sfxVol = document.getElementById('vol-sfx').value / 100;
   AudioSys.shakeEnabled = document.getElementById('opt-shake').checked;
+  AudioSys.showFps = document.getElementById('opt-fps').checked;
   AudioSys.applyVolumes();
+  applyVisualAndControlPrefs();
   try {
     localStorage.setItem('jade_ronin_opts', JSON.stringify({
       masterVol: AudioSys.masterVol,
       bgmVol: AudioSys.bgmVol,
       sfxVol: AudioSys.sfxVol,
-      shakeEnabled: AudioSys.shakeEnabled
+      shakeEnabled: AudioSys.shakeEnabled,
+      particles: AudioSys.particles,
+      visualMode: AudioSys.visualMode,
+      showFps: AudioSys.showFps,
+      controlScheme: AudioSys.controlScheme
     }));
   } catch (e) {}
 }
