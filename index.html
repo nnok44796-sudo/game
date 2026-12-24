@@ -246,7 +246,6 @@ window.addEventListener('resize', () => {
   H = canvas.height = window.innerHeight;
 });
 
-// Аудио-синтезатор для звуковых эффектов без внешних файлов
 const AudioEngine = {
   ctx: null,
   init() {
@@ -273,7 +272,6 @@ const AudioEngine = {
   pickup() { this.playTone(620, 'sine', 0.22, 0.1, 980); }
 };
 
-// Управление
 const keys = {};
 window.addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -297,7 +295,6 @@ function addShake(intensity, time) {
   shakeTime = time;
 }
 
-// Частицы и следы
 let particles = [];
 let slashArcs = [];
 let floatingTexts = [];
@@ -322,7 +319,6 @@ function addFloatingText(x, y, text, color = '#dce8f8') {
   floatingTexts.push({ x, y, text, color, life: 45, vy: -1.1 });
 }
 
-// Игрок
 const player = {
   x: 120, y: 300, w: 34, h: 58,
   vx: 0, vy: 0,
@@ -366,11 +362,11 @@ const player = {
     if (this.dashCooldown <= 0 && this.stamina >= 25) {
       this.stamina -= 25;
       this.dashTimer = 11;
-this.dashCooldown = 36;
-this.invuln = 16;
-this.vy = 0;
-this.vx = this.facing * 17;
-AudioEngine.dash();
+      this.dashCooldown = 36;
+      this.invuln = 16;
+      this.vy = 0;
+      this.vx = this.facing * 17;
+     AudioEngine.dash();
 spawnParticles(this.x + this.w / 2, this.y + this.h / 2, '#7ba8e0', 16, 4.5, 25);
 }
 },
@@ -432,7 +428,6 @@ this.vx *= 0.78;
 }
 this.vy += 0.65;
 }
-// Движение по X
 this.x += this.vx;
 for (const p of platforms) {
 if (rectIntersect(this, p)) {
@@ -441,7 +436,6 @@ else if (this.vx < 0) this.x = p.x + p.w;
 this.vx = 0;
 }
 }
-// Движение по Y
 this.y += this.vy;
 this.grounded = false;
 for (const p of platforms) {
@@ -457,11 +451,9 @@ this.vy = 0;
 }
 }
 }
-// Падение в пропасть
 if (this.y > 1400) {
 this.takeDamage(100);
 }
-// Физика плаща
 const anchorX = this.x + this.w / 2 - this.facing * 6;
 const anchorY = this.y + 18;
 this.capePoints[0] = { x: anchorX, y: anchorY };
@@ -491,7 +483,6 @@ ctx.save();
 if (this.invuln > 0 && Math.floor(this.invuln / 3) % 2 === 0) {
 ctx.globalAlpha = 0.5;
 }
-// Плащ
 ctx.beginPath();
 ctx.moveTo(this.capePoints[0].x, this.capePoints[0].y);
 for (let i = 1; i < this.capePoints.length; i++) {
@@ -503,7 +494,6 @@ ctx.lineCap = 'round';
 ctx.stroke();
 const cx = this.x + this.w / 2;
 const runBob = this.grounded && Math.abs(this.vx) > 0.6 ? Math.sin(this.animTime * 1.8) * 3 : 0;
-// Ноги
 const legSwing = this.grounded ? Math.sin(this.animTime * 1.8) * Math.min(Math.abs(this.vx) * 1.5, 9) : 5;
 ctx.strokeStyle = '#18202c';
 ctx.lineWidth = 6;
@@ -513,28 +503,23 @@ ctx.lineTo(cx - 4 - legSwing, this.y + this.h);
 ctx.moveTo(cx + 4, this.y + 38);
 ctx.lineTo(cx + 4 + legSwing, this.y + this.h);
 ctx.stroke();
-// Торс и броня
 ctx.fillStyle = '#334359';
 ctx.beginPath();
 ctx.roundRect(this.x + 6, this.y + 16 + runBob, this.w - 12, 24, 5);
 ctx.fill();
-// Наплечник
 ctx.fillStyle = '#536b8c';
 ctx.beginPath();
 ctx.arc(cx + this.facing * 3, this.y + 20 + runBob, 8, 0, Math.PI * 2);
 ctx.fill();
-// Шлем / Капюшон
 ctx.fillStyle = '#253142';
 ctx.beginPath();
 ctx.arc(cx, this.y + 10 + runBob, 11, 0, Math.PI * 2);
 ctx.fill();
-// Светящиеся глаза
 ctx.fillStyle = '#a8d1ff';
 ctx.shadowColor = '#7ab8ff';
 ctx.shadowBlur = 10;
 ctx.fillRect(cx + this.facing * 4, this.y + 8 + runBob, 5, 3);
 ctx.shadowBlur = 0;
-// Меч
 ctx.save();
 ctx.translate(cx + this.facing * 8, this.y + 26 + runBob);
 let swordAngle = this.facing === 1 ? -0.45 : Math.PI + 0.45;
@@ -545,7 +530,6 @@ swordAngle = this.facing === 1
 : Math.PI + 1.4 - progress * 2.9;
 }
 ctx.rotate(swordAngle);
-// Клинок
 const bladeGrad = ctx.createLinearGradient(0, 0, 56, 0);
 bladeGrad.addColorStop(0, '#7c93b0');
 bladeGrad.addColorStop(1, '#e6f1ff');
@@ -558,14 +542,12 @@ ctx.lineTo(54, 1.5);
 ctx.lineTo(0, 3);
 ctx.closePath();
 ctx.fill();
-// Гарда
 ctx.fillStyle = '#475973';
 ctx.fillRect(-3, -7, 5, 14);
 ctx.restore();
 ctx.restore();
 }
 };
-// Уровни
 const levels = [
 {
 name: 'УРОВЕНЬ 1 — ПЕПЕЛЬНЫЙ ТРАКТ',
@@ -681,7 +663,6 @@ const spd = en.isBoss ? 3.2 : 2.5;
 if (Math.abs(dx) > (en.isBoss ? 55 : 32)) {
 en.vx += (en.facing * spd - en.vx) * 0.15;
 }
-// Прыжок босса на платформы за игроком
 if (en.isBoss && dy < -90 && en.grounded && Math.random() < 0.04) {
 en.vy = -14.5;
 }
@@ -713,7 +694,6 @@ en.vy = 0;
 }
 }
 }
-// Урон игроку при касании
 if (rectIntersect(player, en)) {
 player.takeDamage(en.isBoss ? 24 : 15);
 }
@@ -721,7 +701,6 @@ if (en.isBoss) {
 document.getElementById('boss-hp-fill').style.width = ${Math.max(0, (en.hp / en.maxHp) * 100)}%;
 }
 }
-// Проверка победы над боссом
 if (currentLevel === levels.length - 1 && enemies.every(e => e.hp <= 0)) {
 document.getElementById('boss-hud').classList.add('hidden');
 setTimeout(() => {
@@ -730,14 +709,12 @@ if (gameState === 'playing') endGame(true);
 }
 }
 function drawBackground() {
-// Холодное ночное небо
 const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
 skyGrad.addColorStop(0, '#070a10');
 skyGrad.addColorStop(0.6, '#101724');
 skyGrad.addColorStop(1, '#182233');
 ctx.fillStyle = skyGrad;
 ctx.fillRect(0, 0, W, H);
-// Огромная пепельная луна
 const moonX = W * 0.76 - camera.x * 0.04;
 const moonY = H * 0.22;
 const moonGlow = ctx.createRadialGradient(moonX, moonY, 20, moonX, moonY, 220);
@@ -752,7 +729,6 @@ ctx.fillStyle = '#dce8f8';
 ctx.beginPath();
 ctx.arc(moonX, moonY, 54, 0, Math.PI * 2);
 ctx.fill();
-// Дальние силуэты готических шпилей (параллакс)
 ctx.fillStyle = '#0c121c';
 for (let i = -1; i < 12; i++) {
 const bx = i * 260 - (camera.x * 0.18) % 260;
@@ -764,7 +740,6 @@ ctx.lineTo(bx + 55, H - bh - 75);
 ctx.lineTo(bx + 110, H - bh);
 ctx.fill();
 }
-// Ближний туманный слой руин
 ctx.fillStyle = '#111926';
 for (let i = -1; i < 10; i++) {
 const bx = i * 340 - (camera.x * 0.35) % 340;
@@ -780,10 +755,8 @@ grad.addColorStop(0.15, '#161e29');
 grad.addColorStop(1, '#0b0f16');
 ctx.fillStyle = grad;
 ctx.fillRect(p.x, p.y, p.w, p.h);
-// Верхняя каменная кромка с лунным бликом
 ctx.fillStyle = '#475c7a';
 ctx.fillRect(p.x, p.y, p.w, 4);
-// Текстура каменных блоков
 ctx.strokeStyle = 'rgba(255,255,255,0.04)';
 ctx.lineWidth = 1;
 for (let bx = p.x + 40; bx < p.x + p.w; bx += 48) {
@@ -803,7 +776,6 @@ ctx.filter = 'brightness(2.2)';
 }
 const cx = en.x + en.w / 2;
 const bob = Math.sin(en.anim * 2) * 3;
-// Тело призрачного рыцаря / Босса
 const bodyGrad = ctx.createLinearGradient(en.x, en.y, en.x, en.y + en.h);
 bodyGrad.addColorStop(0, en.isBoss ? '#2c3c54' : '#243042');
 bodyGrad.addColorStop(1, '#0e131c');
@@ -811,7 +783,6 @@ ctx.fillStyle = bodyGrad;
 ctx.beginPath();
 ctx.roundRect(en.x + 4, en.y + 14 + bob, en.w - 8, en.h - 14, 8);
 ctx.fill();
-// Рога / корона для босса
 if (en.isBoss) {
 ctx.fillStyle = '#5c789e';
 ctx.beginPath();
@@ -823,13 +794,11 @@ ctx.lineTo(en.x + en.w - 2, en.y - 14 + bob);
 ctx.lineTo(en.x + en.w - 24, en.y + 14 + bob);
 ctx.fill();
 }
-// Глаза врага
 ctx.fillStyle = '#8ec5ff';
 ctx.shadowColor = '#66aaff';
 ctx.shadowBlur = 12;
 ctx.fillRect(cx + en.facing * (en.isBoss ? 10 : 5), en.y + (en.isBoss ? 26 : 16) + bob, en.isBoss ? 10 : 6, 4);
 ctx.shadowBlur = 0;
-// Полоска HP над обычным врагом
 if (!en.isBoss && en.hp < en.maxHp) {
 ctx.fillStyle = '#141b26';
 ctx.fillRect(en.x, en.y - 12, en.w, 5);
@@ -886,7 +855,6 @@ loadLevel(currentLevel + 1);
 }
 }
 function drawEffects() {
-// Дуги от ударов мечом
 for (let i = slashArcs.length - 1; i >= 0; i--) {
 const arc = slashArcs[i];
 arc.life--;
@@ -904,7 +872,6 @@ ctx.stroke();
 ctx.restore();
 if (arc.life <= 0) slashArcs.splice(i, 1);
 }
-// Частицы
 for (let i = particles.length - 1; i >= 0; i--) {
 const pt = particles[i];
 pt.x += pt.vx;
@@ -917,7 +884,6 @@ ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
 if (pt.life <= 0) particles.splice(i, 1);
 }
 ctx.globalAlpha = 1;
-// Всплывающий урон
 ctx.font = 'bold 14px Segoe UI, sans-serif';
 ctx.textAlign = 'center';
 for (let i = floatingTexts.length - 1; i >= 0; i--) {
@@ -941,7 +907,6 @@ if (gameState === 'playing') {
 player.update(platforms);
 updateEnemies();
 updateHUD();
-// Плавное следование камеры
 const targetX = player.x - W * 0.35;
 const targetY = player.y - H * 0.55;
 camera.x += (targetX - camera.x) * 0.1;
