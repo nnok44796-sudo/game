@@ -779,8 +779,151 @@ function getEnemySprite(isArcher, isHurt) {
   ENEMY_SPRITES[key] = off;
   return off;
 }
+  function drawOniBoss(en) {
+  const x = Math.round(en.x), y = Math.round(en.y);
+  const s = 1.65;
+  const isHurt = en.hurt > 0;
+  const isStun = en.stun > 0;
+  const isAir = !en.grounded;
+  const isRun = en.grounded && Math.abs(en.vx) > 0.35;
+  const isWarn = en.atkWarn > 0;
+  const isSwing = en.shootCd > 40 && en.atkWarn === 0;
+
+  const pal = isHurt
+    ? { skinD: '#ffffff', skinM: '#ffffff', skinH: '#ffffff', hair: '#ffffff', horn: '#ffffff', fur: '#ffffff', iron: '#ffffff', dark: '#e2e8f0' }
+    : { skinD: '#7f1d1d', skinM: '#b91c1c', skinH: '#ef4444', hair: '#090b10', horn: '#fef08a', fur: '#d97706', iron: '#1e293b', dark: '#05070c' };
+
+  let bodyLean = 0.08, torsoDrop = 0, clubAngle = -0.85;
+  let armAngle = -0.35, elbowBend = 0.65, twoHanded = false;
+  let lThighA = 0.22, lShinA = 0.05, rThighA = -0.22, rShinA = 0.08;
+
+  if (isStun) {
+    bodyLean = 0.52; torsoDrop = 5; armAngle = 0.3; elbowBend = 0.2; clubAngle = 1.4;
+    lThighA = 0.4; lShinA = 0.3; rThighA = -0.3; rShinA = 0.35;
+  } else if (isWarn) {
+    if (en.atkType === 0) {
+      // Атака 1: Сокрушительный замах Канабо двумя руками над головой
+      bodyLean = -0.28; torsoDrop = 2; armAngle = -2.65; elbowBend = 0.35; clubAngle = -2.1; twoHanded = true;
+    } else if (en.atkType === 1) {
+      // Атака 2: Размашистый горизонтальный удар с разворотом корпуса
+      bodyLean = -0.18; torsoDrop = 3; armAngle = -1.2; elbowBend = 0.95; clubAngle = 2.65;
+    } else {
+      // Атака 3: Удар палицей в землю (волна преисподней)
+      bodyLean = -0.35; torsoDrop = -2; armAngle = -2.8; elbowBend = 0.2; clubAngle = -1.75; twoHanded = true;
+    }
+    lThighA = 0.45; lShinA = 0.35; rThighA = -0.45; rShinA = 0.25;
+  } else if (isSwing) {
+    if (en.atkType === 1) {
+      bodyLean = 0.32; torsoDrop = 3; armAngle = 1.55; elbowBend = 0.05; clubAngle = 0.08;
+    } else {
+      bodyLean = 0.48; torsoDrop = 6; armAngle = 1.35; elbowBend = 0.1; clubAngle = 0.35; twoHanded = true;
+    }
+    lThighA = 0.85; lShinA = 0.2; rThighA = -0.8; rShinA = -0.45;
+  } else if (isAir) {
+    bodyLean = 0.22; torsoDrop = -1; armAngle = -1.8; elbowBend = 0.5; clubAngle = -1.5;
+    lThighA = 0.85; lShinA = -0.25; rThighA = -0.25; rShinA = -0.45;
+  } else if (isRun) {
+    const cyc = en.anim * 0.2;
+    const s1 = Math.sin(cyc), c1 = Math.cos(cyc);
+    const s2 = Math.sin(cyc + Math.PI), c2 = Math.cos(cyc + Math.PI);
+    bodyLean = 0.36; torsoDrop = Math.abs(s1) * 2.0 + 1;
+    armAngle = -0.3 + s1 * 0.2; elbowBend = 0.7; clubAngle = -0.75 + s1 * 0.15;
+    lThighA = s1 * 0.85 + 0.18; lShinA = c1 > 0 ? lThighA - c1 * 1.4 : lThighA - 0.1;
+    rThighA = s2 * 0.85 + 0.18; rShinA = c2 > 0 ? rThighA - c2 * 1.4 : rThighA - 0.1;
+  } else {
+    torsoDrop = Math.sin(en.anim * 0.07) * 0.9;
+    clubAngle = -0.85 + Math.sin(en.anim * 0.07) * 0.06;
+  }
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  if (en.facing === -1) { ctx.translate(33, 0); ctx.scale(-1, 1); }
+
+  const hipX = 16, hipY = 23 + torsoDrop;
+  const shoulderX = hipX + Math.sin(bodyLean) * 12, shoulderY = hipY - Math.cos(bodyLean) * 12;
+  const headX = shoulderX + Math.sin(bodyLean * 0.85) * 5, headY = shoulderY - Math.cos(bodyLean * 0.85) * 5;
+
+  // 1. Могучие красные ноги великана и сандалии гэта
+  const thighLen = 9, shinLen = 8;
+  const drawOniLeg = (offX, tA, sA, back) => {
+    const hx = hipX + offX, hy = hipY;
+    const kx = hx + Math.sin(tA) * thighLen, ky = hy + Math.cos(tA) * thighLen;
+    const fx = kx + Math.sin(sA) * shinLen, fy = ky + Math.cos(sA) * shinLen;
+    drawPixelLimb(kx, ky, fx, fy, 2.5, 2.0, back ? pal.skinD : pal.skinM, pal.skinH, pal.dark);
+    px(fx - 1, fy, 6, 2, '#451a03');
+    drawPixelLimb(hx, hy, kx, ky, 3.6, 3.0, back ? pal.skinD : pal.skinM, pal.skinH, pal.dark);
+  };
+  drawOniLeg(-2, rThighA, rShinA, true);
+  drawOniLeg(2, lThighA, lShinA, false);
+
+  // 2. Широкий мускулистый торс Они + тигровая набедренная повязка (фундоси)
+  drawPixelLimb(hipX, hipY, shoulderX, shoulderY, 5.2, 6.8, pal.skinM, pal.skinH, pal.dark);
+  px(shoulderX - 1, shoulderY + 3, 5, 2, pal.skinH);
+  // Тигровая шкура на бедрах с черными полосами
+  drawPixelPoly([[hipX - 5, hipY - 2], [hipX + 5, hipY - 2], [hipX + 6, hipY + 5], [hipX - 5, hipY + 5]], pal.fur, pal.dark);
+  px(hipX - 3, hipY, 2, 3, pal.dark);
+  px(hipX + 2, hipY - 1, 2, 4, pal.dark);
+  px(hipX - 4, hipY - 2, 9, 1, '#fef08a');
+
+  // 3. Задняя рука
+  const elbX = shoulderX + Math.sin(armAngle) * 6, elbY = shoulderY + Math.cos(armAngle) * 6;
+  const handX = elbX + Math.sin(armAngle + elbowBend) * 6, handY = elbY + Math.cos(armAngle + elbowBend) * 6;
+  if (twoHanded) {
+    drawPixelLimb(shoulderX - 2, shoulderY + 1, handX - 2, handY - 1, 2.6, 2.2, pal.skinD, pal.skinM, pal.dark);
+  } else {
+    drawPixelLimb(shoulderX - 2, shoulderY + 1, hipX - 3, hipY + 2, 2.6, 2.2, pal.skinD, null, pal.dark);
+  }
+
+  // 4. Густая растрёпанная чёрная грива, рога и клыкастая голова Они
+  const hairSway = Math.sin(en.anim * 0.15) * 1.5;
+  drawPixelPoly([[headX - 3, headY - 5], [headX - 10, headY - 3 + hairSway], [headX - 11, headY + 7], [headX - 4, headY + 8]], pal.hair, pal.dark);
+  drawPixelPoly([[headX - 3, headY - 4], [headX + 4, headY - 4], [headX + 5, headY + 3], [headX - 3, headY + 3]], pal.skinM, pal.dark);
+  // Длинные белые клыки
+  px(headX + 2, headY + 1, 1, 3, '#ffffff');
+  px(headX + 4, headY + 1, 1, 3, '#ffffff');
+  // Два изогнутых рога
+  drawPixelPoly([[headX + 1, headY - 4], [headX + 4, headY - 10], [headX + 3, headY - 3]], pal.horn, pal.dark);
+  drawPixelPoly([[headX - 2, headY - 4], [headX - 3, headY - 9], [headX, headY - 3]], pal.horn, pal.dark);
+  // Светящиеся глаза демона
+  px(headX + 2, headY - 2, 2, 1, isWarn ? '#ffffff' : '#facc15');
+  if (isWarn && !isHurt) {
+    px(headX + 1, headY - 2, 6, 1, 'rgba(250, 204, 21, 0.75)');
+  }
+
+  // 5. Ведущая рука и шипастая железная палица КАНАБО
+  drawPixelLimb(shoulderX + 1, shoulderY + 1, elbX, elbY, 3.0, 2.6, pal.skinM, pal.skinH, pal.dark);
+  drawPixelLimb(elbX, elbY, handX, handY, 2.6, 2.2, pal.skinM, pal.skinH, pal.dark);
+
+  const gripX = handX - Math.cos(clubAngle) * 4, gripY = handY - Math.sin(clubAngle) * 4;
+  const clubEndX = handX + Math.cos(clubAngle) * 26, clubEndY = handY + Math.sin(clubAngle) * 26;
+  // Рукоять и утолщённая ударная часть дубины
+  drawPixelLimb(gripX, gripY, handX + Math.cos(clubAngle) * 7, handY + Math.sin(clubAngle) * 7, 1.5, 1.8, '#78350f', '#b45309', pal.dark);
+  drawPixelLimb(handX + Math.cos(clubAngle) * 7, handY + Math.sin(clubAngle) * 7, clubEndX, clubEndY, 2.2, 3.4, pal.iron, '#64748b', pal.dark);
+  // Железные шипы по всей длине Канабо
+  const nx = -Math.sin(clubAngle), ny = Math.cos(clubAngle);
+  for (let k = 10; k <= 24; k += 4) {
+    const sx = handX + Math.cos(clubAngle) * k, sy = handY + Math.sin(clubAngle) * k;
+    px(sx + nx * 3.5, sy + ny * 3.5, 2, 2, '#cbd5e1');
+    px(sx - nx * 4.5, sy - ny * 4.5, 2, 2, '#cbd5e1');
+  }
+
+  ctx.restore();
+
+  if (isStun) {
+    const stX = x + Math.round(en.w / 2 + Math.sin(globalTick * 0.25) * 8);
+    px(stX, y - 10, 2, 2, '#facc15');
+    px(x + Math.round(en.w / 2 - Math.sin(globalTick * 0.25) * 8), y - 10, 2, 2, '#fef08a');
+  }
+  const barW = 52;
+  const barX = x + Math.round((en.w - barW) / 2);
+  const barY = y - 12;
+  px(barX - 1, barY - 1, barW + 2, 4, '#05080f');
+  px(barX, barY, Math.max(0, Math.round(barW * (en.hp / en.maxHp))), 2, '#ef4444');
+}
 function drawRedSamurai(en) {
   if (en.hp <= 0) return;
+  if (en.boss) { drawOniBoss(en); return; }
   const x = Math.round(en.x), y = Math.round(en.y);
   const s = en.boss ? 1.48 : 1.02;
   const isHurt = en.hurt > 0;
@@ -1191,13 +1334,30 @@ document.getElementById('level-text').textContent = isBossStage ? 'ЭТАП ' + 
 platforms = new Array(); enemies = new Array(); coins = new Array(); decors = new Array(); arrows = new Array();
 player.init(42, 160);
 if (isBossStage) {
-platforms.push({ x: 0, y: 240, w: 720, h: 150, type: 'stone', seed: 11 });
-platforms.push({ x: 100, y: 162, w: 104, h: 12, type: 'bridge', seed: 22 });
-platforms.push({ x: 308, y: 126, w: 104, h: 12, type: 'bridge', seed: 33 });
-platforms.push({ x: 516, y: 162, w: 104, h: 12, type: 'bridge', seed: 44 });
-decors.push({ x: 54, y: 240, kind: 'torii' }, { x: 610, y: 240, kind: 'torii' });
-enemies.push({ x: 520, y: 175, startX: 390, patrol: 210, w: 48, h: 54, vx: 0, vy: 0, hp: 320 + num * 60, maxHp: 320 + num * 60, boss: true, facing: -1, hurt: 0, stun: 0, anim: 0 });
-gate = null; document.getElementById('boss-hud').classList.remove('hidden');
+  document.getElementById('level-text').textContent = 'ЭТАП ' + num + ' — РУИНЫ ЗАМКА ОНИ';
+  document.getElementById('boss-name').textContent = 'АЛЫЙ ДЕМОН ОНИ • СТРАЖ ПРЕИСПОДНЕЙ';
+  platforms.push({ x: 0, y: 250, w: 960, h: 160, type: 'castle_floor', seed: 11 });
+  // 6 разнесенных ярусов балок разрушенного замка
+  platforms.push({ x: 80, y: 185, w: 115, h: 12, type: 'bridge', seed: 21 });
+  platforms.push({ x: 765, y: 185, w: 115, h: 12, type: 'bridge', seed: 22 });
+  platforms.push({ x: 270, y: 145, w: 120, h: 12, type: 'bridge', seed: 31 });
+  platforms.push({ x: 570, y: 145, w: 120, h: 12, type: 'bridge', seed: 32 });
+  platforms.push({ x: 420, y: 98, w: 120, h: 12, type: 'bridge', seed: 41 });
+  // Декор руин замка: треснувшие колонны, обломки стен и жаровни
+  decors.push(
+    { x: 45, y: 250, kind: 'pillar' },
+    { x: 230, y: 250, kind: 'brazier' },
+    { x: 465, y: 250, kind: 'broken_wall' },
+    { x: 710, y: 250, kind: 'brazier' },
+    { x: 890, y: 250, kind: 'pillar' }
+  );
+  enemies.push({
+    x: 740, y: 170, startX: 480, patrol: 360, w: 54, h: 66,
+    vx: 0, vy: 0, hp: 420 + num * 80, maxHp: 420 + num * 80,
+    boss: true, oni: true, atkType: 0, waveCd: 0,
+    facing: -1, hurt: 0, stun: 0, atkWarn: 0, shootCd: 50, anim: 0
+  });
+  gate = null; document.getElementById('boss-hud').classList.remove('hidden');
 } else {
 document.getElementById('boss-hud').classList.add('hidden');
 let curX = 0, curY = 240;
@@ -1245,8 +1405,8 @@ function getPlatformUnder(ent) {
 }
 function findNextStepPlatform(startPlat, goalPlat, isBoss) {
   if (!startPlat || !goalPlat || startPlat === goalPlat) return null;
-  const maxGap = isBoss ? 240 : 120;
-  const maxUp = isBoss ? 135 : 85;
+  const maxGap = isBoss ? 320 : 120; 
+  const maxUp = isBoss ? 145 : 85;
   const goalCenter = goalPlat.x + goalPlat.w / 2;
   let best = null, bestScore = 999999;
   for (let i = 0; i < platforms.length; i++) {
@@ -1334,15 +1494,56 @@ function updateEnemies() {
     } else if (dist < (en.boss ? 850 : 280) && !player.isDead) {
       const spd = en.boss ? 2.1 : 1.55;
 
-      // Телеграфирование удара вблизи
-      if (Math.abs(dx) < (en.boss ? 64 : 44) && Math.abs(dy) < 46 && en.atkWarn === 0 && en.shootCd <= 0) {
-        en.facing = dx > 0 ? 1 : -1;
-        en.atkWarn = 18; en.shootCd = 55;
-        AudioSys.tone(740, 'sawtooth', 0.09, 0.05, 980);
-      }
-      if (en.atkWarn === 1 && Math.abs(dx) < (en.boss ? 76 : 52) && Math.abs(dy) < 52) {
-        if (en.grounded) en.vx = en.facing * (en.boss ? 4.4 : 3.2);
-        player.damage(en.boss ? 22 : 14, en);
+      // 3 уникальные атаки Демона Они и обычная атака мечников
+      if (en.boss) {
+        if (en.atkWarn === 0 && en.shootCd <= 0) {
+          if (Math.abs(dx) < 88 && Math.abs(dy) < 55) {
+            en.facing = dx > 0 ? 1 : -1;
+            en.atkType = Math.random() < 0.5 ? 0 : 1; // 0: сверху, 1: размашистый рывок
+            en.atkWarn = 22;
+            en.shootCd = 65;
+            AudioSys.tone(180, 'sawtooth', 0.16, 0.08, 90);
+          } else if (en.grounded && Math.abs(dx) >= 100 && Math.abs(dx) < 360 && Math.abs(dy) < 45) {
+            en.facing = dx > 0 ? 1 : -1;
+            en.atkType = 2; // 2: удар в пол с огненной волной
+            en.atkWarn = 24;
+            en.shootCd = 95;
+            AudioSys.tone(140, 'square', 0.18, 0.08, 65);
+          }
+        }
+        if (en.atkWarn === 1) {
+          if (en.atkType === 0 && Math.abs(dx) < 92 && Math.abs(dy) < 58) {
+            player.damage(26, en);
+            shake = 9;
+            spawnPx(en.x + en.w / 2 + en.facing * 24, en.y + en.h - 6, '#f97316', 18, 3.2);
+          } else if (en.atkType === 1) {
+            en.vx = en.facing * 6.8;
+            if (Math.abs(dx) < 105 && Math.abs(dy) < 52) player.damage(20, en);
+          } else if (en.atkType === 2) {
+            shake = 10;
+            AudioSys.hit();
+            spawnPx(en.x + en.w / 2 + en.facing * 22, en.y + en.h - 4, '#ef4444', 22, 3.6);
+            arrows.push({
+              x: en.x + en.w / 2 + en.facing * 24,
+              y: en.y + en.h - 10,
+              vx: en.facing * 4.4,
+              vy: 0,
+              wave: true,
+              reflected: false,
+              life: 110
+            });
+          }
+        }
+      } else {
+        if (Math.abs(dx) < 44 && Math.abs(dy) < 46 && en.atkWarn === 0 && en.shootCd <= 0) {
+          en.facing = dx > 0 ? 1 : -1;
+          en.atkWarn = 18; en.shootCd = 55;
+          AudioSys.tone(740, 'sawtooth', 0.09, 0.05, 980);
+        }
+        if (en.atkWarn === 1 && Math.abs(dx) < 52 && Math.abs(dy) < 52) {
+          if (en.grounded) en.vx = en.facing * 3.2;
+          player.damage(14, en);
+        }
       }
 
       if (en.grounded && curPlat) {
@@ -1536,7 +1737,22 @@ function drawPlatformsAndDecor() {
       ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(x + 5, y - 18, 30 + flk, 0, Math.PI * 2); ctx.fill();
       px(x + 4, y - 26, 2, 26, '#1e293b'); px(x + 2, y - 26, 6, 2, '#1e293b');
       px(x + 1, y - 23, 8, 10, '#991b1b'); px(x + 3, y - 21, 4, 6, '#fef08a');
-    } else {
+    } 
+    } else if (d.kind === 'pillar') {
+  px(x, y - 95, 16, 95, '#1e293b'); px(x + 2, y - 95, 4, 95, '#334155');
+  px(x - 3, y - 98, 22, 5, '#475569'); px(x - 3, y - 5, 22, 5, '#475569');
+  px(x + 6, y - 62, 2, 18, '#090d16'); px(x + 8, y - 48, 4, 2, '#090d16');
+} else if (d.kind === 'broken_wall') {
+  px(x, y - 34, 46, 34, '#1e293b'); px(x + 8, y - 48, 26, 14, '#1e293b');
+  px(x + 14, y - 56, 12, 8, '#334155'); px(x + 4, y - 22, 38, 2, '#090d16');
+} else if (d.kind === 'brazier') {
+  const flk = Math.round(Math.sin(globalTick * 0.35 + x) * 2);
+  const bg = ctx.createRadialGradient(x + 8, y - 16, 2, x + 8, y - 16, 42 + flk);
+  bg.addColorStop(0, 'rgba(239, 68, 68, 0.38)'); bg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(x + 8, y - 16, 42 + flk, 0, Math.PI * 2); ctx.fill();
+  px(x + 2, y - 10, 12, 10, '#0f172a'); px(x, y - 12, 16, 3, '#334155');
+  px(x + 3, y - 18 - flk, 10, 6 + flk, '#dc2626'); px(x + 5, y - 16 - flk, 6, 4 + flk, '#facc15');
+    else {
       px(x, y - 48, 4, 48, '#14532d'); px(x + 8, y - 38, 3, 38, '#14532d');
       px(x + 3, y - 48, 1, 48, '#22c55e'); px(x + 4, y - 40, 5, 2, '#22c55e'); px(x - 4, y - 28, 4, 2, '#22c55e');
     }
@@ -1559,7 +1775,14 @@ function drawPlatformsAndDecor() {
         px(bx + 1, y + 1, bw - 2, 1, '#d97706'); px(bx + 2, y + 2, 1, 1, '#cbd5e1');
         if (bw > 5) px(bx + bw - 3, y + 2, 1, 1, '#cbd5e1');
       }
-    } else {
+    } else if (p.type === 'castle_floor') {
+  px(x, y, p.w, p.h, '#0b101b');
+  px(x, y, p.w, 4, '#475569');
+  for (let tx = x; tx < x + p.w; tx += 24) {
+    px(tx, y + 4, 22, 14, '#1e293b'); px(tx + 1, y + 4, 20, 2, '#334155');
+    px(tx + 10, y + 20, 22, 16, '#162032');
+  }
+} else {
       px(x, y + 4, p.w, p.h - 4, '#0f172a');
       for (let sx = x + 4; sx < x + p.w - 12; sx += 22) {
         const hash = (sx * 13 + p.seed) % 17;
@@ -1605,8 +1828,13 @@ function drawItemsAndFx() {
     const ar = arrows[i];
     ar.x += ar.vx; ar.y += ar.vy; ar.life--;
     const ax = Math.round(ar.x), ay = Math.round(ar.y);
-    px(ax - 5, ay, 10, 1, ar.reflected ? '#fde047' : '#cbd5e1');
-    px(ar.vx > 0 ? ax + 4 : ax - 6, ay - 1, 2, 3, ar.reflected ? '#f59e0b' : '#ef4444');
+    if (ar.wave) {
+  px(ax - 6, ay - 8, 12, 14, ar.reflected ? '#facc15' : '#dc2626');
+  px(ax - 3, ay - 12, 6, 18, ar.reflected ? '#fef08a' : '#f97316');
+} else {
+  px(ax - 5, ay, 10, 1, ar.reflected ? '#fde047' : '#cbd5e1');
+  px(ar.vx > 0 ? ax + 4 : ax - 6, ay - 1, 2, 3, ar.reflected ? '#f59e0b' : '#ef4444');
+}
     // Проверка попадания в платформу
     if (platforms.some(p => p.type === 'stone' && ax >= p.x && ax <= p.x + p.w && ay >= p.y && ay <= p.y + p.h)) {
       spawnPx(ax, ay, '#94a3b8', 5, 1.5);
