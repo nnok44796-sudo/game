@@ -547,10 +547,32 @@ const ch = line[c];
 if (ch !== '.' && PAL_EN[ch]) { ctx.fillStyle = PAL_EN[ch]; ctx.fillRect(c, r + bob, 1, 1); }
 }
 }
-drawKatanaBlade(1, 25 + bob, 31, 12 + bob, 0, 0);
-px(22, 15 + bob, 2, 4, '#eab308');
-px(23, 14 + bob, 7, 2, '#1e293b');
+if (en.archer) {
+  // Изогнутый деревянный лук и тетива
+  ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(20, 17 + bob, 9, -1.2, 1.2); ctx.stroke();
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(23, 9 + bob); ctx.lineTo(en.atkWarn > 0 ? 17 : 23, 17 + bob); ctx.lineTo(23, 25 + bob); ctx.stroke();
+} else {
+  drawKatanaBlade(1, 25 + bob, 31, 12 + bob, 0, 0);
+  px(22, 15 + bob, 2, 4, '#eab308');
+  px(23, 14 + bob, 7, 2, '#1e293b');
+}
+// Красный блик в глазах при подготовке удара/выстрела (сигнал для парирования)
+if (en.atkWarn > 0) {
+  px(19, 8 + bob, 2, 2, '#ff2a2a');
+  px(15, 8 + bob, 6, 1, 'rgba(255, 42, 42, 0.7)');
+}
 ctx.restore();
+// Тонкий красный луч прицеливания у лучника перед выстрелом
+if (en.archer && en.atkWarn > 0) {
+  ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x + (en.facing === 1 ? en.w : 0), y + 15);
+  ctx.lineTo(x + (en.facing === 1 ? en.w + 180 : -180), y + 15);
+  ctx.stroke();
+}
 if (en.stun > 0) {
 const stX = x + Math.round(en.w / 2 + Math.sin(globalTick * 0.25) * 6);
 px(stX, y - 9, 2, 2, '#facc15');
@@ -671,7 +693,7 @@ if (!wasGrounded) {
   this.landT = 7;
   AudioSys.land();
 }
-} else if (this.vy < 0) { this.y = p.y + p.h; this.vy = 0; }
+} else if (this.vy < 0 && p.type !== 'bridge') { this.y = p.y + p.h; this.vy = 0; }
 }
 }
 if (this.y > 540) { this.hp = 0; this.isDead = true; this.deadTimer = 45; }
@@ -715,13 +737,13 @@ if (this.hp <= 0) { this.isDead = true; this.deadTimer = 0; }
     ctx.restore();
   }
 };
-let platforms = new Array(), enemies = new Array(), coins = new Array(), decors = new Array(), gate = null, cam = { x: 0, y: 0 };
+let platforms = new Array(), enemies = new Array(), coins = new Array(), decors = new Array(), arrows = new Array(), gate = null, cam = { x: 0, y: 0 };
 function generateStage(num) {
 stageNum = num; gateCooldown = 45;
 const isBossStage = num % 3 === 0;
 const names = ['БАМБУКОВЫЙ ТРАКТ', 'МОСТ НЕФРИТОВЫХ ПАГОД', 'САД КРАСНОЙ ЛУНЫ', 'ХРАМ ДРЕВНИХ ВРАТ'];
 document.getElementById('level-text').textContent = isBossStage ? 'ЭТАП ' + num + ' — ЦИТАДЕЛЬ ВОЕВОДЫ' : 'ЭТАП ' + num + ' — ' + names[(num - 1) % names.length];
-platforms = new Array(); enemies = new Array(); coins = new Array(); decors = new Array();
+platforms = new Array(); enemies = new Array(); coins = new Array(); decors = new Array(); arrows = new Array();
 player.init(42, 160);
 if (isBossStage) {
 platforms.push({ x: 0, y: 240, w: 720, h: 150, type: 'stone', seed: 11 });
@@ -745,8 +767,12 @@ if (i > 0 && i < segments - 1) {
 const enemyCount = num > 2 && w > 195 ? 2 : 1;
 for (let k = 0; k < enemyCount; k++) {
 const ex = curX + 42 + k * 64;
-enemies.push({ x: ex, y: curY - 35, startX: ex, patrol: Math.max(28, w * 0.28), w: 32, h: 35, vx: 0, vy: 0, hp: 65 + num * 8, maxHp: 65 + num * 8, boss: false, facing: -1, hurt: 0, stun: 0, anim: Math.random() * 10 });
-}
+const isArcher = (k === 1 && w > 180) || (num > 1 && i % 2 === 0 && k === 0 && w > 150);
+enemies.push({
+  x: ex, y: curY - 35, startX: ex, patrol: Math.max(28, w * 0.28), w: 32, h: 35,
+  vx: 0, vy: 0, hp: isArcher ? (45 + num * 6) : (65 + num * 8), maxHp: isArcher ? (45 + num * 6) : (65 + num * 8),
+  boss: false, archer: isArcher, facing: -1, hurt: 0, stun: 0, atkWarn: 0, shootCd: 70, anim: Math.random() * 10
+});
 }
 coins.push({ x: curX + w / 2, y: curY - 22, taken: false });
 const gap = 42 + Math.floor(Math.random() * 34);
@@ -760,49 +786,135 @@ gate = { x: toriiX + 15, y: curY - 30 };
 }
 function hitBox(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 function updateEnemies() {
-for (const en of enemies) {
-if (en.hp <= 0) continue;
-if (en.stun > 0) {
-en.stun--; en.vx *= 0.82; en.vy += 0.31; en.x += en.vx; en.y += en.vy;
-for (const p of platforms) { if (hitBox(en, p) && en.vy > 0) { en.y = p.y - en.h; en.vy = 0; en.grounded = true; } }
-continue;
-}
-en.anim += 1; if (en.hurt > 0) en.hurt--;
-const dx = (player.x + player.w / 2) - (en.x + en.w / 2), dy = (player.y + player.h / 2) - (en.y + en.h / 2), dist = Math.hypot(dx, dy);
-if (dist < (en.boss ? 320 : 165) && !player.isDead) {
-en.facing = dx > 0 ? 1 : -1;
-const spd = en.boss ? 1.6 : 1.3;
-if (Math.abs(dx) > (en.boss ? 28 : 18)) en.vx += (en.facing * spd - en.vx) * 0.15;
-if (en.boss && dy < -40 && en.grounded && Math.random() < 0.04) en.vy = -6.8;
-} else {
-if (en.x > en.startX + en.patrol) en.facing = -1;
-if (en.x < en.startX - en.patrol) en.facing = 1;
-en.vx += (en.facing * 0.75 - en.vx) * 0.15;
-}
-if (!en.boss && en.grounded) {
-const lookX = en.facing === 1 ? en.x + en.w + 4 : en.x - 4;
-const footY = en.y + en.h + 6;
-const hasGround = platforms.some(p => lookX >= p.x && lookX <= p.x + p.w && footY >= p.y && footY <= p.y + p.h + 12);
-if (!hasGround) { en.facing *= -1; en.vx = 0; }
-}
-en.vy += 0.31; en.x += en.vx;
-for (const p of platforms) {
-if (hitBox(en, p)) { if (en.vx > 0) en.x = p.x - en.w; else if (en.vx < 0) en.x = p.x + p.w; en.vx = 0; }
-}
-en.y += en.vy; en.grounded = false;
-for (const p of platforms) {
-if (hitBox(en, p)) {
-if (en.vy > 0) { en.y = p.y - en.h; en.vy = 0; en.grounded = true; }
-else if (en.vy < 0) { en.y = p.y + p.h; en.vy = 0; }
-}
-}
-if (hitBox(player, en)) player.damage(en.boss ? 22 : 14, en);
-if (en.boss) document.getElementById('boss-hp-fill').style.width = Math.max(0, (en.hp / en.maxHp) * 100) + '%';
-}
-if (stageNum % 3 === 0 && enemies.every(e => e.hp <= 0)) {
-document.getElementById('boss-hud').classList.add('hidden');
-if (!gate) { gate = { x: 625, y: 210 }; spawnPx(625, 210, '#fde047', 28, 3.4); }
-}
+  for (const en of enemies) {
+    if (en.hp <= 0) continue;
+    if (en.stun > 0) {
+      en.stun--; en.vx *= 0.82; en.vy += 0.31; en.x += en.vx; en.y += en.vy;
+      for (const p of platforms) { if (hitBox(en, p) && en.vy > 0) { en.y = p.y - en.h; en.vy = 0; en.grounded = true; } }
+      continue;
+    }
+    en.anim += 1;
+    if (en.hurt > 0) en.hurt--;
+    if (en.atkWarn > 0) en.atkWarn--;
+    if (en.shootCd > 0) en.shootCd--;
+
+    const dx = (player.x + player.w / 2) - (en.x + en.w / 2);
+    const dy = (player.y + player.h / 2) - (en.y + en.h / 2);
+    const dist = Math.hypot(dx, dy);
+
+    if (en.archer) {
+      // ИИ Лучника: держит дистанцию, целится лазерным лучом и стреляет
+      if (dist < 260 && !player.isDead) {
+        en.facing = dx > 0 ? 1 : -1;
+        if (dist < 75 && en.grounded) {
+          en.vx += (-en.facing * 1.1 - en.vx) * 0.15;
+        } else {
+          en.vx *= 0.75;
+        }
+        if (en.shootCd <= 0 && Math.abs(dy) < 95) {
+          en.atkWarn = 26;
+          en.shootCd = 135;
+          AudioSys.tone(820, 'sine', 0.12, 0.05, 1100);
+        }
+        if (en.atkWarn === 1) {
+          arrows.push({
+            x: en.x + (en.facing === 1 ? en.w : 0),
+            y: en.y + 15,
+            vx: en.facing * 4.8,
+            vy: dy * 0.012,
+            reflected: false,
+            life: 140
+          });
+          AudioSys.tone(520, 'triangle', 0.1, 0.07, 260);
+        }
+      } else {
+        if (en.x > en.startX + en.patrol) en.facing = -1;
+        if (en.x < en.startX - en.patrol) en.facing = 1;
+        en.vx += (en.facing * 0.65 - en.vx) * 0.15;
+      }
+    } else if (dist < (en.boss ? 380 : 175) && !player.isDead) {
+      // ИИ Мечника и Босса
+      en.facing = dx > 0 ? 1 : -1;
+      const spd = en.boss ? 1.75 : 1.35;
+
+      // Телеграфирование ближней атаки (красный блик в глазах перед ударом)
+      if (Math.abs(dx) < (en.boss ? 56 : 42) && Math.abs(dy) < 40 && en.atkWarn === 0 && en.shootCd <= 0) {
+        en.atkWarn = 20;
+        en.shootCd = 65;
+        AudioSys.tone(740, 'sawtooth', 0.09, 0.05, 980);
+      }
+      if (en.atkWarn === 1 && Math.abs(dx) < (en.boss ? 62 : 46) && Math.abs(dy) < 42) {
+        en.vx = en.facing * (en.boss ? 4.2 : 3.2);
+        player.damage(en.boss ? 22 : 14, en);
+      }
+
+      // Умный поиск пути босса по платформам вверх
+      if (en.boss && en.grounded && dy < -35) {
+        const enCenterX = en.x + en.w / 2;
+        const enFootY = en.y + en.h;
+        // Ищем доступный мост над боссом (перепад высоты до 95 px)
+        const targetPlat = platforms
+          .filter(p => p.type === 'bridge' && p.y < enFootY - 20 && p.y >= enFootY - 95)
+          .sort((a, b) => Math.abs((a.x + a.w / 2) - enCenterX) - Math.abs((b.x + b.w / 2) - enCenterX))[0];
+
+        if (targetPlat) {
+          const platCenter = targetPlat.x + targetPlat.w / 2;
+          if (Math.abs(platCenter - enCenterX) > 28) {
+            // Бежим к нужному мосту
+            const dirToPlat = platCenter > enCenterX ? 1 : -1;
+            en.facing = dirToPlat;
+            en.vx += (dirToPlat * spd - en.vx) * 0.2;
+          } else {
+            // Запрыгиваем на мост!
+            en.vy = -7.6;
+            en.grounded = false;
+            en.vx = (dx > 0 ? 1 : -1) * 1.4;
+          }
+        } else {
+          en.vy = -7.6;
+          en.grounded = false;
+        }
+      } else if (Math.abs(dx) > (en.boss ? 30 : 20)) {
+        en.vx += (en.facing * spd - en.vx) * 0.15;
+      }
+    } else {
+      if (en.x > en.startX + en.patrol) en.facing = -1;
+      if (en.x < en.startX - en.patrol) en.facing = 1;
+      en.vx += (en.facing * 0.75 - en.vx) * 0.15;
+    }
+
+    if (!en.boss && en.grounded) {
+      const lookX = en.facing === 1 ? en.x + en.w + 4 : en.x - 4;
+      const footY = en.y + en.h + 6;
+      const hasGround = platforms.some(p => lookX >= p.x && lookX <= p.x + p.w && footY >= p.y && footY <= p.y + p.h + 12);
+      if (!hasGround) { en.facing *= -1; en.vx = 0; }
+    }
+
+    en.vy += 0.31;
+    en.x += en.vx;
+    for (const p of platforms) {
+      if (hitBox(en, p)) {
+        if (en.vx > 0) en.x = p.x - en.w;
+        else if (en.vx < 0) en.x = p.x + p.w;
+        en.vx = 0;
+      }
+    }
+    en.y += en.vy;
+    en.grounded = false;
+    for (const p of platforms) {
+      if (hitBox(en, p)) {
+        // Босс при прыжке вверх проходит сквозь тонкие мосты снизу, как и игрок
+        if (en.vy > 0) { en.y = p.y - en.h; en.vy = 0; en.grounded = true; }
+        else if (en.vy < 0 && p.type !== 'bridge') { en.y = p.y + p.h; en.vy = 0; }
+      }
+    }
+    if (hitBox(player, en) && en.atkWarn === 0) player.damage(en.boss ? 18 : 10, en);
+    if (en.boss) document.getElementById('boss-hp-fill').style.width = Math.max(0, (en.hp / en.maxHp) * 100) + '%';
+  }
+  if (stageNum % 3 === 0 && enemies.every(e => e.hp <= 0)) {
+    document.getElementById('boss-hud').classList.add('hidden');
+    if (!gate) { gate = { x: 625, y: 210 }; spawnPx(625, 210, '#fde047', 28, 3.4); }
+  }
 }
 function drawParallaxBackground(scrollX) {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -964,6 +1076,58 @@ function drawItemsAndFx() {
       gate = null; AudioSys.coin(); generateStage(stageNum + 1);
     }
   }
+    for (let i = arrows.length - 1; i >= 0; i--) {
+    const ar = arrows[i];
+    ar.x += ar.vx; ar.y += ar.vy; ar.life--;
+    const ax = Math.round(ar.x), ay = Math.round(ar.y);
+    px(ax - 5, ay, 10, 1, ar.reflected ? '#fde047' : '#cbd5e1');
+    px(ar.vx > 0 ? ax + 4 : ax - 6, ay - 1, 2, 3, ar.reflected ? '#f59e0b' : '#ef4444');
+    // Проверка попадания в платформу
+    if (platforms.some(p => p.type === 'stone' && ax >= p.x && ax <= p.x + p.w && ay >= p.y && ay <= p.y + p.h)) {
+      spawnPx(ax, ay, '#94a3b8', 5, 1.5);
+      arrows.splice(i, 1); continue;
+    }
+    if (!ar.reflected) {
+      // Парирование стрелы (отражает ее обратно во врагов!)
+      if (player.parryT > 0 && Math.abs(ax - (player.x + 10)) < 22 && Math.abs(ay - (player.y + 22)) < 24) {
+        ar.reflected = true;
+        ar.vx = -ar.vx * 1.45;
+        ar.vy = -ar.vy;
+        ar.life = 120;
+        player.critReady = true;
+        hitStop = 4; shake = 5;
+        AudioSys.tone(1250, 'triangle', 0.18, 0.1, 600);
+        spawnPx(ax, ay, '#fef08a', 16, 3);
+        continue;
+      }
+      // Разрубание стрелы обычным ударом катаны
+      if (player.atkT > 6 && Math.abs(ax - (player.x + 10 + player.facing * 22)) < 26 && Math.abs(ay - (player.y + 22)) < 24) {
+        spawnPx(ax, ay, '#bae6fd', 10, 2);
+        AudioSys.tone(900, 'sine', 0.08, 0.06, 400);
+        arrows.splice(i, 1); continue;
+      }
+      // Попадание стрелы в игрока
+      if (!player.isDead && ax >= player.x && ax <= player.x + player.w && ay >= player.y && ay <= player.y + player.h) {
+        player.damage(14);
+        arrows.splice(i, 1); continue;
+      }
+    } else {
+      // Попадание отраженной стрелы во врага
+      let hitEn = false;
+      for (const en of enemies) {
+        if (en.hp > 0 && ax >= en.x && ax <= en.x + en.w && ay >= en.y && ay <= en.y + en.h) {
+          en.hp -= 55; en.hurt = 8; en.stun = 45;
+          AudioSys.hit(); shake = 5;
+          spawnPx(ax, ay, '#fde047', 16, 3);
+          if (en.hp <= 0) { score += en.boss ? 500 : 100; spawnPx(en.x + en.w / 2, en.y + en.h / 2, '#fde047', 20, 3); }
+          hitEn = true; break;
+        }
+      }
+      if (hitEn) { arrows.splice(i, 1); continue; }
+    }
+    if (ar.life <= 0) arrows.splice(i, 1);
+  }
+
   for (let i = afterimages.length - 1; i >= 0; i--) {
     const ai = afterimages[i]; ai.life--;
     drawBlueRonin(ai.x, ai.y, ai.facing, ai.state, ai.tick, ai.atkT, 1, (ai.life / 12) * 0.45);
