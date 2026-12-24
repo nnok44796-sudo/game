@@ -1736,9 +1736,8 @@ function drawPlatformsAndDecor() {
       lg.addColorStop(1, 'rgba(234, 88, 12, 0)');
       ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(x + 5, y - 18, 30 + flk, 0, Math.PI * 2); ctx.fill();
       px(x + 4, y - 26, 2, 26, '#1e293b'); px(x + 2, y - 26, 6, 2, '#1e293b');
-      px(x + 1, y - 23, 8, 10, '#991b1b'); px(x + 3, y - 21, 4, 6, '#fef08a');
-    } 
-    } else if (d.kind === 'pillar') {
+         px(x + 1, y - 23, 8, 10, '#991b1b'); px(x + 3, y - 21, 4, 6, '#fef08a');
+ } else if (d.kind === 'pillar') {
   px(x, y - 95, 16, 95, '#1e293b'); px(x + 2, y - 95, 4, 95, '#334155');
   px(x - 3, y - 98, 22, 5, '#475569'); px(x - 3, y - 5, 22, 5, '#475569');
   px(x + 6, y - 62, 2, 18, '#090d16'); px(x + 8, y - 48, 4, 2, '#090d16');
