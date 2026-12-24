@@ -910,7 +910,36 @@ function updateEnemies() {
 
       if (en.grounded && curPlat) {
         if (playerPlat && curPlat !== playerPlat) {
-          const nextPlat = findNextStepPlatform(curPlat, playerPlat)
+                 const nextPlat = findNextStepPlatform(curPlat, playerPlat, en.boss);
+          if (nextPlat) {
+            const nextCenter = nextPlat.x + nextPlat.w / 2;
+            const isBelow = nextPlat.y > curPlat.y + 10;
+            const overlapX = Math.min(curPlat.x + curPlat.w, nextPlat.x + nextPlat.w) - Math.max(curPlat.x, nextPlat.x);
+
+            if (isBelow && curPlat.type === 'bridge' && overlapX > 16) {
+              en.dropT = 18;
+              en.grounded = false;
+              en.y += 4;
+              en.vx = (dx > 0 ? 1 : -1) * spd;
+            } else {
+              const margin = Math.min(16, curPlat.w * 0.22);
+              let takeOffX = nextCenter;
+              if (nextCenter < curPlat.x + margin) takeOffX = curPlat.x + margin;
+              else if (nextCenter > curPlat.x + curPlat.w - margin) takeOffX = curPlat.x + curPlat.w - margin;
+
+              if (Math.abs(takeOffX - enCenterX) > 16) {
+                const dir = takeOffX > enCenterX ? 1 : -1;
+                en.facing = dir;
+                en.vx += (dir * spd - en.vx) * 0.25;
+              } else if (en.jumpCd <= 0) {
+                const landMargin = Math.min(22, nextPlat.w * 0.28);
+                const targetPoint = en.boss
+                  ? nextCenter
+                  : (nextCenter > enCenterX ? nextPlat.x + landMargin : nextPlat.x + nextPlat.w - landMargin);
+                const landX = Math.max(nextPlat.x + landMargin, Math.min(nextPlat.x + nextPlat.w - landMargin, targetPoint));
+                launchJumpToTarget(en, landX, nextPlat.y);
+              }
+            }
           } else {
             if (curPlat.type === 'bridge' && dy > 24) {
               en.dropT = 18; en.grounded = false; en.y += 4;
