@@ -684,17 +684,21 @@ this.vx = 0;
 }
 }
 const wasGrounded = this.grounded;
+const prevBottom = this.y + this.h;
 this.y += this.vy; this.grounded = false;
 for (const p of platforms) {
-if (hitBox(this, p)) {
-if (this.vy > 0) {
-this.y = p.y - this.h; this.vy = 0; this.grounded = true; this.jumps = 2;
-if (!wasGrounded) {
-  this.landT = 7;
-  AudioSys.land();
-}
-} else if (this.vy < 0 && p.type !== 'bridge') { this.y = p.y + p.h; this.vy = 0; }
-}
+  if (p.type === 'bridge') {
+    const dropDown = (keys['KeyS'] || keys['ArrowDown']) && keys['Space'];
+    if (!dropDown && this.vy >= 0 && prevBottom <= p.y + 5 && hitBox(this, p)) {
+      this.y = p.y - this.h; this.vy = 0; this.grounded = true; this.jumps = 2;
+      if (!wasGrounded) { this.landT = 7; AudioSys.land(); }
+    }
+  } else if (hitBox(this, p)) {
+    if (this.vy > 0) {
+      this.y = p.y - this.h; this.vy = 0; this.grounded = true; this.jumps = 2;
+      if (!wasGrounded) { this.landT = 7; AudioSys.land(); }
+    } else if (this.vy < 0) { this.y = p.y + p.h; this.vy = 0; }
+  }
 }
 if (this.y > 540) { this.hp = 0; this.isDead = true; this.deadTimer = 45; }
 },
@@ -790,42 +794,42 @@ function updateEnemies() {
   for (const en of enemies) {
     if (en.hp <= 0) continue;
     if (en.stun > 0) {
-      en.stun--; en.vx *= 0.82; en.vy += 0.31; en.x += en.vx; en.y += en.vy;
-      for (const p of platforms) { if (hitBox(en, p) && en.vy > 0) { en.y = p.y - en.h; en.vy = 0; en.grounded = true; } }
+      en.stun--; en.vx *= 0.82; const pBot = en.y + en.h; en.vy += 0.31; en.x += en.vx; en.y += en.vy;
+      for (const p of platforms) {
+        if ((p.type !== 'bridge' || pBot <= p.y + 5) && hitBox(en, p) && en.vy > 0) {
+          en.y = p.y - en.h; en.vy = 0; en.grounded = true;
+        }
+      }
       continue;
     }
     en.anim += 1;
     if (en.hurt > 0) en.hurt--;
     if (en.atkWarn > 0) en.atkWarn--;
     if (en.shootCd > 0) en.shootCd--;
+    if (en.dropT > 0) en.dropT--;
 
     const dx = (player.x + player.w / 2) - (en.x + en.w / 2);
     const dy = (player.y + player.h / 2) - (en.y + en.h / 2);
     const dist = Math.hypot(dx, dy);
+    const enCenterX = en.x + en.w / 2;
+    const enFootY = en.y + en.h;
+
+    // Определяем платформу, на которой сейчас стоит враг
+    const curPlat = en.grounded
+      ? platforms.find(p => enCenterX >= p.x - 4 && enCenterX <= p.x + p.w + 4 && Math.abs(enFootY - p.y) <= 6)
+      : null;
 
     if (en.archer) {
-      // ИИ Лучника: держит дистанцию, целится лазерным лучом и стреляет
       if (dist < 260 && !player.isDead) {
         en.facing = dx > 0 ? 1 : -1;
-        if (dist < 75 && en.grounded) {
-          en.vx += (-en.facing * 1.1 - en.vx) * 0.15;
-        } else {
-          en.vx *= 0.75;
-        }
+        if (dist < 75 && en.grounded) en.vx += (-en.facing * 1.1 - en.vx) * 0.15;
+        else en.vx *= 0.75;
         if (en.shootCd <= 0 && Math.abs(dy) < 95) {
-          en.atkWarn = 26;
-          en.shootCd = 135;
+          en.atkWarn = 26; en.shootCd = 135;
           AudioSys.tone(820, 'sine', 0.12, 0.05, 1100);
         }
         if (en.atkWarn === 1) {
-          arrows.push({
-            x: en.x + (en.facing === 1 ? en.w : 0),
-            y: en.y + 15,
-            vx: en.facing * 4.8,
-            vy: dy * 0.012,
-            reflected: false,
-            life: 140
-          });
+          arrows.push({ x: en.x + (en.facing === 1 ? en.w : 0), y: en.y + 15, vx: en.facing * 4.8, vy: dy * 0.012, reflected: false, life: 140 });
           AudioSys.tone(520, 'triangle', 0.1, 0.07, 260);
         }
       } else {
@@ -833,15 +837,13 @@ function updateEnemies() {
         if (en.x < en.startX - en.patrol) en.facing = 1;
         en.vx += (en.facing * 0.65 - en.vx) * 0.15;
       }
-    } else if (dist < (en.boss ? 380 : 175) && !player.isDead) {
-      // ИИ Мечника и Босса
+    } else if (dist < (en.boss ? 460 : 210) && !player.isDead) {
       en.facing = dx > 0 ? 1 : -1;
-      const spd = en.boss ? 1.75 : 1.35;
+      const spd = en.boss ? 1.85 : 1.45;
 
-      // Телеграфирование ближней атаки (красный блик в глазах перед ударом)
+      // Телеграфирование ближней атаки
       if (Math.abs(dx) < (en.boss ? 56 : 42) && Math.abs(dy) < 40 && en.atkWarn === 0 && en.shootCd <= 0) {
-        en.atkWarn = 20;
-        en.shootCd = 65;
+        en.atkWarn = 20; en.shootCd = 65;
         AudioSys.tone(740, 'sawtooth', 0.09, 0.05, 980);
       }
       if (en.atkWarn === 1 && Math.abs(dx) < (en.boss ? 62 : 46) && Math.abs(dy) < 42) {
@@ -849,33 +851,42 @@ function updateEnemies() {
         player.damage(en.boss ? 22 : 14, en);
       }
 
-      // Умный поиск пути босса по платформам вверх
-      if (en.boss && en.grounded && dy < -35) {
-        const enCenterX = en.x + en.w / 2;
-        const enFootY = en.y + en.h;
-        // Ищем доступный мост над боссом (перепад высоты до 95 px)
-        const targetPlat = platforms
-          .filter(p => p.type === 'bridge' && p.y < enFootY - 20 && p.y >= enFootY - 95)
+      // 1. Если игрок НИЖЕ врага на мосту -> враг (и босс, и обычный НПС) спрыгивает вниз с моста!
+      if (en.grounded && curPlat && curPlat.type === 'bridge' && dy > 28) {
+        en.dropT = 16;
+        en.grounded = false;
+        en.y += 4;
+        en.vx = en.facing * spd;
+      }
+      // 2. Если игрок ВЫШЕ босса -> пошаговый подъем: земля -> нижний мост -> верхний мост
+      else if (en.boss && en.grounded && dy < -24) {
+        // Ищем следующий мост выше текущего уровня босса (на 20..95 px выше)
+        const nextBridge = platforms
+          .filter(p => p.type === 'bridge' && p.y < enFootY - 18 && p.y >= enFootY - 95)
           .sort((a, b) => Math.abs((a.x + a.w / 2) - enCenterX) - Math.abs((b.x + b.w / 2) - enCenterX))[0];
 
-        if (targetPlat) {
-          const platCenter = targetPlat.x + targetPlat.w / 2;
-          if (Math.abs(platCenter - enCenterX) > 28) {
-            // Бежим к нужному мосту
-            const dirToPlat = platCenter > enCenterX ? 1 : -1;
-            en.facing = dirToPlat;
-            en.vx += (dirToPlat * spd - en.vx) * 0.2;
+        if (nextBridge) {
+          const bCenter = nextBridge.x + nextBridge.w / 2;
+          // Если босс уже стоит на нижнем мосту (curPlat), ему нужно разбежаться к краю в сторону верхнего моста
+          const jumpSpotX = curPlat && curPlat.type === 'bridge'
+            ? (bCenter > enCenterX ? curPlat.x + curPlat.w - 14 : curPlat.x + 14)
+            : bCenter;
+          if (Math.abs(jumpSpotX - enCenterX) > 22) {
+            const dir = jumpSpotX > enCenterX ? 1 : -1;
+            en.facing = dir;
+            en.vx += (dir * spd - en.vx) * 0.22;
           } else {
-            // Запрыгиваем на мост!
-            en.vy = -7.6;
+            // Прыжок с горизонтальным импульсом к следующему ярусу
+            const dirToBridge = bCenter > enCenterX ? 1 : -1;
+            en.facing = dirToBridge;
+            en.vy = -8.2;
+            en.vx = dirToBridge * 2.4;
             en.grounded = false;
-            en.vx = (dx > 0 ? 1 : -1) * 1.4;
           }
-        } else {
-          en.vy = -7.6;
-          en.grounded = false;
+        } else if (Math.abs(dx) > 28) {
+          en.vx += (en.facing * spd - en.vx) * 0.15;
         }
-      } else if (Math.abs(dx) > (en.boss ? 30 : 20)) {
+      } else if (Math.abs(dx) > (en.boss ? 28 : 18)) {
         en.vx += (en.facing * spd - en.vx) * 0.15;
       }
     } else {
@@ -884,31 +895,59 @@ function updateEnemies() {
       en.vx += (en.facing * 0.75 - en.vx) * 0.15;
     }
 
+    // Проверка края платформы для обычных НПС: патруль разворачивается, а в погоне перепрыгивает на соседнюю платформу
     if (!en.boss && en.grounded) {
       const lookX = en.facing === 1 ? en.x + en.w + 4 : en.x - 4;
       const footY = en.y + en.h + 6;
       const hasGround = platforms.some(p => lookX >= p.x && lookX <= p.x + p.w && footY >= p.y && footY <= p.y + p.h + 12);
-      if (!hasGround) { en.facing *= -1; en.vx = 0; }
+      if (!hasGround) {
+        const chasing = dist < 210 && !player.isDead && !en.archer;
+        if (chasing) {
+          // Ищем соседнюю платформу впереди по направлению к игроку (до 125 px)
+          const jumpTarget = platforms.find(p => {
+            if (p === curPlat) return false;
+            const gapDist = en.facing === 1 ? (p.x - (en.x + en.w)) : (en.x - (p.x + p.w));
+            return gapDist > -10 && gapDist < 125 && p.y >= enFootY - 75 && p.y <= enFootY + 140;
+          });
+          if (jumpTarget) {
+            en.vy = jumpTarget.y < enFootY - 15 ? -7.4 : -5.6;
+            en.vx = en.facing * 2.6;
+            en.grounded = false;
+          } else if (dy > 25) {
+            // Игрок ниже — смело спрыгиваем за ним
+            en.vx = en.facing * 1.8;
+          } else {
+            en.facing *= -1; en.vx = 0;
+          }
+        } else {
+          en.facing *= -1; en.vx = 0;
+        }
+      }
     }
 
     en.vy += 0.31;
     en.x += en.vx;
     for (const p of platforms) {
-      if (hitBox(en, p)) {
+      if (p.type !== 'bridge' && hitBox(en, p)) {
         if (en.vx > 0) en.x = p.x - en.w;
         else if (en.vx < 0) en.x = p.x + p.w;
         en.vx = 0;
       }
     }
+    const prevEnBottom = en.y + en.h;
     en.y += en.vy;
     en.grounded = false;
     for (const p of platforms) {
-      if (hitBox(en, p)) {
-        // Босс при прыжке вверх проходит сквозь тонкие мосты снизу, как и игрок
+      if (p.type === 'bridge') {
+        if ((!en.dropT || en.dropT <= 0) && en.vy >= 0 && prevEnBottom <= p.y + 5 && hitBox(en, p)) {
+          en.y = p.y - en.h; en.vy = 0; en.grounded = true;
+        }
+      } else if (hitBox(en, p)) {
         if (en.vy > 0) { en.y = p.y - en.h; en.vy = 0; en.grounded = true; }
-        else if (en.vy < 0 && p.type !== 'bridge') { en.y = p.y + p.h; en.vy = 0; }
+        else if (en.vy < 0) { en.y = p.y + p.h; en.vy = 0; }
       }
     }
+    if (en.y > 540) en.hp = 0;
     if (hitBox(player, en) && en.atkWarn === 0) player.damage(en.boss ? 18 : 10, en);
     if (en.boss) document.getElementById('boss-hp-fill').style.width = Math.max(0, (en.hp / en.maxHp) * 100) + '%';
   }
