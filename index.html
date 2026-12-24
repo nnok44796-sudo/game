@@ -1,11 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>JADE RONIN</title><style>*{margin:0;padding:0;box-sizing:border-box;user-select:none}body{background:#05080c;color:#e6edf5;font-family:'Courier New',monospace;overflow:hidden;height:100vh}#game-container{position:relative;width:100vw;height:100vh}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}#ui-layer{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}.jp-frame{position:relative;background:linear-gradient(180deg,rgba(13,20,30,0.92),rgba(8,13,20,0.95));border:2px solid #4e6e85;box-shadow:0 0 0 2px #090e14,0 0 0 3px #283c4a,6px 6px 0 rgba(0,0,0,0.65);padding:10px 16px}.jp-frame::before,.jp-frame::after{content:'';position:absolute;width:6px;height:6px;background:#93c5fd;border:1px solid #090e14}.jp-frame::before{top:-3px;left:-3px}.jp-frame::after{bottom:-3px;right:-3px}.stat-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}.stat-row:last-child{margin-bottom:0}.kanji-badge{width:22px;height:22px;background:#162333;border:1px solid #537894;color:#bae6fd;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:0 0 6px rgba(147,197,253,0.6)}.bar-wrap{width:170px;height:11px;background:#0c121a;border:2px solid #324a5c;position:relative;padding:1px}.bar-fill{height:100%;transition:width .12s ease-out}#hp-fill{background:linear-gradient(90deg,#1d4ed8,#3b82f6,#93c5fd)}#stamina-fill{background:linear-gradient(90deg,#334155,#64748b,#cbd5e1)}.stage-title{font-size:14px;font-weight:700;color:#e0f2fe;letter-spacing:1.5px;text-shadow:2px 2px 0 #090e14}.coin-row{font-size:12px;font-weight:700;color:#fde047;margin-top:4px;letter-spacing:1px}#boss-hud{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:min(520px,86vw);background:rgba(15,10,14,0.92);border:2px solid #b91c1c;box-shadow:0 0 0 2px #090608,0 0 0 3px #7f1d1d,6px 6px 0 rgba(0,0,0,0.7);padding:9px 16px;z-index:5;pointer-events:none}#boss-name{font-size:13px;letter-spacing:3px;color:#fecaca;margin-bottom:6px;text-align:center;font-weight:700;text-shadow:2px 2px 0 #450a0a}#boss-bar-wrap{width:100%;height:11px;background:#1c0b0e;border:1px solid #991b1b;padding:1px}#boss-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#991b1b,#dc2626,#f87171);transition:width .1s}#start-screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:6vh 7vw 4vh 7vw;z-index:10;pointer-events:none}.menu-panel{pointer-events:auto;display:flex;flex-direction:column;align-items:center;margin-top:5vh;max-width:520px;width:100%}.title-wrap{position:relative;display:flex;align-items:center;gap:14px;margin-bottom:10px}.jp-stamp{width:38px;height:54px;background:#991b1b;border:2px solid #fca5a5;color:#fef2f2;font-size:16px;font-weight:900;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:3px 3px 0 #070b10;transform:rotate(-3deg)}.game-logo{font-size:clamp(38px,5.5vw,68px);font-weight:900;letter-spacing:6px;color:#f0f9ff;text-shadow:0 0 22px rgba(96,165,250,0.45),4px 4px 0 #1e3a5f,7px 7px 0 #070b10;position:relative}.logo-slash{position:absolute;left:-6%;right:-6%;top:52%;height:3px;background:linear-gradient(90deg,transparent,#bae6fd,#ffffff,#bae6fd,transparent);box-shadow:0 0 10px #7dd3fc;transform:rotate(-2deg)}.menu-sub{font-size:13px;letter-spacing:4px;color:#93c5fd;text-transform:uppercase;margin-bottom:38px;text-shadow:2px 2px 0 #070b10}.scroll-btn{position:relative;background:linear-gradient(180deg,#1e3a5f 0%,#13253d 100%);color:#f8fafc;border:3px solid #7dd3fc;padding:16px 46px;font-size:18px;font-weight:900;letter-spacing:3px;cursor:pointer;font-family:inherit;box-shadow:0 0 0 3px #0a111a,0 0 24px rgba(56,189,248,0.3),6px 6px 0 #05080c;transition:transform .15s,box-shadow .15s,background .15s;animation:pulseBtn 2.4s infinite ease-in-out}.scroll-btn::before,.scroll-btn::after{content:'';position:absolute;top:-6px;bottom:-6px;width:8px;background:#0f172a;border:2px solid #38bdf8}.scroll-btn::before{left:-10px}.scroll-btn::after{right:-10px}.scroll-btn:hover{background:linear-gradient(180deg,#254b7a 0%,#183152 100%);transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 3px #0a111a,0 0 34px rgba(125,211,252,0.6),8px 8px 0 #05080c}@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 3px #0a111a,0 0 18px rgba(56,189,248,0.25),6px 6px 0 #05080c}50%{box-shadow:0 0 0 3px #0a111a,0 0 32px rgba(125,211,252,0.55),6px 6px 0 #05080c}}.bottom-controls{pointer-events:auto;align-self:center;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;background:rgba(10,16,24,0.82);border:2px solid #334e63;padding:9px 20px;box-shadow:4px 4px 0 rgba(0,0,0,0.6);font-size:12px;color:#cbd5e1}.key-cap{display:inline-block;background:#182433;border:1px solid #60a5fa;border-bottom-width:3px;color:#e0f2fe;padding:1px 7px;font-weight:700;margin-right:5px;font-size:11px}#end-screen{position:absolute;inset:0;background:rgba(6,10,16,0.92);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:12;text-align:center;padding:20px}.hidden{display:none!important}</style></head><body><div id="game-container"><canvas id="gameCanvas"></canvas><div id="ui-layer" class="hidden"><div class="jp-frame"><div class="stat-row"><div class="kanji-badge">命</div><div class="bar-wrap"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div></div><div class="stat-row"><div class="kanji-badge">気</div><div class="bar-wrap"><div id="stamina-fill" class="bar-fill" style="width:100%"></div></div></div></div><div class="jp-frame" style="text-align:right"><div class="stage-title" id="level-text">ЭТАП 1 — БАМБУКОВЫЙ ТРАКТ</div><div class="coin-row" id="score-text">РЁ: 0</div></div></div><div id="boss-hud" class="hidden"><div id="boss-name">ВОЕВОДА АЛОГО КЛАНА • О-ЁРОЙ</div><div id="boss-bar-wrap"><div id="boss-hp-fill"></div></div></div><div id="start-screen"><div class="menu-panel"><div class="title-wrap"><div class="jp-stamp"><span>青</span><span>浪</span><span>人</span></div><div class="game-logo">JADE RONIN<div class="logo-slash"></div></div></div><div class="menu-sub">Хроники Нефритовой Луны</div><button class="scroll-btn" onmouseenter="hoverBtnFx(this)" onclick="startGame()">ВСТУПИТЬ В БОЙ</button></div><div class="bottom-controls">
-  <div><span class="key-cap">A / D</span>Бег</div>
-  <div><span class="key-cap">SPACE</span>Прыжок x2</div>
-  <div><span class="key-cap">ЛКМ / Q</span>Атака</div>
-  <div><span class="key-cap">ПКМ / E</span>Парирование</div>
-  <div><span class="key-cap">SHIFT</span>Рывок</div>
-</div>
-<div id="end-screen" class="hidden"><div class="game-logo" style="font-size:46px;margin-bottom:12px">КЛИНОК СЛОМЛЕН</div><div class="menu-sub" id="end-sub" style="margin-bottom:28px">Пройдено этапов: 1 • Рё: 0</div><button class="scroll-btn" onclick="startGame()">ВОЗРОДИТЬСЯ</button></div></div><script>
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>JADE RONIN</title><style>*{margin:0;padding:0;box-sizing:border-box;user-select:none}body{background:#05080c;color:#e6edf5;font-family:'Courier New',monospace;overflow:hidden;height:100vh}#game-container{position:relative;width:100vw;height:100vh}#game-container.hide-cursor,#game-container.hide-cursor *{cursor:none!important}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;filter:contrast(1.18) brightness(0.84) saturate(0.58) sepia(0.16)}#game-container::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:4;background:radial-gradient(circle at center,transparent 48%,rgba(3,5,8,0.82) 100%)}#ui-layer{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}.jp-frame{position:relative;background:linear-gradient(180deg,rgba(13,20,30,0.92),rgba(8,13,20,0.95));border:2px solid #4e6e85;box-shadow:0 0 0 2px #090e14,0 0 0 3px #283c4a,6px 6px 0 rgba(0,0,0,0.65);padding:10px 16px}.jp-frame::before,.jp-frame::after{content:'';position:absolute;width:6px;height:6px;background:#93c5fd;border:1px solid #090e14}.jp-frame::before{top:-3px;left:-3px}.jp-frame::after{bottom:-3px;right:-3px}.stat-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}.stat-row:last-child{margin-bottom:0}.kanji-badge{width:22px;height:22px;background:#162333;border:1px solid #537894;color:#bae6fd;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:0 0 6px rgba(147,197,253,0.6)}.bar-wrap{width:170px;height:11px;background:#0c121a;border:2px solid #324a5c;position:relative;padding:1px}.bar-fill{height:100%;transition:width .12s ease-out}#hp-fill{background:linear-gradient(90deg,#1d4ed8,#3b82f6,#93c5fd)}#stamina-fill{background:linear-gradient(90deg,#334155,#64748b,#cbd5e1)}.stage-title{font-size:14px;font-weight:700;color:#e0f2fe;letter-spacing:1.5px;text-shadow:2px 2px 0 #090e14}.coin-row{font-size:12px;font-weight:700;color:#fde047;margin-top:4px;letter-spacing:1px}#boss-hud{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:min(520px,86vw);background:rgba(15,10,14,0.92);border:2px solid #b91c1c;box-shadow:0 0 0 2px #090608,0 0 0 3px #7f1d1d,6px 6px 0 rgba(0,0,0,0.7);padding:9px 16px;z-index:5;pointer-events:none}#boss-name{font-size:13px;letter-spacing:3px;color:#fecaca;margin-bottom:6px;text-align:center;font-weight:700;text-shadow:2px 2px 0 #450a0a}#boss-bar-wrap{width:100%;height:11px;background:#1c0b0e;border:1px solid #991b1b;padding:1px}#boss-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#991b1b,#dc2626,#f87171);transition:width .1s}#start-screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:6vh 7vw 4vh 7vw;z-index:10;pointer-events:none}.menu-panel{pointer-events:auto;display:flex;flex-direction:column;align-items:center;margin-top:5vh;max-width:520px;width:100%}.title-wrap{position:relative;display:flex;align-items:center;gap:14px;margin-bottom:10px}.jp-stamp{width:38px;height:54px;background:#991b1b;border:2px solid #fca5a5;color:#fef2f2;font-size:16px;font-weight:900;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:3px 3px 0 #070b10;transform:rotate(-3deg)}.game-logo{font-size:clamp(38px,5.5vw,68px);font-weight:900;letter-spacing:6px;color:#f0f9ff;text-shadow:0 0 22px rgba(96,165,250,0.45),4px 4px 0 #1e3a5f,7px 7px 0 #070b10;position:relative}.logo-slash{position:absolute;left:-6%;right:-6%;top:52%;height:3px;background:linear-gradient(90deg,transparent,#bae6fd,#ffffff,#bae6fd,transparent);box-shadow:0 0 10px #7dd3fc;transform:rotate(-2deg)}.menu-sub{font-size:13px;letter-spacing:4px;color:#93c5fd;text-transform:uppercase;margin-bottom:38px;text-shadow:2px 2px 0 #070b10}.scroll-btn{position:relative;background:linear-gradient(180deg,#1e3a5f 0%,#13253d 100%);color:#f8fafc;border:3px solid #7dd3fc;padding:16px 46px;font-size:18px;font-weight:900;letter-spacing:3px;cursor:pointer;font-family:inherit;box-shadow:0 0 0 3px #0a111a,0 0 24px rgba(56,189,248,0.3),6px 6px 0 #05080c;transition:transform .15s,box-shadow .15s,background .15s;animation:pulseBtn 2.4s infinite ease-in-out}.scroll-btn::before,.scroll-btn::after{content:'';position:absolute;top:-6px;bottom:-6px;width:8px;background:#0f172a;border:2px solid #38bdf8}.scroll-btn::before{left:-10px}.scroll-btn::after{right:-10px}.scroll-btn:hover{background:linear-gradient(180deg,#254b7a 0%,#183152 100%);transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 3px #0a111a,0 0 34px rgba(125,211,252,0.6),8px 8px 0 #05080c}@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 3px #0a111a,0 0 18px rgba(56,189,248,0.25),6px 6px 0 #05080c}50%{box-shadow:0 0 0 3px #0a111a,0 0 32px rgba(125,211,252,0.55),6px 6px 0 #05080c}}.bottom-controls{pointer-events:auto;align-self:center;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;background:rgba(10,16,24,0.82);border:2px solid #334e63;padding:9px 18px;box-shadow:4px 4px 0 rgba(0,0,0,0.6);font-size:12px;color:#cbd5e1}.key-cap{display:inline-block;background:#182433;border:1px solid #60a5fa;border-bottom-width:3px;color:#e0f2fe;padding:1px 7px;font-weight:700;margin-right:5px;font-size:11px}#end-screen{position:absolute;inset:0;background:rgba(6,10,16,0.92);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:12;text-align:center;padding:20px}.hidden{display:none!important}</style></head><body><div id="game-container"><canvas id="gameCanvas"></canvas><div id="ui-layer" class="hidden"><div class="jp-frame"><div class="stat-row"><div class="kanji-badge">命</div><div class="bar-wrap"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div></div><div class="stat-row"><div class="kanji-badge">気</div><div class="bar-wrap"><div id="stamina-fill" class="bar-fill" style="width:100%"></div></div></div></div><div class="jp-frame" style="text-align:right"><div class="stage-title" id="level-text">ЭТАП 1 — БАМБУКОВЫЙ ТРАКТ</div><div class="coin-row" id="score-text">РЁ: 0</div></div></div><div id="boss-hud" class="hidden"><div id="boss-name">ВОЕВОДА АЛОГО КЛАНА • О-ЁРОЙ</div><div id="boss-bar-wrap"><div id="boss-hp-fill"></div></div></div><div id="start-screen"><div class="menu-panel"><div class="title-wrap"><div class="jp-stamp"><span>青</span><span>浪</span><span>人</span></div><div class="game-logo">JADE RONIN<div class="logo-slash"></div></div></div><div class="menu-sub">Хроники Нефритовой Луны</div><button class="scroll-btn" onmouseenter="hoverBtnFx(this)" onclick="startGame()">ВСТУПИТЬ В БОЙ</button></div><div class="bottom-controls"><div><span class="key-cap">A / D</span>Бег</div><div><span class="key-cap">SPACE</span>Прыжок x2</div><div><span class="key-cap">ЛКМ / Q</span>Атака</div><div><span class="key-cap">ПКМ / E</span>Парирование</div><div><span class="key-cap">SHIFT</span>Рывок</div></div></div><div id="end-screen" class="hidden"><div class="game-logo" style="font-size:46px;margin-bottom:12px">КЛИНОК СЛОМЛЕН</div><div class="menu-sub" id="end-sub" style="margin-bottom:28px">Пройдено этапов: 1 • Рё: 0</div><button class="scroll-btn" onclick="startGame()">ВОЗРОДИТЬСЯ</button></div></div><script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 const SCALE = 2.2;
 let W = 620, H = 350;
@@ -53,8 +46,8 @@ window.addEventListener('keydown', e => {
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') player.dash();
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
-canvas.addEventListener('contextmenu', e => e.preventDefault());
-canvas.addEventListener('mousedown', e => {
+window.addEventListener('contextmenu', e => e.preventDefault());
+window.addEventListener('mousedown', e => {
   if (gameState !== 'playing') return;
   if (e.button === 0) player.attack();
   if (e.button === 2) player.parry();
@@ -65,347 +58,196 @@ for (let i = 0; i < 45; i++) leaves.push({ x: Math.random() * 800, y: Math.rando
 for (let i = 0; i < 28; i++) fireflies.push({ x: Math.random() * 800, y: 40 + Math.random() * 240, phase: Math.random() * 6 });
 for (let i = 0; i < 6; i++) clouds.push({ x: i * 150, y: 26 + (i % 3) * 20, w: 80 + (i % 2) * 40, spd: 0.09 + (i % 3) * 0.03 });
 function spawnPx(x, y, col, n, spd = 2.4) {
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2, s = Math.random() * spd;
-    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.6, col, life: 16 + Math.random() * 12 });
-  }
-}
-function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+for (let i = 0; i < n; i++) {
+const a = Math.random() * Math.PI * 2, s = Math.random() * spd;
+particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.6, col, life: 16 + Math.random() * 12 });
 }
 }
 function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
-const PAL = {
-'k': '#060911',
-'n': '#0a1222',
-'b': '#152847',
-'m': '#234273',
-'l': '#3c68ad',
-'s': '#d99e6e',
-'f': '#f4c79c',
-'o': '#693c24',
-'c': '#a66541',
-'g': '#eab308',
-'w': '#f8fafc',
-'a': '#94a3b8',
-'r': '#8f1616',
-'R': '#cc2424',
-'p': '#f87171',
-'u': '#1e293b',
-'y': '#facc15'
+function drawPixelPoly(pts, fill, stroke = '#05080f') {
+ctx.beginPath();
+ctx.moveTo(Math.round(pts[0][0]), Math.round(pts[0][1]));
+for (let i = 1; i < pts.length; i++) ctx.lineTo(Math.round(pts[i][0]), Math.round(pts[i][1]));
+ctx.closePath();
+if (stroke) { ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke(); }
+ctx.fillStyle = fill; ctx.fill();
+}
+function drawPixelLimb(x0, y0, x1, y1, w0, w1, fill, hi, stroke = '#05080f') {
+const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+const nx = -dy / len, ny = dx / len;
+const pts = [
+[x0 + nx * w0, y0 + ny * w0], [x1 + nx * w1, y1 + ny * w1],
+[x1 - nx * w1, y1 - ny * w1], [x0 - nx * w0, y0 - ny * w0]
+];
+drawPixelPoly(pts, fill, stroke);
+if (hi) {
+ctx.strokeStyle = hi; ctx.lineWidth = 1;
+ctx.beginPath();
+ctx.moveTo(Math.round(x0 + nx * (w0 * 0.4)), Math.round(y0 + ny * (w0 * 0.4)));
+ctx.lineTo(Math.round(x1 + nx * (w1 * 0.4)), Math.round(y1 + ny * (w1 * 0.4)));
+ctx.stroke();
+}
+}
+const hairPhysics = { tailX: 0, tailY: 0, tipX: 0, tipY: 0 };
+function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
+ctx.save();
+ctx.globalAlpha = alpha;
+const isRun = state === 'run', isJump = state === 'jump', isFall = state === 'fall', isDash = state === 'dash', isDead = state === 'dead', isParry = state === 'parry', isAtk = atkT > 0;
+let lungeX = 0, bodyLean = 0, swordAngle = 0.72, torsoDrop = 0;
+let armAngle = 0.25, elbowBend = 0.35, twoHanded = false;
+let lThighA = 0.14, lShinA = 0.05, rThighA = -0.18, rShinA = 0.08;
+if (isParry) {
+bodyLean = -0.2; torsoDrop = 4; armAngle = 0.85; elbowBend = -1.25; swordAngle = -1.35; twoHanded = true;
+lThighA = 0.55; lShinA = 0.45; rThighA = -0.52; rShinA = 0.35;
+} else if (isDead) {
+const dt = player.deadTimer;
+if (dt < 12) {
+bodyLean = 0.08; torsoDrop = 2; lThighA = 0.2; lShinA = 0.25; rThighA = -0.2; rShinA = 0.25; swordAngle = 0.9;
+} else if (dt < 26) {
+bodyLean = 0.22; torsoDrop = 9; lThighA = 1.1; lShinA = -0.35; rThighA = 0.85; rShinA = -0.55; swordAngle = 1.15;
+} else if (dt < 42) {
+bodyLean = 0.32; torsoDrop = 13; lThighA = 1.35; lShinA = -0.2; rThighA = 1.25; rShinA = -0.35; swordAngle = 1.3; armAngle = 0.4;
+} else {
+bodyLean = 1.52; torsoDrop = 21; lThighA = 1.55; lShinA = 1.55; rThighA = 1.5; rShinA = 1.5; armAngle = 1.4; swordAngle = 0.12;
+}
+} else if (isAtk) {
+const cIdx = player.comboStep % 3;
+const elapsed = 18 - atkT;
+if (cIdx === 0) {
+if (elapsed < 5) {
+lungeX = -2; bodyLean = -0.12; torsoDrop = 2; armAngle = -0.65; elbowBend = 1.1; swordAngle = 0.1;
+lThighA = 0.35; lShinA = 0.45; rThighA = -0.35; rShinA = 0.25;
+} else {
+lungeX = 12; bodyLean = 0.24; torsoDrop = 3; armAngle = 1.48; elbowBend = 0.05; swordAngle = 0.02;
+lThighA = 0.78; lShinA = 0.25; rThighA = -0.75; rShinA = -0.55;
+}
+} else if (cIdx === 1) {
+if (elapsed < 6) {
+lungeX = -1; bodyLean = -0.22; torsoDrop = 1; armAngle = -2.55; elbowBend = 0.45; swordAngle = -1.75; twoHanded = true;
+lThighA = 0.28; lShinA = 0.35; rThighA = -0.28; rShinA = 0.2;
+} else {
+lungeX = 10; bodyLean = 0.42; torsoDrop = 5; armAngle = 1.25; elbowBend = 0.1; swordAngle = 0.22; twoHanded = true;
+lThighA = 0.85; lShinA = 0.35; rThighA = -0.8; rShinA = -0.6;
+}
+} else {
+if (elapsed < 6) {
+lungeX = -3; bodyLean = -0.28; torsoDrop = 3; armAngle = -1.1; elbowBend = 0.8; swordAngle = 2.65;
+lThighA = 0.4; lShinA = 0.55; rThighA = -0.45; rShinA = 0.15;
+} else {
+lungeX = 11; bodyLean = 0.18; torsoDrop = 2; armAngle = 2.05; elbowBend = 0.15; swordAngle = -0.58;
+lThighA = 0.75; lShinA = 0.22; rThighA = -0.7; rShinA = -0.5;
+}
+}
+} else if (isDash) {
+bodyLean = 0.62; torsoDrop = 4; swordAngle = 3.05; armAngle = -0.35; elbowBend = 0.9;
+lThighA = 1.05; lShinA = 1.35; rThighA = -0.85; rShinA = -0.65;
+} else if (isRun) {
+const cyc = tick * 0.23;
+const s1 = Math.sin(cyc), c1 = Math.cos(cyc);
+const s2 = Math.sin(cyc + Math.PI), c2 = Math.cos(cyc + Math.PI);
+bodyLean = 0.54;
+torsoDrop = Math.abs(s1) * 2.2 + 1.5;
+armAngle = -0.25 + s1 * 0.15;
+elbowBend = 1.15;
+swordAngle = 3.08 + Math.sin(cyc * 2) * 0.06;
+lThighA = s1 * 0.95 + 0.22;
+lShinA = c1 > 0 ? lThighA - c1 * 1.65 : lThighA - 0.12;
+rThighA = s2 * 0.95 + 0.22;
+rShinA = c2 > 0 ? rThighA - c2 * 1.65 : rThighA - 0.12;
+} else if (isJump) {
+bodyLean = 0.18; torsoDrop = -2; armAngle = 0.45; elbowBend = 0.9; swordAngle = 2.85;
+lThighA = 0.85; lShinA = -0.15; rThighA = -0.22; rShinA = -0.35;
+} else if (isFall) {
+bodyLean = 0.26; torsoDrop = 1; armAngle = 0.6; elbowBend = 0.8; swordAngle = 2.75;
+lThighA = 0.95; lShinA = 0.15; rThighA = 0.15; rShinA = -0.45;
+} else if (player.landT > 0) {
+bodyLean = 0.35; torsoDrop = 8; armAngle = 0.55; elbowBend = 0.85; swordAngle = 2.8;
+lThighA = 1.15; lShinA = -0.15; rThighA = 0.85; rShinA = -0.35;
+} else {
+torsoDrop = 0;
+swordAngle = 0.76 + Math.sin(tick * 0.08) * 0.03;
+}
+ctx.translate(Math.round(x + lungeX * facing), Math.round(y));
+if (scale !== 1) ctx.scale(scale, scale);
+if (facing === -1) { ctx.translate(22, 0); ctx.scale(-1, 1); }
+const isIdle = !isRun && !isJump && !isFall && !isDash && !isAtk && !isDead && !isParry && player.landT <= 0;
+const chestBreath = isIdle ? Math.sin(tick * 0.08) * 0.8 : 0;
+const hipX = 11, hipY = 26 + torsoDrop;
+const shoulderX = hipX + Math.sin(bodyLean) * 15, shoulderY = hipY - Math.cos(bodyLean) * 15 + chestBreath;
+const headX = shoulderX + Math.sin(bodyLean * 0.85) * 6, headY = shoulderY - Math.cos(bodyLean * 0.85) * 6;
+const isMoving = isRun || isDash || isJump || isFall || isAtk;
+const targetTailX = headX - (isMoving ? 13 : 4);
+const targetTailY = headY + (isMoving ? -3 + (isJump ? 4 : (isFall ? -5 : Math.sin(tick * 0.2) * 1.5)) : 4 + Math.sin(tick * 0.08) * 0.6);
+hairPhysics.tailX += (targetTailX - hairPhysics.tailX) * 0.28;
+hairPhysics.tailY += (targetTailY - hairPhysics.tailY) * 0.28;
+hairPhysics.tipX += (hairPhysics.tailX - (isMoving ? 8 : 2) - hairPhysics.tipX) * 0.22;
+hairPhysics.tipY += (hairPhysics.tailY + (isMoving ? 2 + Math.cos(tick * 0.22) * 2 : 6) - hairPhysics.tipY) * 0.22;
+const scabAngle = isRun || isJump || isFall ? bodyLean - 0.85 : bodyLean - 0.55;
+drawKatanaBlade(hipX - 1, hipY - 1, hipX - Math.cos(scabAngle) * 17, hipY - Math.sin(scabAngle) * 17, -1.0, 0, '#1e293b', '#475569');
+px(hipX - 2, hipY - 2, 3, 2, '#eab308');
+const thighLen = 11, shinLen = 10;
+const drawLeg = (hipOffX, tA, sA, darkTone) => {
+const hx = hipX + hipOffX, hy = hipY;
+const kx = hx + Math.sin(tA) * thighLen, ky = hy + Math.cos(tA) * thighLen;
+const fx = kx + Math.sin(sA) * shinLen, fy = ky + Math.cos(sA) * shinLen;
+drawPixelLimb(kx, ky, fx, fy, 2.2, 1.5, '#0f172a', '#334155');
+px(fx - 1, fy - 1, 5, 2, '#05080f');
+px(fx, fy, 4, 1, '#a66541');
+const flare = isJump || isFall ? 5.0 : 4.2;
+drawPixelLimb(hx, hy, kx + Math.sin(tA) * 2, ky + Math.cos(tA) * 2, 3.2, flare, darkTone ? '#11203b' : '#172b4d', darkTone ? '#1d3557' : '#2a4d85');
 };
-function drawMatrix(rows, ox, oy) {
-for (let r = 0; r < rows.length; r++) {
-const line = rows[r];
-for (let c = 0; c < line.length; c++) {
-const ch = line[c];
-if (ch !== '.' && PAL[ch]) {
-ctx.fillStyle = PAL[ch];
-ctx.fillRect(ox + c, oy + r, 1, 1);
+drawLeg(-2, rThighA, rShinA, true);
+drawLeg(2, lThighA, lShinA, false);
+drawPixelLimb(hipX, hipY, shoulderX, shoulderY, 4.2, 5.2, '#1d3557', '#2b4c7c');
+const neckX = shoulderX + Math.sin(bodyLean) * 2, neckY = shoulderY - Math.cos(bodyLean) * 2;
+px(neckX + 1, neckY, 3, 5, '#eab686');
+px(neckX + 2, neckY + 1, 2, 4, '#f6cca2');
+drawPixelLimb(hipX - 1, hipY - 2, hipX + 1, hipY + 1, 4.5, 4.5, '#693c24', '#a66541');
+px(hipX + 2, hipY - 2, 4, 3, '#a66541');
+const sashTailX = hipX - 5 - (isRun ? 6 : 0), sashTailY = hipY + 5 + Math.sin(tick * 0.22) * 2;
+drawPixelLimb(hipX - 2, hipY, sashTailX, sashTailY, 1.5, 1.0, '#693c24', '#a66541');
+const elbX = shoulderX + Math.sin(armAngle) * 6, elbY = shoulderY + Math.cos(armAngle) * 6;
+const handX = elbX + Math.sin(armAngle + elbowBend) * 6, handY = elbY + Math.cos(armAngle + elbowBend) * 6;
+if (twoHanded) {
+drawPixelLimb(shoulderX - 1, shoulderY + 1, handX - 2, handY - 1, 2.2, 2.0, '#152847', '#234273');
+} else {
+const backElbX = shoulderX + (isRun ? 4 : -3), backElbY = shoulderY + 5;
+drawPixelLimb(shoulderX - 1, shoulderY + 1, backElbX, backElbY, 2.2, 2.6, '#152847', '#234273');
+drawPixelLimb(backElbX, backElbY, hipX + (isRun ? 5 : 1), hipY - (isRun ? 4 : 1), 2.2, 1.5, '#152847', null);
 }
+drawPixelPoly([[headX - 3, headY - 2], [hairPhysics.tailX, hairPhysics.tailY - 2], [hairPhysics.tipX, hairPhysics.tipY], [hairPhysics.tailX, hairPhysics.tailY + 3]], '#0b1426');
+drawPixelPoly([[headX - 3, headY - 1], [hairPhysics.tailX + 1, hairPhysics.tailY - 1], [hairPhysics.tipX + 2, hairPhysics.tipY + 1], [hairPhysics.tailX, hairPhysics.tailY + 2]], '#234273', null);
+px(headX - 1, headY + 1, 3, 4, '#d99e6e');
+drawPixelPoly([[headX - 2, headY - 4], [headX + 4, headY - 4], [headX + 5, headY + 1], [headX + 2, headY + 3], [headX - 2, headY + 2]], '#f4c79c');
+px(headX + 2, headY - 2, 2, 4, '#fbd5b0');
+drawPixelPoly([[headX - 4, headY - 5], [headX + 3, headY - 6], [headX + 5, headY - 3], [headX + 1, headY - 2], [headX, headY + 5], [headX - 4, headY + 4]], '#0a1222');
+drawPixelPoly([[headX - 3, headY - 4], [headX + 2, headY - 5], [headX + 4, headY - 3], [headX - 1, headY - 2], [headX - 1, headY + 3], [headX - 3, headY + 2]], '#1d3557', null);
+px(headX - 1, headY - 4, 3, 1, '#3c68ad');
+drawPixelPoly([[headX + 3, headY - 4], [headX + 6, headY - 1], [headX + 4, headY + 3], [headX + 3, headY - 1]], '#0a1222', null);
+drawPixelLimb(shoulderX + 1, shoulderY + 1, elbX, elbY, 2.8, 3.6, '#1d3557', '#3c68ad');
+drawPixelLimb(elbX, elbY, handX, handY, 2.4, 1.8, '#234273', '#3c68ad');
+px(handX - 1, handY - 1, 3, 3, '#f4c79c');
+const hiltX = handX - Math.cos(swordAngle) * 5, hiltY = handY - Math.sin(swordAngle) * 5;
+const guardX = handX + Math.cos(swordAngle) * 3, guardY = handY + Math.sin(swordAngle) * 3;
+const tipX = guardX + Math.cos(swordAngle) * 26, tipY = guardY + Math.sin(swordAngle) * 26;
+drawKatanaBlade(hiltX, hiltY, guardX, guardY, 0, 0, '#693c24', '#a66541');
+px(guardX - 1, guardY - 1, 3, 3, '#eab308');
+drawKatanaBlade(guardX, guardY, tipX, tipY, isAtk ? -1.1 : 1.3, 0, '#cbd5e1', '#ffffff');
+if (isParry) {
+ctx.strokeStyle = player.parryT > 8 ? '#fef08a' : '#38bdf8';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.arc(guardX + 2, guardY - 10, 12, -1.1, 1.1);
+ctx.stroke();
 }
+ctx.restore();
 }
-}
-function drawKatanaBlade(x0, y0, x1, y1, curve, glint) {
+function drawKatanaBlade(x0, y0, x1, y1, curve, glint, c1 = '#cbd5e1', c2 = '#ffffff') {
 const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
 for (let i = 0; i <= steps; i++) {
 const t = steps === 0 ? 0 : i / steps;
 const cx = Math.round(x0 + (x1 - x0) * t);
 const cy = Math.round(y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * curve);
-px(cx - 1, cy, 3, 1, '#060911');
-px(cx, cy - 1, 1, 3, '#060911');
-px(cx, cy, 1, 1, t > 0.65 ? '#ffffff' : (i % 2 === 0 ? '#cbd5e1' : '#f1f5f9'));
-if (glint > 0 && Math.abs(i - glint) <= 1) px(cx - 1, cy - 1, 3, 3, '#ffffff');
-}
-}
-// Стройный высокий Синий Ронин (пропорция 1:2.2, сетка 28x62, поза вполоборота 3/4 строго по референсу)
-const RONIN_34_UPPER = [
-'.....k..kk..................',
-'....kknkllk.................',
-'...knbbnllnk................',
-'..knbbbbnllnkk..............',
-'.knbbbbbbnllnkk.............',
-'.kbbbbbbbbnnnk..............',
-'..knbbkffffkbnk.............',
-'..knbkffffffkbnk............',
-'.k.knkffffffknk.............',
-'...knkfffffsknk.............',
-'...knbkffffskbnk............',
-'....knbkffskbbnk............',
-'.....knbksskbnk.............',
-'.....kbbksskbmk.............',
-'....kbbbmsffsmbk............',
-'...kbbbbbmssmbmbk...........',
-'..kbbmmmmbkkbmmmbk..........',
-'..kbbmmmmbkkbmmmmbk.........',
-'.kbbmmmmmbkkbmmmmmbk........',
-'.kbbmmmmbkkkkbmmmmbk........',
-'.kbbmmmbkbbbbkbmmmbk........',
-'..kbbmbkbbbbbbkbmbk.........',
-'..kbbbk.koooook.kbk.........',
-'...kfk..kcooccck.k..........',
-'..kggk..koocccok............',
-'.kwaak..koooook.............'
-];
-const RONIN_34_HAKAMA_IDLE = [
-'.......kbbmbbmbk............',
-'......kbbmbbmbbbk...........',
-'......kbmbbmbbmbk...........',
-'.....kbbmbbmbbmbbk..........',
-'.....kbmbbmbbmbbmk..........',
-'.....kbmbbmbbmbbmk..........',
-'....kbbmbbmbbmbbmbk.........',
-'....kbmbbmbbmbbmbbk.........',
-'....kbmbbmbbmbbmbbk.........',
-'....kbmbbmbbmbbmbbk.........',
-'....kbbmbbmbbmbbmbk.........',
-'....kbmbbmbbmbbmbbk.........',
-'.....kbmbbmbbmbbmk..........',
-'.....kbbmbbkkbbmbk..........',
-'......kkkkk..kkkk...........',
-'.......knk....knk...........',
-'.......knk....knk...........',
-'.......knk....knk...........',
-'......kcck....kcck..........',
-'.....kkkkk....kkkkk.........'
-];
-const RONIN_34_HAKAMA_RUN1 = [
-'......kbbmbbmbbbk...........',
-'.....kbbmbbmbbbbk...........',
-'....kbbmbbmbbmbbbk..........',
-'...kbbmbbmbbmbbmbbk.........',
-'..kbbmbbmbbmbbmbbmbk........',
-'.kbbmbbmbbmbbmbbmbbbk.......',
-'kbbmbbmbbmbbmbbmbbbbk.......',
-'.kkkkkbbmbbmbbmbbbbk........',
-'.....kbmbbkkbbmbbbk.........',
-'....knk......kkkkk..........',
-'...knk..........knk.........',
-'..knk............knk........',
-'.kcck.............kcck......',
-'kkkk...............kkkk.....'
-];
-const RONIN_34_HAKAMA_RUN2 = [
-'......kbbmbbmbbbk...........',
-'.....kbbmbbmbbbbk...........',
-'.....kbmbbmbbmbbk...........',
-'....kbbmbbmbbmbbbk..........',
-'....kbmbbmbbmbbmbk..........',
-'.....kbbmbbkkbbmk...........',
-'......kkkkk..kkkk...........',
-'.......knk....knk...........',
-'......knk......knk..........',
-'.....kcck......kcck.........',
-'....kkkk........kkkk........'
-];
-const RONIN_34_HAKAMA_JUMP = [
-'......kbbmbbmbbbk...........',
-'.....kbbmbbmbbbbk...........',
-'....kbbmbbmbbmbbbk..........',
-'...kbbmbbmbbmbbmbbk.........',
-'....kbbmbbkkbbmbbk..........',
-'.....kkkkk..kkkkk...........',
-'....knk........knk..........',
-'...kcck.........kcck........',
-'..kkkk...........kkkk.......'
-];
-function drawPixelPoly(pts, fill, stroke = '#05080f') {
-  ctx.beginPath();
-  ctx.moveTo(Math.round(pts[0][0]), Math.round(pts[0][1]));
-  for (let i = 1; i < pts.length; i++) ctx.lineTo(Math.round(pts[i][0]), Math.round(pts[i][1]));
-  ctx.closePath();
-  if (stroke) { ctx.lineWidth = 2; ctx.strokeStyle = stroke; ctx.stroke(); }
-  ctx.fillStyle = fill; ctx.fill();
-}
-function drawPixelLimb(x0, y0, x1, y1, w0, w1, fill, hi, stroke = '#05080f') {
-  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
-  const nx = -dy / len, ny = dx / len;
-  const pts = [
-    [x0 + nx * w0, y0 + ny * w0], [x1 + nx * w1, y1 + ny * w1],
-    [x1 - nx * w1, y1 - ny * w1], [x0 - nx * w0, y0 - ny * w0]
-  ];
-  drawPixelPoly(pts, fill, stroke);
-  if (hi) {
-    ctx.strokeStyle = hi; ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(Math.round(x0 + nx * (w0 * 0.4)), Math.round(y0 + ny * (w0 * 0.4)));
-    ctx.lineTo(Math.round(x1 + nx * (w1 * 0.4)), Math.round(y1 + ny * (w1 * 0.4)));
-    ctx.stroke();
-  }
-}
-const hairPhysics = { tailX: 0, tailY: 0, tipX: 0, tipY: 0, sashX: 0, sashY: 0 };
-function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  const isRun = state === 'run', isJump = state === 'jump', isFall = state === 'fall', isDash = state === 'dash', isDead = state === 'dead', isParry = state === 'parry', isAtk = atkT > 0;
-  let lungeX = 0, bodyLean = 0, swordAngle = 0.72, torsoDrop = 0;
-  let armAngle = 0.25, elbowBend = 0.35, twoHanded = false;
-  let lThighA = 0.14, lShinA = 0.05, rThighA = -0.18, rShinA = 0.08;
-  if (isParry) {
-    bodyLean = -0.18; torsoDrop = 4; armAngle = 0.85; elbowBend = -1.25; swordAngle = -1.35; twoHanded = true;
-    lThighA = 0.55; lShinA = 0.45; rThighA = -0.52; rShinA = 0.35;
-  } else if (isDead) {
-    const dt = player.deadTimer;
-    if (dt < 12) {
-      bodyLean = 0.08; torsoDrop = 2; lThighA = 0.2; lShinA = 0.25; rThighA = -0.2; rShinA = 0.25; swordAngle = 0.9;
-    } else if (dt < 26) {
-      bodyLean = 0.22; torsoDrop = 9; lThighA = 1.1; lShinA = -0.35; rThighA = 0.85; rShinA = -0.55; swordAngle = 1.15;
-    } else if (dt < 42) {
-      bodyLean = 0.32; torsoDrop = 13; lThighA = 1.35; lShinA = -0.2; rThighA = 1.25; rShinA = -0.35; swordAngle = 1.3; armAngle = 0.4;
-    } else {
-      bodyLean = 1.52; torsoDrop = 21; lThighA = 1.55; lShinA = 1.55; rThighA = 1.5; rShinA = 1.5; armAngle = 1.4; swordAngle = 0.12;
-    }
-  } else if (isAtk) {
-    const cIdx = player.comboStep % 3;
-    const elapsed = 18 - atkT;
-    if (cIdx === 0) {
-      // ATTACK 1: Колюще-рубящий выпад вперед (по референсу)
-      if (elapsed < 5) {
-        lungeX = -2; bodyLean = -0.12; torsoDrop = 2; armAngle = -0.65; elbowBend = 1.1; swordAngle = 0.1;
-        lThighA = 0.35; lShinA = 0.45; rThighA = -0.35; rShinA = 0.25;
-      } else {
-        lungeX = 12; bodyLean = 0.24; torsoDrop = 3; armAngle = 1.48; elbowBend = 0.05; swordAngle = 0.02;
-        lThighA = 0.78; lShinA = 0.25; rThighA = -0.75; rShinA = -0.55;
-      }
-    } else if (cIdx === 1) {
-      // ATTACK 2: Замах двумя руками над головой -> рубящий удар сверху вниз
-      if (elapsed < 6) {
-        lungeX = -1; bodyLean = -0.22; torsoDrop = 1; armAngle = -2.55; elbowBend = 0.45; swordAngle = -1.75; twoHanded = true;
-        lThighA = 0.28; lShinA = 0.35; rThighA = -0.28; rShinA = 0.2;
-      } else {
-        lungeX = 10; bodyLean = 0.42; torsoDrop = 5; armAngle = 1.25; elbowBend = 0.1; swordAngle = 0.22; twoHanded = true;
-        lThighA = 0.85; lShinA = 0.35; rThighA = -0.8; rShinA = -0.6;
-      }
-    } else {
-      // ATTACK 3: Отведение назад -> восходящий разрез снизу вверх
-      if (elapsed < 6) {
-        lungeX = -3; bodyLean = -0.28; torsoDrop = 3; armAngle = -1.1; elbowBend = 0.8; swordAngle = 2.65;
-        lThighA = 0.4; lShinA = 0.55; rThighA = -0.45; rShinA = 0.15;
-      } else {
-        lungeX = 11; bodyLean = 0.18; torsoDrop = 2; armAngle = 2.05; elbowBend = 0.15; swordAngle = -0.58;
-        lThighA = 0.75; lShinA = 0.22; rThighA = -0.7; rShinA = -0.5;
-      }
-    }
-  } else if (isDash) {
-    bodyLean = 0.62; torsoDrop = 4; swordAngle = 3.05; armAngle = -0.35; elbowBend = 0.9;
-    lThighA = 1.05; lShinA = 1.35; rThighA = -0.85; rShinA = -0.65;
-  } else if (isRun) {
-    // RUN: Спринт с глубоким наклоном корпуса и горизонтальной катаной вдоль бедра (по референсу)
-    const cyc = tick * 0.23;
-    const s1 = Math.sin(cyc), c1 = Math.cos(cyc);
-    const s2 = Math.sin(cyc + Math.PI), c2 = Math.cos(cyc + Math.PI);
-    bodyLean = 0.54;
-    torsoDrop = Math.abs(s1) * 2.2 + 1.5;
-    armAngle = -0.25 + s1 * 0.15;
-    elbowBend = 1.15;
-    swordAngle = 3.08 + Math.sin(cyc * 2) * 0.06;
-    lThighA = s1 * 0.95 + 0.22;
-    lShinA = c1 > 0 ? lThighA - c1 * 1.65 : lThighA - 0.12;
-    rThighA = s2 * 0.95 + 0.22;
-    rShinA = c2 > 0 ? rThighA - c2 * 1.65 : rThighA - 0.12;
-  } else if (isJump) {
-    // JUMP UP: Вытягивание и группировка в воздухе (по референсу)
-    bodyLean = 0.18; torsoDrop = -2; armAngle = 0.45; elbowBend = 0.9; swordAngle = 2.85;
-    lThighA = 0.85; lShinA = -0.15; rThighA = -0.22; rShinA = -0.35;
-  } else if (isFall) {
-    // FALL: Группировка перед приземлением
-    bodyLean = 0.26; torsoDrop = 1; armAngle = 0.6; elbowBend = 0.8; swordAngle = 2.75;
-    lThighA = 0.95; lShinA = 0.15; rThighA = 0.15; rShinA = -0.45;
-  } else if (player.landT > 0) {
-    // LANDING: Присед с амортизацией при приземлении (кадр 6 референса JUMP)
-    bodyLean = 0.35; torsoDrop = 8; armAngle = 0.55; elbowBend = 0.85; swordAngle = 2.8;
-    lThighA = 1.15; lShinA = -0.15; rThighA = 0.85; rShinA = -0.35;
-    } else {
-    // IDLE: Ноги неподвижно стоят на земле, дышит только грудная клетка
-    torsoDrop = 0;
-    swordAngle = 0.76 + Math.sin(tick * 0.08) * 0.03;
-  }
-  ctx.translate(Math.round(x + lungeX * facing), Math.round(y));
-  if (scale !== 1) ctx.scale(scale, scale);
-  if (facing === -1) { ctx.translate(22, 0); ctx.scale(-1, 1); }
-  const isIdle = !isRun && !isJump && !isFall && !isDash && !isAtk && !isDead && player.landT <= 0;
-  const chestBreath = isIdle ? Math.sin(tick * 0.08) * 0.8 : 0;
-  const hipX = 11, hipY = 26 + torsoDrop;
-  const shoulderX = hipX + Math.sin(bodyLean) * 15, shoulderY = hipY - Math.cos(bodyLean) * 15 + chestBreath;
-  const headX = shoulderX + Math.sin(bodyLean * 0.85) * 6, headY = shoulderY - Math.cos(bodyLean * 0.85) * 6;
-  const isMoving = isRun || isDash || isJump || isFall || isAtk;
-  const targetTailX = headX - (isMoving ? 13 : 4);
-  const targetTailY = headY + (isMoving ? -3 + (isJump ? 4 : (isFall ? -5 : Math.sin(tick * 0.2) * 1.5)) : 4 + Math.sin(tick * 0.08) * 0.6);
-  hairPhysics.tailX += (targetTailX - hairPhysics.tailX) * 0.28;
-  hairPhysics.tailY += (targetTailY - hairPhysics.tailY) * 0.28;
-  hairPhysics.tipX += (hairPhysics.tailX - (isMoving ? 8 : 2) - hairPhysics.tipX) * 0.22;
-  hairPhysics.tipY += (hairPhysics.tailY + (isMoving ? 2 + Math.cos(tick * 0.22) * 2 : 6) - hairPhysics.tipY) * 0.22;
-  // 1. Ножны за поясом (в беге и прыжке направлены назад)
-  const scabAngle = isRun || isJump || isFall ? bodyLean - 0.85 : bodyLean - 0.55;
-  drawKatanaBlade(hipX - 1, hipY - 1, hipX - Math.cos(scabAngle) * 17, hipY - Math.sin(scabAngle) * 17, -1.0, 0, '#1e293b', '#475569');
-  px(hipX - 2, hipY - 2, 3, 2, '#eab308');
-  // 2. Ноги в хакама и черных обмотках
-  const thighLen = 11, shinLen = 10;
-  const drawLeg = (hipOffX, tA, sA, darkTone) => {
-    const hx = hipX + hipOffX, hy = hipY;
-    const kx = hx + Math.sin(tA) * thighLen, ky = hy + Math.cos(tA) * thighLen;
-    const fx = kx + Math.sin(sA) * shinLen, fy = ky + Math.cos(sA) * shinLen;
-    drawPixelLimb(kx, ky, fx, fy, 2.2, 1.5, '#0f172a', '#334155');
-    px(fx - 1, fy - 1, 5, 2, '#05080f');
-    px(fx, fy, 4, 1, '#a66541');
-    const flare = isJump || isFall ? 5.0 : 4.2;
-    drawPixelLimb(hx, hy, kx + Math.sin(tA) * 2, ky + Math.cos(tA) * 2, 3.2, flare, darkTone ? '#11203b' : '#172b4d', darkTone ? '#1d3557' : '#2a4d85');
-  };
-  drawLeg(-2, rThighA, rShinA, true);
-  drawLeg(2, lThighA, lShinA, false);
-  // 3. Торс, V-воротник и пояс оби
-  drawPixelLimb(hipX, hipY, shoulderX, shoulderY, 4.2, 5.2, '#1d3557', '#2b4c7c');
-  const neckX = shoulderX + Math.sin(bodyLean) * 2, neckY = shoulderY - Math.cos(bodyLean) * 2;
-  px(neckX + 1, neckY, 3, 5, '#eab686');
-  px(neckX + 2, neckY + 1, 2, 4, '#f6cca2');
-  drawPixelLimb(hipX - 1, hipY - 2, hipX + 1, hipY + 1, 4.5, 4.5, '#693c24', '#a66541');
-  px(hipX + 2, hipY - 2, 4, 3, '#a66541');
-  const sashTailX = hipX - 5 - (isRun ? 6 : 0), sashTailY = hipY + 5 + Math.sin(tick * 0.22) * 2;
-  drawPixelLimb(hipX - 2, hipY, sashTailX, sashTailY, 1.5, 1.0, '#693c24', '#a66541');
-  // 4. Задняя рука (при двуручном замахе Attack 2 тянется к рукояти меча)
-  const elbX = shoulderX + Math.sin(armAngle) * 6, elbY = shoulderY + Math.cos(armAngle) * 6;
-  const handX = elbX + Math.sin(armAngle + elbowBend) * 6, handY = elbY + Math.cos(armAngle + elbowBend) * 6;
-  if (twoHanded) {
-    drawPixelLimb(shoulderX - 1, shoulderY + 1, handX - 2, handY - 1, 2.2, 2.0, '#152847', '#234273');
-  } else {
-    const backElbX = shoulderX + (isRun ? 4 : -3), backElbY = shoulderY + 5;
-    drawPixelLimb(shoulderX - 1, shoulderY + 1, backElbX, backElbY, 2.2, 2.6, '#152847', '#234273');
-    drawPixelLimb(backElbX, backElbY, hipX + (isRun ? 5 : 1), hipY - (isRun ? 4 : 1), 2.2, 1.5, '#152847', null);
-  }
-  // 5. Голова и динамический хвост волос
-  drawPixelPoly([[headX - 3, headY - 2], [hairPhysics.tailX, hairPhysics.tailY - 2], [hairPhysics.tipX, hairPhysics.tipY], [hairPhysics.tailX, hairPhysics.tailY + 3]], '#0b1426');
-  drawPixelPoly([[headX - 3, headY - 1], [hairPhysics.tailX + 1, hairPhysics.tailY - 1], [hairPhysics.tipX + 2, hairPhysics.tipY + 1], [hairPhysics.tailX, hairPhysics.tailY + 2]], '#234273', null);
-  px(headX - 1, headY + 1, 3, 4, '#d99e6e');
-  drawPixelPoly([[headX - 2, headY - 4], [headX + 4, headY - 4], [headX + 5, headY + 1], [headX + 2, headY + 3], [headX - 2, headY + 2]], '#f4c79c');
-  px(headX + 2, headY - 2, 2, 4, '#fbd5b0');
-  drawPixelPoly([[headX - 4, headY - 5], [headX + 3, headY - 6], [headX + 5, headY - 3], [headX + 1, headY - 2], [headX, headY + 5], [headX - 4, headY + 4]], '#0a1222');
-  drawPixelPoly([[headX - 3, headY - 4], [headX + 2, headY - 5], [headX + 4, headY - 3], [headX - 1, headY - 2], [headX - 1, headY + 3], [headX - 3, headY + 2]], '#1d3557', null);
-  px(headX - 1, headY - 4, 3, 1, '#3c68ad');
-  drawPixelPoly([[headX + 3, headY - 4], [headX + 6, headY - 1], [headX + 4, headY + 3], [headX + 3, headY - 1]], '#0a1222', null);
-  // 6. Ведущая рука и катана
-  drawPixelLimb(shoulderX + 1, shoulderY + 1, elbX, elbY, 2.8, 3.6, '#1d3557', '#3c68ad');
-  drawPixelLimb(elbX, elbY, handX, handY, 2.4, 1.8, '#234273', '#3c68ad');
-  px(handX - 1, handY - 1, 3, 3, '#f4c79c');
-  const hiltX = handX - Math.cos(swordAngle) * 5, hiltY = handY - Math.sin(swordAngle) * 5;
-  const guardX = handX + Math.cos(swordAngle) * 3, guardY = handY + Math.sin(swordAngle) * 3;
-  const tipX = guardX + Math.cos(swordAngle) * 26, tipY = guardY + Math.sin(swordAngle) * 26;
-  drawKatanaBlade(hiltX, hiltY, guardX, guardY, 0, 0, '#693c24', '#a66541');
-  px(guardX - 1, guardY - 1, 3, 3, '#eab308');
-  drawKatanaBlade(guardX, guardY, tipX, tipY, isAtk ? -1.1 : 1.3, 0, '#cbd5e1', '#ffffff');
-    if (isParry) {
-    ctx.strokeStyle = player.parryT > 8 ? '#fef08a' : '#38bdf8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(guardX + 2, guardY - 10, 12, -1.1, 1.1);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-function drawKatanaBlade(x0, y0, x1, y1, curve, glint, c1 = '#cbd5e1', c2 = '#ffffff') {
-  const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
-  for (let i = 0; i <= steps; i++) {
-    const t = steps === 0 ? 0 : i / steps;
-    const cx = Math.round(x0 + (x1 - x0) * t);
-    const cy = Math.round(y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * curve);
 px(cx - 1, cy, 3, 1, '#05080f');
 px(cx, cy - 1, 1, 3, '#05080f');
 px(cx, cy, 1, 1, t > 0.6 ? c2 : (i % 2 === 0 ? c1 : c2));
@@ -523,146 +365,150 @@ drawKatanaBlade(1, 25 + bob, 31, 12 + bob, 0, 0);
 px(22, 15 + bob, 2, 4, '#eab308');
 px(23, 14 + bob, 7, 2, '#1e293b');
 ctx.restore();
-  
+if (en.stun > 0) {
+const stX = x + Math.round(en.w / 2 + Math.sin(globalTick * 0.25) * 6);
+px(stX, y - 9, 2, 2, '#facc15');
+px(x + Math.round(en.w / 2 - Math.sin(globalTick * 0.25) * 6), y - 9, 2, 2, '#fef08a');
+}
 if (!en.boss && en.hp < en.maxHp) {
 px(x + 2, y - 7, en.w - 4, 4, '#070a12');
 px(x + 3, y - 6, (en.w - 6) * (en.hp / en.maxHp), 2, '#ef4444');
 }
 }
 const player = {
-  x: 40, y: 100, w: 20, h: 46, vx: 0, vy: 0, facing: 1, jumps: 2, grounded: false,
-  hp: 100, maxHp: 100, stam: 100, atkT: 0, atkCd: 0, dashT: 0, dashCd: 0, parryT: 0, parryCd: 0, critReady: false, inv: 0, anim: 0, comboStep: 0, comboReset: 0, landT: 0, isDead: false, deadTimer: 0,
-  init(x, y) { this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.jumps = 2; this.atkT = 0; this.dashT = 0; this.parryT = 0; this.critReady = false; this.isDead = false; this.deadTimer = 0; this.landT = 0; },
-  jump() {
-    if (gameState === 'playing' && !this.isDead && this.jumps > 0) {
-      this.vy = -6.8; this.jumps--; this.grounded = false;
-      AudioSys.jump(); spawnPx(this.x + 10, this.y + 46, '#cbd5e1', 8, 1.8);
-    }
-  },
-  dash() {
-    if (gameState === 'playing' && !this.isDead && this.dashCd <= 0 && this.stam >= 25) {
-      this.stam -= 25; this.dashT = 10; this.dashCd = 28; this.inv = 15; this.vy = 0; this.parryT = 0;
-      this.vx = this.facing * 8.8;
-      AudioSys.dash(); spawnPx(this.x + 10, this.y + 23, '#60a5fa', 12, 2.4);
-    }
-  },
-  parry() {
-    if (gameState === 'playing' && !this.isDead && this.parryCd <= 0 && this.atkT <= 0 && this.stam >= 10) {
-      this.stam -= 10; this.parryT = 18; this.parryCd = 34; this.vx *= 0.3;
-      AudioSys.tone(680, 'triangle', 0.1, 0.06, 920);
-      spawnPx(this.x + 10 + this.facing * 8, this.y + 20, '#bae6fd', 6, 1.4);
-    }
-  },
-  attack() {
-    if (gameState === 'playing' && !this.isDead && this.atkCd <= 0 && this.stam >= 12) {
-      this.stam -= 12; this.atkT = 18; this.atkCd = 20; this.comboReset = 48; this.parryT = 0;
-      this.vx = this.facing * 3.2;
-      AudioSys.slash();
-      const reach = 44, hx = this.facing === 1 ? this.x + this.w : this.x - reach;
-      const box = { x: hx, y: this.y - 4, w: reach, h: this.h + 8 };
-      const isCrit = this.critReady;
-      this.critReady = false;
-      slashes.push({ x: this.x + 12 + this.facing * 18, y: this.y + 20, facing: this.facing, life: 11, combo: this.comboStep % 3, crit: isCrit });
-      afterimages.push({ x: this.x - 1, y: this.y, facing: this.facing, state: 'idle', tick: this.anim, atkT: 10, life: 10 });
-      let hitAny = false;
-      enemies.forEach(en => {
-        if (en.hp > 0 && hitBox(box, en)) {
-          hitAny = true;
-          const baseDmg = 34 + (this.comboStep % 3) * 8;
-          const dmg = isCrit ? baseDmg * 2 : baseDmg;
-          en.hp -= dmg;
-          en.vx = this.facing * (en.boss ? 1.8 : 4.6);
-          en.vy = en.boss ? -1.1 : -2.8;
-          en.hurt = 8; AudioSys.hit(); shake = isCrit ? 8 : (en.boss ? 6 : 4);
-          spawnPx(en.x + en.w / 2, en.y + en.h / 2, isCrit ? '#fde047' : '#fca5a5', isCrit ? 22 : 15, 3.2);
-          if (en.hp <= 0) {
-            score += en.boss ? 500 : 100;
-            spawnPx(en.x + en.w / 2, en.y + en.h / 2, '#fde047', 22, 3.4);
-          }
-        }
-      });
-      if (hitAny) hitStop = isCrit ? 5 : 3;
-      this.comboStep++;
-    }
-  },
-  update() {
-    this.anim += 1;
-    if (this.isDead) {
-      this.deadTimer++; this.vx *= 0.8; this.vy += 0.31; this.y += this.vy;
-      for (const p of platforms) { if (hitBox(this, p) && this.vy > 0) { this.y = p.y - this.h; this.vy = 0; } }
-      if (this.deadTimer === 68) endGame();
-      return;
-    }
-    if (this.atkT > 0) this.atkT--;
-    if (this.atkCd > 0) this.atkCd--;
-    if (this.dashCd > 0) this.dashCd--;
-    if (this.parryT > 0) this.parryT--;
-    if (this.parryCd > 0) this.parryCd--;
-    if (this.inv > 0) this.inv--;
-    if (this.landT > 0) this.landT--;
-    if (this.comboReset > 0) this.comboReset--; else this.comboStep = 0;
-    if (gateCooldown > 0) gateCooldown--;
-    this.stam = Math.min(100, this.stam + 0.45);
-    if (this.dashT > 0) {
-      this.dashT--;
-      if (this.dashT % 2 === 0) afterimages.push({ x: this.x - 1, y: this.y, facing: this.facing, state: 'dash', tick: this.anim, atkT: 0, life: 10 });
-    } else if (this.parryT > 0) {
-      this.vx *= 0.7; this.vy += 0.31;
-    } else {
-      let m = 0;
-      if (keys['KeyA'] || keys['ArrowLeft']) m -= 1;
-      if (keys['KeyD'] || keys['ArrowRight']) m += 1;
-      if (m !== 0 && this.atkT < 8) {
-        this.facing = m;
-        this.vx += (m * 3.1 - this.vx) * 0.3;
-        if (this.grounded && this.anim % 10 === 0) spawnPx(this.x + 10, this.y + 45, '#64748b', 2, 0.9);
-      } else { this.vx *= 0.76; }
-      this.vy += 0.31;
-    }
-    this.x += this.vx;
-    for (const p of platforms) {
-      if (hitBox(this, p)) {
-        if (this.vx > 0) this.x = p.x - this.w; else if (this.vx < 0) this.x = p.x + p.w;
-        this.vx = 0;
-      }
-    }
-    const wasGrounded = this.grounded;
-    this.y += this.vy; this.grounded = false;
-    for (const p of platforms) {
-      if (hitBox(this, p)) {
-        if (this.vy > 0) {
-          this.y = p.y - this.h; this.vy = 0; this.grounded = true; this.jumps = 2;
-          if (!wasGrounded) this.landT = 7;
-        } else if (this.vy < 0) { this.y = p.y + p.h; this.vy = 0; }
-      }
-    }
-    if (this.y > 540) { this.hp = 0; this.isDead = true; this.deadTimer = 45; }
-  },
-  damage(amt, attacker = null) {
-    if (this.inv > 0 || this.isDead || gameState !== 'playing') return;
-    if (this.parryT > 0) {
-      this.parryT = 0; this.parryCd = 10; this.inv = 22; this.critReady = true;
-      this.stam = Math.min(100, this.stam + 25);
-      hitStop = 6; shake = 8;
-      AudioSys.tone(1180, 'triangle', 0.22, 0.12, 520);
-      spawnPx(this.x + 10 + this.facing * 12, this.y + 18, '#fef08a', 24, 3.6);
-      if (attacker) {
-        attacker.vx = this.facing * (attacker.boss ? 3.5 : 6.5);
-        attacker.vy = -2.2;
-        attacker.stun = attacker.boss ? 55 : 95;
-      }
-      return;
-    }
-    this.hp = Math.max(0, this.hp - amt);
-    this.inv = 36; this.vy = -3.4; AudioSys.hit(); shake = 6;
-    spawnPx(this.x + 10, this.y + 23, '#ef4444', 15, 2.8);
-    if (this.hp <= 0) { this.isDead = true; this.deadTimer = 0; }
-  },
-  draw() {
-    if (!this.isDead && this.inv > 0 && Math.floor(this.inv / 2) % 2 === 0) return;
-    const st = this.isDead ? 'dead' : (this.parryT > 0 ? 'parry' : (this.dashT > 0 ? 'dash' : (!this.grounded ? (this.vy < 0 ? 'jump' : 'fall') : (Math.abs(this.vx) > 0.35 ? 'run' : 'idle'))));
-    drawBlueRonin(this.x - 1, this.y, this.facing, st, this.anim, this.atkT, 1, 1);
-  }
+x: 40, y: 100, w: 20, h: 46, vx: 0, vy: 0, facing: 1, jumps: 2, grounded: false,
+hp: 100, maxHp: 100, stam: 100, atkT: 0, atkCd: 0, dashT: 0, dashCd: 0, parryT: 0, parryCd: 0, critReady: false, inv: 0, anim: 0, comboStep: 0, comboReset: 0, landT: 0, isDead: false, deadTimer: 0,
+init(x, y) { this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.jumps = 2; this.atkT = 0; this.dashT = 0; this.parryT = 0; this.critReady = false; this.isDead = false; this.deadTimer = 0; this.landT = 0; },
+jump() {
+if (gameState === 'playing' && !this.isDead && this.jumps > 0) {
+this.vy = -6.8; this.jumps--; this.grounded = false;
+AudioSys.jump(); spawnPx(this.x + 10, this.y + 46, '#cbd5e1', 8, 1.8);
+}
+},
+dash() {
+if (gameState === 'playing' && !this.isDead && this.dashCd <= 0 && this.stam >= 25) {
+this.stam -= 25; this.dashT = 10; this.dashCd = 28; this.inv = 15; this.vy = 0; this.parryT = 0;
+this.vx = this.facing * 8.8;
+AudioSys.dash(); spawnPx(this.x + 10, this.y + 23, '#60a5fa', 12, 2.4);
+}
+},
+parry() {
+if (gameState === 'playing' && !this.isDead && this.parryCd <= 0 && this.atkT <= 0 && this.stam >= 10) {
+this.stam -= 10; this.parryT = 20; this.parryCd = 34; this.vx *= 0.3;
+AudioSys.tone(680, 'triangle', 0.1, 0.06, 920);
+spawnPx(this.x + 10 + this.facing * 8, this.y + 20, '#bae6fd', 6, 1.4);
+}
+},
+attack() {
+if (gameState === 'playing' && !this.isDead && this.atkCd <= 0 && this.stam >= 12) {
+this.stam -= 12; this.atkT = 18; this.atkCd = 20; this.comboReset = 48; this.parryT = 0;
+this.vx = this.facing * 3.2;
+AudioSys.slash();
+const reach = 44, hx = this.facing === 1 ? this.x + this.w : this.x - reach;
+const box = { x: hx, y: this.y - 4, w: reach, h: this.h + 8 };
+const isCrit = this.critReady;
+this.critReady = false;
+slashes.push({ x: this.x + 12 + this.facing * 18, y: this.y + 20, facing: this.facing, life: 11, combo: this.comboStep % 3, crit: isCrit });
+afterimages.push({ x: this.x - 1, y: this.y, facing: this.facing, state: 'idle', tick: this.anim, atkT: 10, life: 10 });
+let hitAny = false;
+enemies.forEach(en => {
+if (en.hp > 0 && hitBox(box, en)) {
+hitAny = true;
+const baseDmg = 34 + (this.comboStep % 3) * 8;
+const dmg = isCrit ? baseDmg * 2 : baseDmg;
+en.hp -= dmg;
+en.vx = this.facing * (en.boss ? 1.8 : 4.6);
+en.vy = en.boss ? -1.1 : -2.8;
+en.hurt = 8; AudioSys.hit(); shake = isCrit ? 8 : (en.boss ? 6 : 4);
+spawnPx(en.x + en.w / 2, en.y + en.h / 2, isCrit ? '#fde047' : '#fca5a5', isCrit ? 22 : 15, 3.2);
+if (en.hp <= 0) {
+score += en.boss ? 500 : 100;
+spawnPx(en.x + en.w / 2, en.y + en.h / 2, '#fde047', 22, 3.4);
+}
+}
+});
+if (hitAny) hitStop = isCrit ? 5 : 3;
+this.comboStep++;
+}
+},
+update() {
+this.anim += 1;
+if (this.isDead) {
+this.deadTimer++; this.vx *= 0.8; this.vy += 0.31; this.y += this.vy;
+for (const p of platforms) { if (hitBox(this, p) && this.vy > 0) { this.y = p.y - this.h; this.vy = 0; } }
+if (this.deadTimer === 68) endGame();
+return;
+}
+if (this.atkT > 0) this.atkT--;
+if (this.atkCd > 0) this.atkCd--;
+if (this.dashCd > 0) this.dashCd--;
+if (this.parryT > 0) this.parryT--;
+if (this.parryCd > 0) this.parryCd--;
+if (this.inv > 0) this.inv--;
+if (this.landT > 0) this.landT--;
+if (this.comboReset > 0) this.comboReset--; else this.comboStep = 0;
+if (gateCooldown > 0) gateCooldown--;
+this.stam = Math.min(100, this.stam + 0.45);
+if (this.dashT > 0) {
+this.dashT--;
+if (this.dashT % 2 === 0) afterimages.push({ x: this.x - 1, y: this.y, facing: this.facing, state: 'dash', tick: this.anim, atkT: 0, life: 10 });
+} else if (this.parryT > 0) {
+this.vx *= 0.7; this.vy += 0.31;
+} else {
+let m = 0;
+if (keys['KeyA'] || keys['ArrowLeft']) m -= 1;
+if (keys['KeyD'] || keys['ArrowRight']) m += 1;
+if (m !== 0 && this.atkT < 8) {
+this.facing = m;
+this.vx += (m * 3.1 - this.vx) * 0.3;
+if (this.grounded && this.anim % 10 === 0) spawnPx(this.x + 10, this.y + 45, '#64748b', 2, 0.9);
+} else { this.vx *= 0.76; }
+this.vy += 0.31;
+}
+this.x += this.vx;
+for (const p of platforms) {
+if (hitBox(this, p)) {
+if (this.vx > 0) this.x = p.x - this.w; else if (this.vx < 0) this.x = p.x + p.w;
+this.vx = 0;
+}
+}
+const wasGrounded = this.grounded;
+this.y += this.vy; this.grounded = false;
+for (const p of platforms) {
+if (hitBox(this, p)) {
+if (this.vy > 0) {
+this.y = p.y - this.h; this.vy = 0; this.grounded = true; this.jumps = 2;
+if (!wasGrounded) this.landT = 7;
+} else if (this.vy < 0) { this.y = p.y + p.h; this.vy = 0; }
+}
+}
+if (this.y > 540) { this.hp = 0; this.isDead = true; this.deadTimer = 45; }
+},
+damage(amt, attacker = null) {
+if (this.inv > 0 || this.isDead || gameState !== 'playing') return;
+if (this.parryT > 0) {
+this.parryT = 0; this.parryCd = 10; this.inv = 22; this.critReady = true;
+this.stam = Math.min(100, this.stam + 25);
+hitStop = 6; shake = 8;
+AudioSys.tone(1180, 'triangle', 0.22, 0.12, 520);
+spawnPx(this.x + 10 + this.facing * 12, this.y + 18, '#fef08a', 24, 3.6);
+if (attacker) {
+attacker.vx = this.facing * (attacker.boss ? 3.5 : 6.5);
+attacker.vy = -2.2;
+attacker.stun = attacker.boss ? 55 : 95;
+}
+return;
+}
+this.hp = Math.max(0, this.hp - amt);
+this.inv = 36; this.vy = -3.4; AudioSys.hit(); shake = 6;
+spawnPx(this.x + 10, this.y + 23, '#ef4444', 15, 2.8);
+if (this.hp <= 0) { this.isDead = true; this.deadTimer = 0; }
+},
+draw() {
+if (!this.isDead && this.inv > 0 && Math.floor(this.inv / 2) % 2 === 0) return;
+const st = this.isDead ? 'dead' : (this.parryT > 0 ? 'parry' : (this.dashT > 0 ? 'dash' : (!this.grounded ? (this.vy < 0 ? 'jump' : 'fall') : (Math.abs(this.vx) > 0.35 ? 'run' : 'idle'))));
+drawBlueRonin(this.x - 1, this.y, this.facing, st, this.anim, this.atkT, 1, 1);
+}
 };
 let platforms = new Array(), enemies = new Array(), coins = new Array(), decors = new Array(), gate = null, cam = { x: 0, y: 0 };
 function generateStage(num) {
@@ -678,7 +524,7 @@ platforms.push({ x: 100, y: 162, w: 104, h: 12, type: 'bridge', seed: 22 });
 platforms.push({ x: 308, y: 126, w: 104, h: 12, type: 'bridge', seed: 33 });
 platforms.push({ x: 516, y: 162, w: 104, h: 12, type: 'bridge', seed: 44 });
 decors.push({ x: 54, y: 240, kind: 'torii' }, { x: 610, y: 240, kind: 'torii' });
-enemies.push({ x: 520, y: 175, startX: 390, patrol: 210, w: 48, h: 54, vx: 0, vy: 0, hp: 260 + num * 45, maxHp: 260 + num * 45, boss: true, facing: -1, hurt: 0, anim: 0 });
+enemies.push({ x: 520, y: 175, startX: 390, patrol: 210, w: 48, h: 54, vx: 0, vy: 0, hp: 260 + num * 45, maxHp: 260 + num * 45, boss: true, facing: -1, hurt: 0, stun: 0, anim: 0 });
 gate = null; document.getElementById('boss-hud').classList.remove('hidden');
 } else {
 document.getElementById('boss-hud').classList.add('hidden');
@@ -694,7 +540,7 @@ if (i > 0 && i < segments - 1) {
 const enemyCount = num > 2 && w > 195 ? 2 : 1;
 for (let k = 0; k < enemyCount; k++) {
 const ex = curX + 42 + k * 64;
-enemies.push({ x: ex, y: curY - 35, startX: ex, patrol: Math.max(28, w * 0.28), w: 32, h: 35, vx: 0, vy: 0, hp: 65 + num * 8, maxHp: 65 + num * 8, boss: false, facing: -1, hurt: 0, anim: Math.random() * 10 });
+enemies.push({ x: ex, y: curY - 35, startX: ex, patrol: Math.max(28, w * 0.28), w: 32, h: 35, vx: 0, vy: 0, hp: 65 + num * 8, maxHp: 65 + num * 8, boss: false, facing: -1, hurt: 0, stun: 0, anim: Math.random() * 10 });
 }
 }
 coins.push({ x: curX + w / 2, y: curY - 22, taken: false });
@@ -711,7 +557,11 @@ function hitBox(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y +
 function updateEnemies() {
 for (const en of enemies) {
 if (en.hp <= 0) continue;
-if (en.stun > 0) { en.stun--; en.vx *= 0.82; en.vy += 0.31; en.x += en.vx; en.y += en.vy; for (const p of platforms) { if (hitBox(en, p) && en.vy > 0) { en.y = p.y - en.h; en.vy = 0; en.grounded = true; } } continue; }
+if (en.stun > 0) {
+en.stun--; en.vx *= 0.82; en.vy += 0.31; en.x += en.vx; en.y += en.vy;
+for (const p of platforms) { if (hitBox(en, p) && en.vy > 0) { en.y = p.y - en.h; en.vy = 0; en.grounded = true; } }
+continue;
+}
 en.anim += 1; if (en.hurt > 0) en.hurt--;
 const dx = (player.x + player.w / 2) - (en.x + en.w / 2), dy = (player.y + player.h / 2) - (en.y + en.h / 2), dist = Math.hypot(dx, dy);
 if (dist < (en.boss ? 320 : 165) && !player.isDead) {
@@ -756,179 +606,178 @@ ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 const mx = Math.round(W * 0.72 - scrollX * 0.03), my = Math.round(H * 0.24);
 const halo = ctx.createRadialGradient(mx, my, 12, mx, my, 84);
 halo.addColorStop(0, 'rgba(215, 222, 230, 0.28)'); halo.addColorStop(0.45, 'rgba(140, 150, 165, 0.09)'); halo.addColorStop(1, 'rgba(20, 24, 30, 0)');
-ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, 84, 0, Math.PI * 2); ctx.fill();
-ctx.fillStyle = '#d4dae2'; ctx.beginPath(); ctx.arc(mx, my, 26, 0, Math.PI * 2); ctx.fill();
-px(mx - 11, my - 6, 6, 4, '#94a3b8'); px(mx + 4, my + 5, 7, 5, '#94a3b8'); px(mx - 3, my - 13, 5, 3, '#94a3b8');
-px(mx - 10, my - 5, 3, 2, '#64748b'); px(mx + 6, my + 6, 4, 3, '#64748b');
-ctx.fillStyle = 'rgba(15, 20, 28, 0.72)';
-for (const cl of clouds) {
-cl.x += cl.spd; if (cl.x > W + 90) cl.x = -100;
-const cx = Math.round(cl.x);
-ctx.fillRect(cx, cl.y, cl.w, 4); ctx.fillRect(cx + 8, cl.y - 3, cl.w - 18, 3); ctx.fillRect(cx + 16, cl.y + 4, cl.w - 28, 2);
-}
-ctx.fillStyle = '#0d1518';
-for (let i = -1; i < 20; i++) {
-const bx = Math.round(i * 46 - (scrollX * 0.12) % 46);
-ctx.fillRect(bx, 0, 3, H); ctx.fillRect(bx - 3, 30 + (i * 19) % 70, 9, 2);
-}
-ctx.fillStyle = '#0b1216';
-for (let i = -1; i < 7; i++) {
-const px0 = Math.round(i * 185 - (scrollX * 0.16) % 185);
-ctx.fillRect(px0 + 26, H - 72, 48, 72); ctx.fillRect(px0 + 12, H - 76, 76, 4);
-ctx.fillRect(px0 + 18, H - 94, 64, 4); ctx.fillRect(px0 + 26, H - 110, 48, 4); ctx.fillRect(px0 + 48, H - 120, 4, 10);
-}
-for (let i = -1; i < 14; i++) {
-const bx = Math.round(i * 74 - (scrollX * 0.28) % 74);
-px(bx, 0, 5, H, '#12211f');
-for (let y = 18; y < H; y += 36) {
-px(bx - 1, y, 7, 2, '#1a2e2b');
-if ((i + y) % 3 === 0) { px(bx + 5, y - 2, 7, 1, '#1a2e2b'); px(bx + 10, y - 4, 4, 1, '#1a2e2b'); }
-}
-}
-for (let i = -1; i < 9; i++) {
-const bx = Math.round(i * 128 - (scrollX * 0.45) % 128);
-px(bx, 0, 9, H, '#101c1a'); px(bx + 7, 0, 2, H, '#213834');
-for (let y = 24; y < H; y += 48) { px(bx - 1, y, 11, 2, '#080e0d'); px(bx, y + 2, 9, 1, '#2c4a45'); }
-}
-const fog = ctx.createLinearGradient(0, H - 75, 0, H);
-fog.addColorStop(0, 'rgba(18, 21, 26, 0)'); fog.addColorStop(1, 'rgba(12, 14, 18, 0.85)');
-ctx.fillStyle = fog; ctx.fillRect(0, H - 75, W, 75);
+ ctx.fillStyle = '#d4dae2'; ctx.beginPath(); ctx.arc(mx, my, 26, 0, Math.PI * 2); ctx.fill();
+  px(mx - 11, my - 6, 6, 4, '#94a3b8'); px(mx + 4, my + 5, 7, 5, '#94a3b8'); px(mx - 3, my - 13, 5, 3, '#94a3b8');
+  px(mx - 10, my - 5, 3, 2, '#64748b'); px(mx + 6, my + 6, 4, 3, '#64748b');
+  ctx.fillStyle = 'rgba(15, 20, 28, 0.72)';
+  for (const cl of clouds) {
+    cl.x += cl.spd; if (cl.x > W + 90) cl.x = -100;
+    const cx = Math.round(cl.x);
+    ctx.fillRect(cx, cl.y, cl.w, 4); ctx.fillRect(cx + 8, cl.y - 3, cl.w - 18, 3); ctx.fillRect(cx + 16, cl.y + 4, cl.w - 28, 2);
+  }
+  ctx.fillStyle = '#0d1518';
+  for (let i = -1; i < 20; i++) {
+    const bx = Math.round(i * 46 - (scrollX * 0.12) % 46);
+    ctx.fillRect(bx, 0, 3, H); ctx.fillRect(bx - 3, 30 + (i * 19) % 70, 9, 2);
+  }
+  ctx.fillStyle = '#0b1216';
+  for (let i = -1; i < 7; i++) {
+    const px0 = Math.round(i * 185 - (scrollX * 0.16) % 185);
+    ctx.fillRect(px0 + 26, H - 72, 48, 72); ctx.fillRect(px0 + 12, H - 76, 76, 4);
+    ctx.fillRect(px0 + 18, H - 94, 64, 4); ctx.fillRect(px0 + 26, H - 110, 48, 4); ctx.fillRect(px0 + 48, H - 120, 4, 10);
+  }
+  for (let i = -1; i < 14; i++) {
+    const bx = Math.round(i * 74 - (scrollX * 0.28) % 74);
+    px(bx, 0, 5, H, '#12211f');
+    for (let y = 18; y < H; y += 36) {
+      px(bx - 1, y, 7, 2, '#1a2e2b');
+      if ((i + y) % 3 === 0) { px(bx + 5, y - 2, 7, 1, '#1a2e2b'); px(bx + 10, y - 4, 4, 1, '#1a2e2b'); }
+    }
+  }
+  for (let i = -1; i < 9; i++) {
+    const bx = Math.round(i * 128 - (scrollX * 0.45) % 128);
+    px(bx, 0, 9, H, '#101c1a'); px(bx + 7, 0, 2, H, '#213834');
+    for (let y = 24; y < H; y += 48) { px(bx - 1, y, 11, 2, '#080e0d'); px(bx, y + 2, 9, 1, '#2c4a45'); }
+  }
+  const fog = ctx.createLinearGradient(0, H - 75, 0, H);
+  fog.addColorStop(0, 'rgba(18, 21, 26, 0)'); fog.addColorStop(1, 'rgba(12, 14, 18, 0.85)');
+  ctx.fillStyle = fog; ctx.fillRect(0, H - 75, W, 75);
 }
 function drawPlatformsAndDecor() {
-for (const d of decors) {
-const x = Math.round(d.x), y = Math.round(d.y);
-if (d.kind === 'torii') {
-px(x, y - 44, 5, 44, '#7f1d1d'); px(x + 26, y - 44, 5, 44, '#7f1d1d');
-px(x + 1, y - 44, 2, 44, '#dc2626'); px(x + 27, y - 44, 2, 44, '#dc2626');
-px(x - 7, y - 46, 45, 4, '#dc2626'); px(x - 3, y - 36, 37, 3, '#dc2626');
-px(x - 8, y - 48, 47, 2, '#0f172a'); px(x + 13, y - 43, 5, 7, '#0f172a');
-} else if (d.kind === 'lantern') {
-px(x + 4, y - 26, 2, 26, '#1e293b'); px(x + 2, y - 26, 6, 2, '#1e293b');
-px(x + 1, y - 23, 8, 10, '#b91c1c'); px(x + 3, y - 21, 4, 6, '#fef08a');
-} else {
-px(x, y - 48, 4, 48, '#14532d'); px(x + 8, y - 38, 3, 38, '#14532d');
-px(x + 3, y - 48, 1, 48, '#22c55e'); px(x + 4, y - 40, 5, 2, '#22c55e'); px(x - 4, y - 28, 4, 2, '#22c55e');
-}
-}
-for (const p of platforms) {
-const x = Math.round(p.x), y = Math.round(p.y);
-if (p.type === 'bridge') {
-px(x + 3, y - 15, 3, 15, '#451a03'); px(x + p.w - 6, y - 15, 3, 15, '#451a03');
-px(x + 4, y - 15, 1, 15, '#78350f'); px(x + p.w - 5, y - 15, 1, 15, '#78350f');
-for (let rx = x + 6; rx < x + p.w - 6; rx += 2) {
-const t = (rx - (x + 6)) / Math.max(1, p.w - 12);
-const sag = Math.round(Math.sin(t * Math.PI) * 5);
-px(rx, y - 13 + sag, 2, 1, '#b45309');
-if (rx % 12 === 0) px(rx, y - 12 + sag, 1, 12 - sag, '#b45309');
-}
-px(x + 2, y + 6, p.w - 4, 4, '#291206');
-for (let bx = x; bx < x + p.w - 2; bx += 10) {
-const bw = Math.min(8, x + p.w - bx);
-px(bx, y, bw, 7, '#451a03'); px(bx + 1, y + 1, bw - 2, 4, '#92400e');
-px(bx + 1, y + 1, bw - 2, 1, '#d97706'); px(bx + 2, y + 2, 1, 1, '#cbd5e1');
-if (bw > 5) px(bx + bw - 3, y + 2, 1, 1, '#cbd5e1');
-}
-} else {
-px(x, y + 4, p.w, p.h - 4, '#0f172a');
-for (let sx = x + 4; sx < x + p.w - 12; sx += 22) {
-const hash = (sx * 13 + p.seed) % 17;
-px(sx, y + 8 + (hash % 8), 16, 12, '#1e293b'); px(sx + 1, y + 8 + (hash % 8), 14, 2, '#334155');
-px(sx + 7, y + 11 + (hash % 8), 1, 7, '#060911'); px(sx + 8, y + 15 + (hash % 8), 4, 1, '#060911');
-}
-px(x, y + 4, 2, p.h - 4, '#060911'); px(x + p.w - 2, y + 4, 2, p.h - 4, '#060911');
-for (let rx = x + 12; rx < x + p.w - 12; rx += 34) {
-const rLen = 6 + ((rx + p.seed) % 9);
-px(rx, y + 6, 2, rLen, '#451a03'); px(rx + 1, y + 6, 1, rLen - 2, '#78350f');
-}
-px(x, y + 1, p.w, 5, '#14532d'); px(x + 1, y + 1, p.w - 2, 3, '#16a34a');
-for (let gx = x; gx < x + p.w; gx += 3) {
-const gh = ((gx * 7 + p.seed) % 4) + 1;
-px(gx, y - gh + 1, 2, gh, gh > 2 ? '#4ade80' : '#22c55e');
-if (gx % 9 === 0) px(gx, y + 5, 3, 2, '#15803d');
-}
-}
-}
+  for (const d of decors) {
+    const x = Math.round(d.x), y = Math.round(d.y);
+    if (d.kind === 'torii') {
+      px(x, y - 44, 5, 44, '#7f1d1d'); px(x + 26, y - 44, 5, 44, '#7f1d1d');
+      px(x + 1, y - 44, 2, 44, '#dc2626'); px(x + 27, y - 44, 2, 44, '#dc2626');
+      px(x - 7, y - 46, 45, 4, '#dc2626'); px(x - 3, y - 36, 37, 3, '#dc2626');
+      px(x - 8, y - 48, 47, 2, '#0f172a'); px(x + 13, y - 43, 5, 7, '#0f172a');
+    } else if (d.kind === 'lantern') {
+      px(x + 4, y - 26, 2, 26, '#1e293b'); px(x + 2, y - 26, 6, 2, '#1e293b');
+      px(x + 1, y - 23, 8, 10, '#b91c1c'); px(x + 3, y - 21, 4, 6, '#fef08a');
+    } else {
+      px(x, y - 48, 4, 48, '#14532d'); px(x + 8, y - 38, 3, 38, '#14532d');
+      px(x + 3, y - 48, 1, 48, '#22c55e'); px(x + 4, y - 40, 5, 2, '#22c55e'); px(x - 4, y - 28, 4, 2, '#22c55e');
+    }
+  }
+  for (const p of platforms) {
+    const x = Math.round(p.x), y = Math.round(p.y);
+    if (p.type === 'bridge') {
+      px(x + 3, y - 15, 3, 15, '#451a03'); px(x + p.w - 6, y - 15, 3, 15, '#451a03');
+      px(x + 4, y - 15, 1, 15, '#78350f'); px(x + p.w - 5, y - 15, 1, 15, '#78350f');
+      for (let rx = x + 6; rx < x + p.w - 6; rx += 2) {
+        const t = (rx - (x + 6)) / Math.max(1, p.w - 12);
+        const sag = Math.round(Math.sin(t * Math.PI) * 5);
+        px(rx, y - 13 + sag, 2, 1, '#b45309');
+        if (rx % 12 === 0) px(rx, y - 12 + sag, 1, 12 - sag, '#b45309');
+      }
+      px(x + 2, y + 6, p.w - 4, 4, '#291206');
+      for (let bx = x; bx < x + p.w - 2; bx += 10) {
+        const bw = Math.min(8, x + p.w - bx);
+        px(bx, y, bw, 7, '#451a03'); px(bx + 1, y + 1, bw - 2, 4, '#92400e');
+        px(bx + 1, y + 1, bw - 2, 1, '#d97706'); px(bx + 2, y + 2, 1, 1, '#cbd5e1');
+        if (bw > 5) px(bx + bw - 3, y + 2, 1, 1, '#cbd5e1');
+      }
+    } else {
+      px(x, y + 4, p.w, p.h - 4, '#0f172a');
+      for (let sx = x + 4; sx < x + p.w - 12; sx += 22) {
+        const hash = (sx * 13 + p.seed) % 17;
+        px(sx, y + 8 + (hash % 8), 16, 12, '#1e293b'); px(sx + 1, y + 8 + (hash % 8), 14, 2, '#334155');
+        px(sx + 7, y + 11 + (hash % 8), 1, 7, '#060911'); px(sx + 8, y + 15 + (hash % 8), 4, 1, '#060911');
+      }
+      px(x, y + 4, 2, p.h - 4, '#060911'); px(x + p.w - 2, y + 4, 2, p.h - 4, '#060911');
+      for (let rx = x + 12; rx < x + p.w - 12; rx += 34) {
+        const rLen = 6 + ((rx + p.seed) % 9);
+        px(rx, y + 6, 2, rLen, '#451a03'); px(rx + 1, y + 6, 1, rLen - 2, '#78350f');
+      }
+      px(x, y + 1, p.w, 5, '#14532d'); px(x + 1, y + 1, p.w - 2, 3, '#16a34a');
+      for (let gx = x; gx < x + p.w; gx += 3) {
+        const gh = ((gx * 7 + p.seed) % 4) + 1;
+        px(gx, y - gh + 1, 2, gh, gh > 2 ? '#4ade80' : '#22c55e');
+        if (gx % 9 === 0) px(gx, y + 5, 3, 2, '#15803d');
+      }
+    }
+  }
 }
 function drawItemsAndFx() {
-const t = Date.now() * 0.005;
-for (const c of coins) {
-if (c.taken) continue;
-const cy = Math.round(c.y + Math.sin(t + c.x) * 2);
-px(c.x - 4, cy - 4, 8, 8, '#78350f'); px(c.x - 3, cy - 3, 6, 6, '#facc15');
-px(c.x - 2, cy - 2, 2, 2, '#fef08a'); px(c.x - 1, cy - 1, 2, 2, '#451a03');
-if (Math.hypot((player.x + 10) - c.x, (player.y + 23) - cy) < 20) {
-c.taken = true; score += 50; player.hp = Math.min(player.maxHp, player.hp + 12);
-AudioSys.coin(); spawnPx(c.x, cy, '#fef08a', 10, 2);
-}
-}
-if (gate) {
-const gx = Math.round(gate.x), gy = Math.round(gate.y);
-const pulse = Math.round(Math.sin(t * 2.5) * 2);
-px(gx - 9 - pulse, gy - 8, 18 + pulse * 2, 38, 'rgba(52, 211, 153, 0.25)');
-px(gx - 6, gy - 4, 12, 34, '#10b981'); px(gx - 2, gy, 4, 28, '#a7f3d0');
-if (gateCooldown <= 0 && Math.abs((player.x + 10) - gx) < 22 && Math.abs((player.y + 23) - (gy + 14)) < 28) {
-gate = null; AudioSys.coin(); generateStage(stageNum + 1);
-}
-}
-for (let i = afterimages.length - 1; i >= 0; i--) {
-const ai = afterimages[i]; ai.life--;
-drawBlueRonin(ai.x, ai.y, ai.facing, ai.state, ai.tick, ai.atkT, 1, (ai.life / 12) * 0.45);
-if (ai.life <= 0) afterimages.splice(i, 1);
-}
-for (let i = slashes.length - 1; i >= 0; i--) {
-const s = slashes[i]; s.life--;
-ctx.save();
-ctx.translate(Math.round(s.x), Math.round(s.y));
-if (s.facing === -1) ctx.scale(-1, 1);
-const ang = s.combo === 0 ? 0.05 : (s.combo === 1 ? 0.55 : -0.45);
-ctx.rotate(ang);
-ctx.strokeStyle = '#10b981'; ctx.lineWidth = 7;
-ctx.beginPath(); ctx.arc(-4, 0, 26, -0.85, 0.85); ctx.stroke();
-ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
-ctx.beginPath(); ctx.arc(-2, 0, 27, -0.75, 0.75); ctx.stroke();
-ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-ctx.beginPath(); ctx.arc(0, 0, 28, -0.65, 0.65); ctx.stroke();
-ctx.restore();
-if (s.life <= 0) slashes.splice(i, 1);
-}
-for (let i = particles.length - 1; i >= 0; i--) {
-const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.life--;
-px(p.x, p.y, 2, 2, p.col);
-if (p.life <= 0) particles.splice(i, 1);
-}
+  const t = Date.now() * 0.005;
+  for (const c of coins) {
+    if (c.taken) continue;
+    const cy = Math.round(c.y + Math.sin(t + c.x) * 2);
+    px(c.x - 4, cy - 4, 8, 8, '#78350f'); px(c.x - 3, cy - 3, 6, 6, '#facc15');
+    px(c.x - 2, cy - 2, 2, 2, '#fef08a'); px(c.x - 1, cy - 1, 2, 2, '#451a03');
+    if (Math.hypot((player.x + 10) - c.x, (player.y + 23) - cy) < 20) {
+      c.taken = true; score += 50; player.hp = Math.min(player.maxHp, player.hp + 12);
+      AudioSys.coin(); spawnPx(c.x, cy, '#fef08a', 10, 2);
+    }
+  }
+  if (gate) {
+    const gx = Math.round(gate.x), gy = Math.round(gate.y);
+    const pulse = Math.round(Math.sin(t * 2.5) * 2);
+    px(gx - 9 - pulse, gy - 8, 18 + pulse * 2, 38, 'rgba(52, 211, 153, 0.25)');
+    px(gx - 6, gy - 4, 12, 34, '#10b981'); px(gx - 2, gy, 4, 28, '#a7f3d0');
+    if (gateCooldown <= 0 && Math.abs((player.x + 10) - gx) < 22 && Math.abs((player.y + 23) - (gy + 14)) < 28) {
+      gate = null; AudioSys.coin(); generateStage(stageNum + 1);
+    }
+  }
+  for (let i = afterimages.length - 1; i >= 0; i--) {
+    const ai = afterimages[i]; ai.life--;
+    drawBlueRonin(ai.x, ai.y, ai.facing, ai.state, ai.tick, ai.atkT, 1, (ai.life / 12) * 0.45);
+    if (ai.life <= 0) afterimages.splice(i, 1);
+  }
+  for (let i = slashes.length - 1; i >= 0; i--) {
+    const s = slashes[i]; s.life--;
+    ctx.save();
+    ctx.translate(Math.round(s.x), Math.round(s.y));
+    if (s.facing === -1) ctx.scale(-1, 1);
+    const ang = s.combo === 0 ? 0.05 : (s.combo === 1 ? 0.55 : -0.45);
+    ctx.rotate(ang);
+    ctx.strokeStyle = s.crit ? '#f59e0b' : '#10b981'; ctx.lineWidth = s.crit ? 9 : 7;
+    ctx.beginPath(); ctx.arc(-4, 0, 26, -0.85, 0.85); ctx.stroke();
+    ctx.strokeStyle = s.crit ? '#fef08a' : '#38bdf8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(-2, 0, 27, -0.75, 0.75); ctx.stroke();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 28, -0.65, 0.65); ctx.stroke();
+    ctx.restore();
+    if (s.life <= 0) slashes.splice(i, 1);
+  }
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.life--;
+    px(p.x, p.y, 2, 2, p.col);
+    if (p.life <= 0) particles.splice(i, 1);
+  }
 }
 function drawAtmosphereParticles() {
-for (const lf of leaves) {
-lf.x += lf.vx; lf.y += lf.vy + Math.sin(globalTick * 0.05 + lf.phase) * 0.15;
-if (lf.x < -10) lf.x = W + 10; if (lf.y > H + 10) { lf.y = -10; lf.x = Math.random() * W; }
-px(lf.x, lf.y, 3, 1, '#4ade80'); px(lf.x + 2, lf.y + 1, 2, 1, '#15803d');
-}
-for (const ff of fireflies) {
-const fx = Math.round(ff.x + Math.sin(globalTick * 0.02 + ff.phase) * 14);
-const fy = Math.round(ff.y + Math.cos(globalTick * 0.018 + ff.phase) * 9);
-const alpha = 0.4 + Math.sin(globalTick * 0.08 + ff.phase) * 0.4;
-ctx.fillStyle = 'rgba(167, 243, 208, ' + alpha + ')';
-ctx.fillRect(fx - 1, fy - 1, 3, 3); px(fx, fy, 1, 1, '#ecfdf5');
-}
-for (let i = menuSparks.length - 1; i >= 0; i--) {
-const sp = menuSparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.life--;
-px(sp.x, sp.y, 2, 2, sp.life > 10 ? '#bae6fd' : '#38bdf8');
-if (sp.life <= 0) menuSparks.splice(i, 1);
-}
+  for (const lf of leaves) {
+    lf.x += lf.vx; lf.y += lf.vy + Math.sin(globalTick * 0.05 + lf.phase) * 0.15;
+    if (lf.x < -10) lf.x = W + 10; if (lf.y > H + 10) { lf.y = -10; lf.x = Math.random() * W; }
+    px(lf.x, lf.y, 3, 1, '#4ade80'); px(lf.x + 2, lf.y + 1, 2, 1, '#15803d');
+  }
+  for (const ff of fireflies) {
+    const fx = Math.round(ff.x + Math.sin(globalTick * 0.02 + ff.phase) * 14);
+    const fy = Math.round(ff.y + Math.cos(globalTick * 0.018 + ff.phase) * 9);
+    const alpha = 0.4 + Math.sin(globalTick * 0.08 + ff.phase) * 0.4;
+    ctx.fillStyle = 'rgba(167, 243, 208, ' + alpha + ')';
+    ctx.fillRect(fx - 1, fy - 1, 3, 3); px(fx, fy, 1, 1, '#ecfdf5');
+  }
+  for (let i = menuSparks.length - 1; i >= 0; i--) {
+    const sp = menuSparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.life--;
+    px(sp.x, sp.y, 2, 2, sp.life > 10 ? '#bae6fd' : '#38bdf8');
+    if (sp.life <= 0) menuSparks.splice(i, 1);
+  }
 }
 function drawMenuScene() {
-drawParallaxBackground(globalTick * 0.35);
-drawAtmosphereParticles();
-const ledgeY = H - 56;
-const ledgeW = Math.min(235, Math.round(W * 0.46));
-px(16, ledgeY - 72, 7, 72, '#450a0a'); px(70, ledgeY - 72, 7, 72, '#450a0a');
-px(8, ledgeY - 76, 78, 6, '#991b1b'); px(12, ledgeY - 60, 70, 4, '#991b1b'); px(6, ledgeY - 79, 82, 3, '#090d16');
-px(0, ledgeY + 4, ledgeW, 60, '#0b111e');
-px(12, ledgeY + 12, 46, 22, '#1e293b'); px(72, ledgeY + 16, 62, 26, '#1e293b');
-px(14, ledgeY + 12, 42, 3, '#334155'); px(74, ledgeY + 16, 58, 3, '#334155');
-px(0, ledgeY, ledgeW, 5, '#14532d'); px(0, ledgeY, ledgeW - 2, 2, '#22c55e');
-for (let gx = 4; gx < ledgeW - 4; gx += 4) { const gh = (gx * 5) % 4 + 1; px(gx, ledgeY - gh, 2, gh, '#4ade80'); }
-drawSittingRoninAtCampfire(Math.round(ledgeW * 0.24), ledgeY, globalTick);
+  drawParallaxBackground(globalTick * 0.35);
+  drawAtmosphereParticles();
+  const ledgeY = H - 56;
+  const ledgeW = Math.min(235, Math.round(W * 0.46));
+  px(16, ledgeY - 72, 7, 72, '#450a0a'); px(70, ledgeY - 72, 7, 72, '#450a0a');
+  px(8, ledgeY - 76, 78, 6, '#991b1b'); px(12, ledgeY - 60, 70, 4, '#991b1b'); px(6, ledgeY - 79, 82, 3, '#090d16');
+  px(0, ledgeY + 4, ledgeW, 60, '#0b111e');
+  px(12, ledgeY + 12, 46, 22, '#1e293b'); px(72, ledgeY + 16, 62, 26, '#1e293b');
+  px(14, ledgeY + 12, 42, 3, '#334155'); px(74, ledgeY + 16, 58, 3, '#334155');
+  px(0, ledgeY, ledgeW, 5, '#14532d'); px(0, ledgeY, ledgeW - 2, 2, '#22c55e');
+  for (let gx = 4; gx < ledgeW - 4; gx += 4) { const gh = (gx * 5) % 4 + 1; px(gx, ledgeY - gh, 2, gh, '#4ade80'); }
+  drawSittingRoninAtCampfire(Math.round(ledgeW * 0.24), ledgeY, globalTick);
 }
 function loop() {
   globalTick++;
@@ -936,28 +785,42 @@ function loop() {
   if (gameState === 'menu') {
     drawMenuScene();
   } else if (gameState === 'playing') {
-    // ... весь игровой цикл ...
+    player.update();
+    updateEnemies();
+    document.getElementById('hp-fill').style.width = ((player.hp / player.maxHp) * 100) + '%';
+    document.getElementById('stamina-fill').style.width = player.stam + '%';
+    document.getElementById('score-text').textContent = 'РЁ: ' + score;
+    cam.x += ((player.x - W * 0.35) - cam.x) * 0.14;
+    cam.y += ((player.y - H * 0.6) - cam.y) * 0.1;
+    drawParallaxBackground(cam.x);
+    drawAtmosphereParticles();
+    ctx.save();
+    let sx = 0, sy = 0;
+    if (shake > 0) { shake--; sx = Math.round((Math.random() - 0.5) * shake); sy = Math.round((Math.random() - 0.5) * shake); }
+    ctx.translate(-Math.round(cam.x) + sx, -Math.round(cam.y) + sy);
+    drawPlatformsAndDecor();
+    enemies.forEach(drawRedSamurai);
+    player.draw();
+    drawItemsAndFx();
+    ctx.restore();
   }
   requestAnimationFrame(loop);
 }
-
 function startGame() {
   AudioSys.init(); score = 0; player.hp = 100; player.stam = 100;
   document.getElementById('start-screen').classList.add('hidden');
-  document.getElementById('end-screen').classList.add('hidden');
-  document.getElementById('ui-layer').classList.remove('hidden');
-  document.getElementById('game-container').classList.add('hide-cursor');
-  generateStage(1); gameState = 'playing';
+document.getElementById('end-screen').classList.add('hidden');
+document.getElementById('ui-layer').classList.remove('hidden');
+document.getElementById('game-container').classList.add('hide-cursor');
+generateStage(1); gameState = 'playing';
 }
-
 function endGame() {
-  gameState = 'ended';
-  document.getElementById('game-container').classList.remove('hide-cursor');
-  document.getElementById('end-screen').classList.remove('hidden');
-  document.getElementById('end-sub').textContent = 'Пройдено этапов: ' + stageNum + ' • Рё: ' + score;
+gameState = 'ended';
+document.getElementById('game-container').classList.remove('hide-cursor');
+document.getElementById('end-screen').classList.remove('hidden');
+document.getElementById('end-sub').textContent = 'Пройдено этапов: ' + stageNum + ' • Рё: ' + score;
 }
 requestAnimationFrame(loop);
-
 </script>
 </body>
 </html>
