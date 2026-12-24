@@ -1037,26 +1037,23 @@ function findNextStepPlatform(startPlat, goalPlat, isBoss) {
   if (!startPlat || !goalPlat || startPlat === goalPlat) return null;
   const maxGap = isBoss ? 240 : 120;
   const maxUp = isBoss ? 135 : 85;
-  const queue = [[startPlat]];
-  const visited = new Set([startPlat]);
-  let guard = 0;
-  while (queue.length > 0 && guard < 60) {
-    guard++;
-    const path = queue.shift();
-    const cur = path[path.length - 1];
-    if (cur === goalPlat) return path[1];
-    for (const nxt of platforms) {
-      if (visited.has(nxt)) continue;
-      const gapX = Math.max(0, Math.max(nxt.x - (cur.x + cur.w), cur.x - (nxt.x + nxt.w)));
-      const dyUp = cur.y - nxt.y;
-      if (gapX <= maxGap && dyUp <= maxUp) {
-        visited.add(nxt);
-        queue.push([...path, nxt]);
-      }
+  const goalCenter = goalPlat.x + goalPlat.w / 2;
+  let best = null, bestScore = 999999;
+  for (let i = 0; i < platforms.length; i++) {
+    const nxt = platforms[i];
+    if (nxt === startPlat) continue;
+    const gapX = Math.max(0, Math.max(nxt.x - (startPlat.x + startPlat.w), startPlat.x - (nxt.x + nxt.w)));
+    const dyUp = startPlat.y - nxt.y;
+    if (gapX <= maxGap && dyUp <= maxUp) {
+      if (nxt === goalPlat) return nxt;
+      const nxtCenter = nxt.x + nxt.w / 2;
+      const score = Math.abs(nxtCenter - goalCenter) + Math.abs(nxt.y - goalPlat.y) * 1.5;
+      if (score < bestScore) { bestScore = score; best = nxt; }
     }
   }
-  return null;
+  return best;
 }
+
 
 function launchJumpToTarget(en, targetX, targetY) {
   const startX = en.x + en.w / 2;
