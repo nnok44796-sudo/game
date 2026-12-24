@@ -267,14 +267,16 @@ function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
   px(hipX - 2, hipY - 2, 3, 2, '#eab308');
   // 2. Углы сгиба ног в коленях для каждого состояния (6-фазный бег, выпад, прыжок)
   let lThighA = 0.14, lShinA = 0.05, rThighA = -0.18, rShinA = 0.08;
-  if (isRun) {
-    const cyc = tick * 0.38;
-    const s1 = Math.sin(cyc), s2 = Math.sin(cyc + Math.PI);
-    lThighA = s1 * 0.85 + 0.12;
-    lShinA = lThighA + (s1 < 0 ? 1.15 : 0.18);
-    rThighA = s2 * 0.85 + 0.12;
-    rShinA = rThighA + (s2 < 0 ? 1.15 : 0.18);
-  } else if (isJump) {
+   if (isRun) {
+    const cyc = tick * 0.36;
+    const s1 = Math.sin(cyc), c1 = Math.cos(cyc);
+    const s2 = Math.sin(cyc + Math.PI), c2 = Math.cos(cyc + Math.PI);
+    lThighA = s1 * 0.85 + 0.18;
+    lShinA = lThighA - (c1 > 0 ? c1 * 1.45 : 0.15);
+    rThighA = s2 * 0.85 + 0.18;
+    rShinA = rThighA - (c2 > 0 ? c2 * 1.45 : 0.15);
+  }
+ else if (isJump) {
     lThighA = 0.95; lShinA = 1.65; rThighA = -0.25; rShinA = 0.45;
   } else if (isFall) {
     lThighA = 0.45; lShinA = 0.85; rThighA = -0.4; rShinA = 0.15;
@@ -716,9 +718,9 @@ const bx = Math.round(i * 128 - (scrollX * 0.45) % 128);
 px(bx, 0, 9, H, '#112a27'); px(bx + 7, 0, 2, H, '#265c52');
 for (let y = 24; y < H; y += 48) { px(bx - 1, y, 11, 2, '#091716'); px(bx, y + 2, 9, 1, '#347a6c'); }
 }
-const fog = ctx.createLinearGradient(0, H - 62, 0, H);
-fog.addColorStop(0, 'rgba(16, 41, 45, 0)'); fog.addColorStop(1, 'rgba(20, 52, 54, 0.58)');
-ctx.fillStyle = fog; ctx.fillRect(0, H - 62, W, 62);
+const fog = ctx.createLinearGradient(0, H - 75, 0, H);
+fog.addColorStop(0, 'rgba(18, 21, 26, 0)'); fog.addColorStop(1, 'rgba(12, 14, 18, 0.85)');
+ctx.fillStyle = fog; ctx.fillRect(0, H - 75, W, 75);
 }
 function drawPlatformsAndDecor() {
 for (const d of decors) {
