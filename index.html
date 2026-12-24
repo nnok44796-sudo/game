@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>JADE RONIN</title><style>*{margin:0;padding:0;box-sizing:border-box;user-select:none}body{background:#05080c;color:#e6edf5;font-family:'Courier New',monospace;overflow:hidden;height:100vh}#game-container{position:relative;width:100vw;height:100vh}canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}#ui-layer{position:absolute;top:18px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}.jp-frame{position:relative;background:linear-gradient(180deg,rgba(13,20,30,0.92),rgba(8,13,20,0.95));border:2px solid #4e6e85;box-shadow:0 0 0 2px #090e14,0 0 0 3px #283c4a,6px 6px 0 rgba(0,0,0,0.65);padding:10px 16px}.jp-frame::before,.jp-frame::after{content:'';position:absolute;width:6px;height:6px;background:#93c5fd;border:1px solid #090e14}.jp-frame::before{top:-3px;left:-3px}.jp-frame::after{bottom:-3px;right:-3px}.stat-row{display:flex;align-items:center;gap:10px;margin-bottom:7px}.stat-row:last-child{margin-bottom:0}.kanji-badge{width:22px;height:22px;background:#162333;border:1px solid #537894;color:#bae6fd;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;text-shadow:0 0 6px rgba(147,197,253,0.6)}.bar-wrap{width:170px;height:11px;background:#0c121a;border:2px solid #324a5c;position:relative;padding:1px}.bar-fill{height:100%;transition:width .12s ease-out}#hp-fill{background:linear-gradient(90deg,#1d4ed8,#3b82f6,#93c5fd)}#stamina-fill{background:linear-gradient(90deg,#334155,#64748b,#cbd5e1)}.stage-title{font-size:14px;font-weight:700;color:#e0f2fe;letter-spacing:1.5px;text-shadow:2px 2px 0 #090e14}.coin-row{font-size:12px;font-weight:700;color:#fde047;margin-top:4px;letter-spacing:1px}#boss-hud{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:min(520px,86vw);background:rgba(15,10,14,0.92);border:2px solid #b91c1c;box-shadow:0 0 0 2px #090608,0 0 0 3px #7f1d1d,6px 6px 0 rgba(0,0,0,0.7);padding:9px 16px;z-index:5;pointer-events:none}#boss-name{font-size:13px;letter-spacing:3px;color:#fecaca;margin-bottom:6px;text-align:center;font-weight:700;text-shadow:2px 2px 0 #450a0a}#boss-bar-wrap{width:100%;height:11px;background:#1c0b0e;border:1px solid #991b1b;padding:1px}#boss-hp-fill{height:100%;width:100%;background:linear-gradient(90deg,#991b1b,#dc2626,#f87171);transition:width .1s}#start-screen{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:6vh 7vw 4vh 7vw;z-index:10;pointer-events:none}.menu-panel{pointer-events:auto;display:flex;flex-direction:column;align-items:center;margin-top:5vh;max-width:520px;width:100%}.title-wrap{position:relative;display:flex;align-items:center;gap:14px;margin-bottom:10px}.jp-stamp{width:38px;height:54px;background:#991b1b;border:2px solid #fca5a5;color:#fef2f2;font-size:16px;font-weight:900;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:3px 3px 0 #070b10;transform:rotate(-3deg)}.game-logo{font-size:clamp(38px,5.5vw,68px);font-weight:900;letter-spacing:6px;color:#f0f9ff;text-shadow:0 0 22px rgba(96,165,250,0.45),4px 4px 0 #1e3a5f,7px 7px 0 #070b10;position:relative}.logo-slash{position:absolute;left:-6%;right:-6%;top:52%;height:3px;background:linear-gradient(90deg,transparent,#bae6fd,#ffffff,#bae6fd,transparent);box-shadow:0 0 10px #7dd3fc;transform:rotate(-2deg)}.menu-sub{font-size:13px;letter-spacing:4px;color:#93c5fd;text-transform:uppercase;margin-bottom:38px;text-shadow:2px 2px 0 #070b10}.scroll-btn{position:relative;background:linear-gradient(180deg,#1e3a5f 0%,#13253d 100%);color:#f8fafc;border:3px solid #7dd3fc;padding:16px 46px;font-size:18px;font-weight:900;letter-spacing:3px;cursor:pointer;font-family:inherit;box-shadow:0 0 0 3px #0a111a,0 0 24px rgba(56,189,248,0.3),6px 6px 0 #05080c;transition:transform .15s,box-shadow .15s,background .15s;animation:pulseBtn 2.4s infinite ease-in-out}.scroll-btn::before,.scroll-btn::after{content:'';position:absolute;top:-6px;bottom:-6px;width:8px;background:#0f172a;border:2px solid #38bdf8}.scroll-btn::before{left:-10px}.scroll-btn::after{right:-10px}.scroll-btn:hover{background:linear-gradient(180deg,#254b7a 0%,#183152 100%);transform:translateY(-3px) scale(1.03);box-shadow:0 0 0 3px #0a111a,0 0 34px rgba(125,211,252,0.6),8px 8px 0 #05080c}@keyframes pulseBtn{0%,100%{box-shadow:0 0 0 3px #0a111a,0 0 18px rgba(56,189,248,0.25),6px 6px 0 #05080c}50%{box-shadow:0 0 0 3px #0a111a,0 0 32px rgba(125,211,252,0.55),6px 6px 0 #05080c}}.bottom-controls{pointer-events:auto;align-self:center;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;background:rgba(10,16,24,0.82);border:2px solid #334e63;padding:9px 20px;box-shadow:4px 4px 0 rgba(0,0,0,0.6);font-size:12px;color:#cbd5e1}.key-cap{display:inline-block;background:#182433;border:1px solid #60a5fa;border-bottom-width:3px;color:#e0f2fe;padding:1px 7px;font-weight:700;margin-right:5px;font-size:11px}#end-screen{position:absolute;inset:0;background:rgba(6,10,16,0.92);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:12;text-align:center;padding:20px}.hidden{display:none!important}</style></head><body><div id="game-container"><canvas id="gameCanvas"></canvas><div id="ui-layer" class="hidden"><div class="jp-frame"><div class="stat-row"><div class="kanji-badge">命</div><div class="bar-wrap"><div id="hp-fill" class="bar-fill" style="width:100%"></div></div></div><div class="stat-row"><div class="kanji-badge">気</div><div class="bar-wrap"><div id="stamina-fill" class="bar-fill" style="width:100%"></div></div></div></div><div class="jp-frame" style="text-align:right"><div class="stage-title" id="level-text">ЭТАП 1 — БАМБУКОВЫЙ ТРАКТ</div><div class="coin-row" id="score-text">РЁ: 0</div></div></div><div id="boss-hud" class="hidden"><div id="boss-name">ВОЕВОДА АЛОГО КЛАНА • О-ЁРОЙ</div><div id="boss-bar-wrap"><div id="boss-hp-fill"></div></div></div><div id="start-screen"><div class="menu-panel"><div class="title-wrap"><div class="jp-stamp"><span>青</span><span>浪</span><span>人</span></div><div class="game-logo">JADE RONIN<div class="logo-slash"></div></div></div><div class="menu-sub">Хроники Нефритовой Луны</div><button class="scroll-btn" onmouseenter="hoverBtnFx(this)" onclick="startGame()">ВСТУПИТЬ В БОЙ</button></div><div class="bottom-controls"><div><span class="key-cap">A / D</span>Бег</div><div><span class="key-cap">SPACE</span>Прыжок x2</div><div><span class="key-cap">Q / ЛКМ</span>Удар катаной</div><div><span class="key-cap">SHIFT</span>Рывок тени</div></div></div><div id="end-screen" class="hidden"><div class="game-logo" style="font-size:46px;margin-bottom:12px">КЛИНОК СЛОМЛЕН</div><div class="menu-sub" id="end-sub" style="margin-bottom:28px">Пройдено этапов: 1 • Рё: 0</div><button class="scroll-btn" onclick="startGame()">ВОЗРОДИТЬСЯ</button></div></div><script>
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
-const SCALE = 2.5;
-let W = 560, H = 320;
+const SCALE = 2.4;
+let W = 580, H = 330;
 function resize() {
   W = Math.floor(window.innerWidth / SCALE);
   H = Math.floor(window.innerHeight / SCALE);
@@ -58,217 +58,247 @@ particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.6, col, life
 }
 }
 function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
-function drawKatanaLine(x0, y0, x1, y1, curve, glintPos) {
+// Попиксельный рендер матриц высокого разрешения
+const PAL = {
+'k': '#060911', // черный контур
+'n': '#0b1426', // глубокая тень волос/одежды
+'b': '#162a4c', // базовый темно-синий (кимоно/хакама)
+'m': '#24457a', // средний синий (складки/рукава)
+'l': '#3c68ad', // блик на волосах и складках
+'s': '#eab686', // тень кожи
+'f': '#f6cca2', // светлая кожа
+'o': '#6b3e26', // темный пояс оби
+'c': '#a36440', // светлый узел пояса
+'g': '#eab308', // золото (цуба)
+'w': '#f8fafc', // сталь клинка / глаза
+'a': '#94a3b8', // тень клинка
+'r': '#8f1616', // темно-красная броня
+'R': '#cc2424', // ярко-красная броня
+'p': '#f87171', // блик на броне
+'u': '#1e293b', // темная сталь/ножны
+'y': '#facc15'  // яркое золото (рога)
+};
+function drawMatrix(rows, ox, oy) {
+for (let r = 0; r < rows.length; r++) {
+const line = rows[r];
+for (let c = 0; c < line.length; c++) {
+const ch = line[c];
+if (ch !== '.' && PAL[ch]) {
+ctx.fillStyle = PAL[ch];
+ctx.fillRect(ox + c, oy + r, 1, 1);
+}
+}
+}
+}
+// Детализированная матрица Синего Ронина (34x46) строго по референсу (узкая талия, пышные рукава, складки хакама, высокий хвост)
+const RONIN_UPPER = [
+'........kkk..kk.................',
+'.......kllnkkkkk................',
+'......kllnbbnllnk...............',
+'.....kllnbbbbnllnk..............',
+'....klnnbbbbbbnnk...............',
+'....knbbbbbbbbbnnk..............',
+'...knbbkffffffkbbnk.............',
+'...knbkffffffffkbnk.............',
+'..k.knkffffffffknk..............',
+'....knkfffffffsknk..............',
+'....knbkfffffskbnk..............',
+'....knbbkfffskbbnk..............',
+'.....knbbksskbbnk...............',
+'.....kbbmbkkbmbbk...............',
+'....kbbbmsffsbmbbk..............',
+'...kbbbbmsffsmbbbbk.............',
+'..kbbmmmbbkkbbmmmbbk............',
+'.kbbmmmmbkkkkbmmmmbbk...........',
+'.kbbmmmbkbbbbkbmmmbbk...........',
+'.kbbmmbkkbbbbkkbmmbbk...........',
+'..kbbbk.kbbbbk.kbbbk............',
+'..kffk..koooook.kffk............',
+'.kggk..kcoocccok.kffk...........',
+'kwaak..koocccook..kk............'
+];
+const RONIN_HAKAMA_IDLE = [
+'......kbbmbbmbbbk...............',
+'.....kbbmbbmbbbbbk..............',
+'.....kbmbbmbbmbbbk..............',
+'....kbbmbbmbbmbbbbk.............',
+'....kbmbbmbbmbbmbbk.............',
+'....kbmbbmbbmbbmbbk.............',
+'...kbbmbbmbbmbbmbbbk............',
+'...kbmbbmbbmbbmbbmbbk...........',
+'...kbmbbmbbmbbmbbmbbk...........',
+'...kbbmbbmbbmbbmbbbk............',
+'....kbbmbbkkbbmbbbk.............',
+'.....kkkkk..kkkkkk..............',
+'......knk....knk................',
+'......knk....knk................',
+'.....kcck....kcck...............',
+'....kkkkk....kkkkk..............'
+];
+const RONIN_HAKAMA_RUN1 = [
+'.....kbbmbbmbbbbk...............',
+'....kbbmbbmbbbbbbk..............',
+'...kbbmbbmbbmbbbbbk.............',
+'..kbbmbbmbbmbbmbbbbk............',
+'.kbbmbbmbbmbbmbbmbbbk...........',
+'kbbmbbmbbmbbmbbmbbbbk...........',
+'.kkkkkbbmbbmbbmbbbbk............',
+'.....kbmbbkkbbmbbbk.............',
+'....knk......kkkkk..............',
+'...knk..........knk.............',
+'..kcck...........knk............',
+'.kkkk.............kcck..........',
+'...................kkkk.........'
+];
+const RONIN_HAKAMA_RUN2 = [
+'.....kbbmbbmbbbbk...............',
+'....kbbmbbmbbbbbbk..............',
+'....kbmbbmbbmbbbbk..............',
+'...kbbmbbmbbmbbbbbk.............',
+'...kbmbbmbbmbbmbbbk.............',
+'....kbbmbbkkbbmbbk..............',
+'.....kkkkk..kkkkk...............',
+'......knk....knk................',
+'.....knk......knk...............',
+'....kcck......kcck..............',
+'...kkkk........kkkk.............'
+];
+function drawKatanaBlade(x0, y0, x1, y1, curve, glint) {
 const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
 for (let i = 0; i <= steps; i++) {
 const t = steps === 0 ? 0 : i / steps;
 const cx = Math.round(x0 + (x1 - x0) * t);
 const cy = Math.round(y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * curve);
-px(cx - 1, cy, 3, 2, '#060911');
-px(cx, cy - 1, 2, 2, '#060911');
-px(cx, cy, 1, 1, t > 0.7 ? '#ffffff' : (i % 2 === 0 ? '#cbd5e1' : '#f1f5f9'));
-if (glintPos > 0 && Math.abs(i - glintPos) <= 1) px(cx - 1, cy - 1, 3, 3, '#ffffff');
+px(cx - 1, cy, 3, 1, '#060911');
+px(cx, cy - 1, 1, 3, '#060911');
+px(cx, cy, 1, 1, t > 0.65 ? '#ffffff' : (i % 2 === 0 ? '#cbd5e1' : '#f1f5f9'));
+if (glint > 0 && Math.abs(i - glint) <= 1) px(cx - 1, cy - 1, 3, 3, '#ffffff');
 }
 }
-function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, ghostAlpha = 1) {
+function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
 ctx.save();
-ctx.globalAlpha = ghostAlpha;
+ctx.globalAlpha = alpha;
 ctx.translate(Math.round(x), Math.round(y));
 if (scale !== 1) ctx.scale(scale, scale);
 if (facing === -1) { ctx.translate(28, 0); ctx.scale(-1, 1); }
 const isRun = state === 'run', isJump = state === 'jump', isAtk = atkT > 0;
-const runT = tick * 0.34;
-const bob = isRun ? Math.abs(Math.round(Math.sin(runT) * 2)) : (state === 'idle' ? Math.round(Math.sin(tick * 0.08) * 1) : 0);
-const lean = isAtk ? 3 : (isRun ? 2 : 0);
+const bob = isRun ? Math.abs(Math.round(Math.sin(tick * 0.35) * 1.5)) : (state === 'idle' ? Math.round(Math.sin(tick * 0.08) * 1) : 0);
 const hairSway = Math.round(Math.sin(tick * 0.16) * 2) - (isRun ? 3 : 0);
-const clothSway = isRun ? -3 : (isJump ? -2 : Math.round(Math.sin(tick * 0.1) * 1));
 // Загнутые ножны за спиной
-for (let i = 0; i < 12; i++) {
-const sx = 6 - i + Math.round(lean * 0.3);
-const sy = 21 + Math.round(i * 0.85) + bob;
-px(sx - 1, sy, 3, 2, '#05080f');
+for (let i = 0; i < 13; i++) {
+const sx = 6 - i, sy = 22 + Math.round(i * 0.85) + bob;
+px(sx - 1, sy, 3, 2, '#060911');
 px(sx, sy, 2, 1, i === 0 ? '#eab308' : '#1e293b');
 }
-// Ноги в черных носках таби и сандалиях варадзи
-let lX = 9, lY = 35, rX = 16, rY = 35;
-if (isRun) {
-lX = 12 + Math.round(Math.sin(runT) * 6);
-lY = 35 - Math.max(0, Math.round(Math.cos(runT) * 3));
-rX = 12 - Math.round(Math.sin(runT) * 6);
-rY = 35 - Math.max(0, Math.round(-Math.cos(runT) * 3));
-} else if (isJump) {
-lX = 8; lY = 33; rX = 17; rY = 32;
-} else if (isAtk) {
-lX = 7; lY = 35; rX = 19; rY = 35;
-}
-px(lX, lY, 4, 8, '#05080f'); px(lX + 1, lY + 1, 2, 6, '#1e293b'); px(lX - 1, lY + 7, 5, 2, '#78350f');
-px(rX, rY, 4, 8, '#05080f'); px(rX + 1, rY + 1, 2, 6, '#1e293b'); px(rX - 1, rY + 7, 5, 2, '#78350f');
-// Широкие штаны хакама со складками, тенями и динамическим шлейфом
-const hx = 6 + Math.round(lean * 0.5), hy = 23 + bob;
-px(hx - 1 + clothSway, hy, 18 - clothSway, 14, '#05080f');
-px(hx + clothSway, hy + 1, 16 - clothSway, 12, '#172b4d');
-// Складки хакама
-px(hx + 2 + clothSway, hy + 1, 3, 12, '#254475');
-px(hx + 7, hy + 1, 3, 12, '#254475');
-px(hx + 12, hy + 1, 3, 12, '#1e3a66');
-px(hx + 5 + Math.round(clothSway * 0.5), hy + 2, 1, 11, '#0b1526');
-px(hx + 10, hy + 2, 1, 11, '#0b1526');
-// Нижняя кромка хакама
-px(hx - 1 + clothSway, hy + 13, 18 - clothSway, 1, '#05080f');
-// Кимоно (верх) с широкими рукавами
-const tx = 6 + lean, ty = 12 + bob;
-px(tx - 1, ty, 17, 12, '#05080f');
-px(tx, ty + 1, 15, 10, '#1d3557');
-// Свет и тени на кимоно и рукавах
-px(tx, ty + 2, 5, 8, '#2b4c7c');
-px(tx + 1, ty + 3, 3, 5, '#3b66a3');
-px(tx + 11, ty + 2, 4, 8, '#152742');
-// V-образный воротник и открытая грудь
-px(tx + 6, ty + 1, 5, 7, '#0b1526');
-px(tx + 7, ty + 1, 3, 5, '#eab686');
-px(tx + 8, ty + 2, 2, 4, '#f5cfa8');
-// Коричневый тканевый пояс оби с объемным узлом и концами
-px(tx, ty + 9, 15, 4, '#05080f');
-px(tx + 1, ty + 10, 13, 2, '#7c4a2d');
-px(tx + 5, ty + 9, 5, 4, '#a86842');
-px(tx + 6, ty + 10, 3, 2, '#c98259');
-px(tx + 9, ty + 12, 2, 4, '#7c4a2d');
-// Шея, голова, телесное лицо (без глаз/рта, строго как на референсе)
-const headX = 9 + lean, headY = 3 + bob;
-px(headX + 2, headY + 7, 5, 3, '#d49b6a');
-px(headX, headY, 9, 8, '#05080f');
-px(headX + 2, headY + 1, 6, 6, '#f1c296');
-px(headX + 3, headY + 1, 5, 5, '#fbd5b0');
-px(headX + 2, headY + 6, 5, 1, '#d49b6a');
-// Растрепанные темно-синие волосы, челка и пышный высокий хвост
-px(headX - 1, headY - 1, 10, 3, '#080e1a');
-px(headX, headY - 2, 7, 2, '#1d3557');
-px(headX + 2, headY - 1, 4, 1, '#3b66a3');
-// Длинные передние пряди по бокам лица
-px(headX - 1, headY + 1, 3, 9, '#080e1a');
-px(headX, headY + 2, 2, 7, '#1d3557');
-px(headX + 7, headY + 1, 2, 7, '#080e1a');
-px(headX + 8, headY + 2, 1, 4, '#2b4c7c');
-// Высокий растрепанный хвост на затылке
-const tailX = headX - 5, tailY = headY - 2 + Math.round(hairSway * 0.5);
-px(headX - 2, headY, 3, 3, '#080e1a');
-px(tailX, tailY, 5, 5, '#080e1a');
-px(tailX - 2, tailY - 2 + hairSway, 4, 4, '#080e1a');
-px(tailX - 3, tailY + 2 + hairSway, 4, 4, '#080e1a');
-px(tailX + 1, tailY + 1, 3, 3, '#1d3557');
-px(tailX - 1, tailY - 1 + hairSway, 2, 2, '#2b4c7c');
-// Руки и длинная изогнутая катана
+// Пышный растрепанный хвост на затылке (анимированный)
+const tx = 1, ty = 1 + bob + Math.round(hairSway * 0.5);
+px(tx + 1, ty, 5, 5, '#060911');
+px(tx - 2, ty - 2 + hairSway, 5, 4, '#060911');
+px(tx - 3, ty + 2 + hairSway, 5, 4, '#060911');
+px(tx + 1, ty + 1, 3, 3, '#162a4c');
+px(tx - 1, ty - 1 + hairSway, 3, 2, '#24457a');
+px(tx - 2, ty + 2 + hairSway, 2, 2, '#3c68ad');
+// Нижняя часть (хакама и ноги)
+const hakamaRows = isRun ? (Math.floor(tick * 0.25) % 2 === 0 ? RONIN_HAKAMA_RUN1 : RONIN_HAKAMA_RUN2) : RONIN_HAKAMA_IDLE;
+drawMatrix(hakamaRows, 0, 24 + bob);
+// Верхняя часть (кимоно, пояс оби, голова и лицо по референсу)
+drawMatrix(RONIN_UPPER, isAtk ? 2 : 0, bob);
+// Катана в руке
 if (isAtk) {
-// Выпад вперед с горизонтальным рубящим ударом
-px(tx + 13, ty + 4, 5, 3, '#1d3557');
-px(tx + 17, ty + 4, 3, 2, '#f1c296');
-// Рукоять и гарда
-px(tx + 13, ty + 4, 4, 2, '#451a03');
-px(tx + 20, ty + 3, 2, 4, '#facc15');
-// Длинный клинок вперед
-drawKatanaLine(tx + 22, ty + 5, tx + 44, ty + 4, -1.5, 0);
+// Рубящий выпад вперед
+px(18, 16 + bob, 4, 2, '#6b3e26');
+px(22, 15 + bob, 2, 4, '#eab308');
+drawKatanaBlade(24, 17 + bob, 48, 15 + bob, -1.5, 0);
 } else {
-// Левая рука на поясе/ножнах, правая держит рукоять катаны вниз-вперед (как на референсе)
-px(tx + 10, ty + 8, 3, 3, '#f1c296');
-px(tx + 1, ty + 5, 3, 5, '#1d3557');
-px(tx + 1, ty + 9, 2, 2, '#f1c296');
-// Рукоять (цука)
-px(tx + 1, ty + 10, 2, 2, '#451a03');
-px(tx + 2, ty + 9, 2, 2, '#78350f');
-// Золотая гарда (цуба)
-px(tx + 3, ty + 11, 3, 2, '#eab308');
-// Изогнутый клинок вниз-вперед
-const bladeTipX = tx + 19 + (isRun ? -4 : 0);
-const bladeTipY = ty + 24 + (isRun ? -3 : 0);
-drawKatanaLine(tx + 5, ty + 12, bladeTipX, bladeTipY, 1.5, 0);
+// Боевая стойка: катана опущена по диагонали вниз-вперед (как на референсе)
+const tipX = isRun ? 15 : 21;
+const tipY = isRun ? 34 : 38;
+drawKatanaBlade(3, 23 + bob, tipX, tipY + bob, 1.5, 0);
 }
 ctx.restore();
 }
-// Сидящий на камне у костра Синий Ронин для главного меню
+// Сидящий на камне у костра Синий Ронин для меню
+const RONIN_SITTING_MATRIX = [
+'.....kkk..kk............',
+'....kllnkkkkk...........',
+'...kllnbbnllnk..........',
+'..kllnbbbbnllnk.........',
+'.klnnbbbbbbnnk..........',
+'.knbbbbbbbbbnnk.........',
+'knbbkffffffkbbnk........',
+'knbkffffffffkbnk........',
+'.knkffffffffknk.........',
+'.knkfffffffsknk.........',
+'.knbkfffffskbnk.........',
+'..knbbkfffskbbnk........',
+'...kbbmbkkbmbbk.........',
+'..kbbbmsffsbmbbk........',
+'.kbbbbmmffmmbbbbk.......',
+'.kbbmmmmbbmmmmbbk.......',
+'.kbbmmmbkkbmmmbbk.......',
+'..kbbbmkoookmmbbk.......',
+'..kbbbkcooccokbbk.......',
+'..kbbmbbmbbmbbbbk.......',
+'..kbmbbmbbmbbmbbbk......',
+'..kbmbbmbbmbbmbbbk......',
+'...kkkkk..kbmbbbk.......',
+'...........kbmbbk.......',
+'............knnk........',
+'...........kccck........',
+'..........kkkkkk........'
+];
 function drawSittingRoninAtCampfire(rockX, rockY, tick) {
 const breath = Math.round(Math.sin(tick * 0.07) * 1);
 const hairSway = Math.round(Math.sin(tick * 0.12) * 1.5);
 const fireFlicker = Math.sin(tick * 0.35);
-// 1. Плоский скалистый валун для героя
-px(rockX, rockY - 14, 34, 14, '#090d16');
-px(rockX + 2, rockY - 13, 30, 12, '#1e293b');
-px(rockX + 3, rockY - 13, 28, 3, '#334155');
-px(rockX + 5, rockY - 13, 18, 1, '#64748b');
-px(rockX + 12, rockY - 9, 2, 6, '#090d16');
-// 2. Сидящий Синий Ронин на камне (смотрит вправо на костер)
-const rx = rockX + 7, ry = rockY - 38 + breath;
-// Загнутые ножны за спиной
+// 1. Объемный скалистый валун
+px(rockX, rockY - 13, 32, 13, '#060911');
+px(rockX + 2, rockY - 12, 28, 11, '#1e293b');
+px(rockX + 3, rockY - 12, 26, 3, '#334155');
+px(rockX + 5, rockY - 12, 16, 1, '#64748b');
+px(rockX + 11, rockY - 8, 2, 6, '#060911');
+// 2. Сидящий Синий Ронин на камне
+const rx = rockX + 3, ry = rockY - 38 + breath;
+// Ножны за спиной
 for (let i = 0; i < 10; i++) {
-px(rx + 2 - i, ry + 15 + Math.round(i * 0.7), 3, 2, '#05080f');
-px(rx + 3 - i, ry + 15 + Math.round(i * 0.7), 2, 1, '#1e293b');
+px(rx + 2 - i, ry + 16 + Math.round(i * 0.7), 3, 2, '#060911');
+px(rx + 3 - i, ry + 16 + Math.round(i * 0.7), 2, 1, '#1e293b');
 }
-// Согнутые в коленях ноги в хакама и сандалии у подножия камня
-px(rx + 6, ry + 16, 14, 9, '#05080f');
-px(rx + 7, ry + 17, 12, 7, '#172b4d');
-px(rx + 9, ry + 17, 3, 7, '#254475');
-px(rx + 14, ry + 17, 3, 7, '#254475');
-// Голень и ступня внизу
-px(rx + 15, ry + 22, 4, 8, '#05080f');
-px(rx + 16, ry + 22, 2, 7, '#1e293b');
-px(rx + 16, ry + 28, 5, 2, '#78350f');
-// Кимоно (торс чуть наклонен к огню)
-px(rx + 4, ry + 8, 14, 10, '#05080f');
-px(rx + 5, ry + 9, 12, 8, '#1d3557');
-px(rx + 5, ry + 10, 5, 6, '#2b4c7c');
-// Теплый отблеск костра на передней стороне кимоно и коленях
+// Хвост волос
+px(rx + 1, ry + 1 + Math.round(hairSway * 0.5), 5, 5, '#060911');
+px(rx - 2, ry - 1 + hairSway, 5, 4, '#060911');
+px(rx + 1, ry + 2 + Math.round(hairSway * 0.5), 3, 3, '#24457a');
+drawMatrix(RONIN_SITTING_MATRIX, rx, ry);
+// Теплый отблеск костра на лице и кимоно
 if (fireFlicker > -0.3) {
-px(rx + 15, ry + 10, 2, 6, '#f97316');
-px(rx + 17, ry + 18, 2, 5, '#fb923c');
+px(rx + 12, ry + 7, 1, 4, '#fed7aa');
+px(rx + 15, ry + 15, 2, 5, '#fb923c');
 }
-// Коричневый пояс оби
-px(rx + 5, ry + 15, 12, 3, '#7c4a2d');
-px(rx + 9, ry + 15, 4, 3, '#a86842');
-// Руки сложены на колене
-px(rx + 10, ry + 12, 6, 4, '#2b4c7c');
-px(rx + 15, ry + 14, 3, 2, '#f1c296');
-// Голова, лицо с теплым светом огня, растрепанные волосы и хвост
-px(rx + 7, ry, 9, 8, '#05080f');
-px(rx + 9, ry + 1, 6, 6, '#f1c296');
-px(rx + 13, ry + 2, 2, 4, '#fed7aa');
-px(rx + 6, ry - 1, 10, 3, '#080e1a');
-px(rx + 6, ry + 1, 3, 8, '#080e1a');
-px(rx + 7, ry + 2, 2, 6, '#1d3557');
-px(rx + 14, ry + 1, 2, 5, '#080e1a');
-// Высокий хвост волос
-px(rx + 2, ry - 2 + hairSway, 5, 5, '#080e1a');
-px(rx, ry - 3 + hairSway, 4, 4, '#080e1a');
-px(rx + 3, ry - 1 + hairSway, 3, 3, '#2b4c7c');
 // 3. Катана, воткнутая в землю рядом с камнем
-const sx = rockX + 44, sy = rockY;
-// Клинок в земле под легким углом
-drawKatanaLine(sx + 2, sy - 16, sx, sy, 0.5, (tick % 120 < 15) ? (tick % 120) : 0);
-// Золотая гарда (цуба) и рукоять (цука) сверху
-px(sx, sy - 17, 5, 2, '#eab308');
-px(sx + 1, sy - 23, 3, 6, '#05080f');
-px(sx + 2, sy - 22, 1, 5, '#78350f');
-px(sx + 1, sy - 24, 3, 1, '#eab308');
-// 4. Живой пиксельный костер справа от меча
-const fx = rockX + 68, fy = rockY;
-// Теплое свечение костра на земле и воздухе
-const glowR = 34 + Math.round(fireFlicker * 4);
+const sx = rockX + 42, sy = rockY;
+drawKatanaBlade(sx + 2, sy - 17, sx, sy, 0.5, (tick % 120 < 16) ? (tick % 120) : 0);
+px(sx, sy - 18, 5, 2, '#eab308');
+px(sx + 1, sy - 24, 3, 6, '#060911');
+px(sx + 2, sy - 23, 1, 5, '#7c4a2d');
+px(sx + 1, sy - 25, 3, 1, '#eab308');
+// 4. Живой костер
+const fx = rockX + 66, fy = rockY;
+const glowR = 36 + Math.round(fireFlicker * 4);
 const fireGlow = ctx.createRadialGradient(fx + 6, fy - 6, 2, fx + 6, fy - 6, glowR);
-fireGlow.addColorStop(0, 'rgba(251, 146, 60, 0.42)');
-fireGlow.addColorStop(0.5, 'rgba(234, 88, 12, 0.14)');
+fireGlow.addColorStop(0, 'rgba(251, 146, 60, 0.45)');
+fireGlow.addColorStop(0.5, 'rgba(234, 88, 12, 0.15)');
 fireGlow.addColorStop(1, 'rgba(234, 88, 12, 0)');
 ctx.fillStyle = fireGlow;
 ctx.beginPath(); ctx.arc(fx + 6, fy - 6, glowR, 0, Math.PI * 2); ctx.fill();
-// Камни очага и поленья
 px(fx - 2, fy - 3, 16, 3, '#334155');
 px(fx, fy - 5, 12, 3, '#451a03');
 px(fx + 2, fy - 6, 8, 2, '#78350f');
-// Языки пламени (анимированные)
 const f1 = Math.round(Math.sin(tick * 0.4) * 2);
 const f2 = Math.round(Math.cos(tick * 0.35) * 2);
 px(fx + 1, fy - 12 - f1, 10, 7 + f1, '#ea580c');
 px(fx + 3, fy - 15 - f2, 6, 9 + f2, '#f97316');
 px(fx + 4, fy - 12 - f1, 4, 6 + f1, '#facc15');
 px(fx + 5, fy - 9, 2, 4, '#fef9c3');
-// Искры костра
 if (tick % 8 === 0) {
 campfireEmbers.push({ x: fx + 2 + Math.random() * 8, y: fy - 12, vx: (Math.random() - 0.5) * 0.4, vy: -0.4 - Math.random() * 0.4, life: 36 });
 }
@@ -281,92 +311,59 @@ px(em.x, em.y, 1, 1, em.life > 18 ? '#fde047' : '#f97316');
 if (em.life <= 0) campfireEmbers.splice(i, 1);
 }
 }
-// Детализированный попиксельный рендер Красного Самурая в доспехах О-Ёрой (строго по 2-му референсу)
+// Детализированная попиксельная матрица Красного Самурая в доспехах О-Ёрой (32x42) строго по 2-му референсу
+const SAMURAI_MATRIX = [
+'.......kyy............yyk.......',
+'.......kyyk..........kyyk.......',
+'........kyyk..kkkk..kyyk........',
+'.........kyykrrrrrrkyyk.........',
+'.........krrrrrrrrrrrrk.........',
+'........krrRRRRRRRRRRrrk........',
+'.......krrkffffffffffkrrk.......',
+'.......krrkffkkffkkffkrrk.......',
+'.......krrkffwkffwkffkrrk.......',
+'.......krrkffffffffffkrrk.......',
+'........krkffkkkkkkffkrk........',
+'........k.kfkkuuuukkfk.k........',
+'.....kkkkk.kkuuuuuukk.kkkkk.....',
+'....kyyyyk.kRRRRRRRRk.kyyyyk....',
+'...kRRRRRRkRyyyyyyyyRkRRRRRRk...',
+'..kRRRRRRRRkRRRRRRRRkRRRRRRRRk..',
+'..kppppppppkppppppppkppppppppk..',
+'..kRRRRRRRRkRRRRRRRRkRRRRRRRRk..',
+'..krrrrrrrrkrrrrrrrrkrrrrrrrrk..',
+'...kRRRRRRkwwwwwwwwwwkRRRRRRk...',
+'...krrrrrrkwwkwwwwkwwkrrrrrrk...',
+'....kkkkkk.kRRRRRRRRk.kkkkkk....',
+'........kkkRRRRRRRRRRkkk........',
+'.......kRRRRRkrrrrkRRRRRk.......',
+'.......kpppppkrrrrkpppppk.......',
+'.......kRRRRRkrrrrkRRRRRk.......',
+'.......krrrrrkrrrrkrrrrrk.......',
+'........kkkkk.kkkk.kkkkk........',
+'........kbbbk......kbbbk........',
+'........kbbbk......kbbbk........',
+'........kRRRk......kRRRk........',
+'........kyyyk......kyyyk........',
+'........kRRRk......kRRRk........',
+'.......kcccck......kcccck.......',
+'......kkkkkkk......kkkkkkk......'
+];
 function drawRedSamurai(en) {
 if (en.hp <= 0) return;
 const x = Math.round(en.x), y = Math.round(en.y);
 const s = en.boss ? 1.55 : 1;
-const runT = en.anim * 0.28;
-const bob = Math.abs(Math.round(Math.sin(runT) * 1.5));
+const bob = Math.abs(Math.round(Math.sin(en.anim * 0.28) * 1.5));
 ctx.save();
 ctx.translate(x, y);
 if (s !== 1) ctx.scale(s, s);
-if (en.facing === -1) { ctx.translate(28, 0); ctx.scale(-1, 1); }
+if (en.facing === -1) { ctx.translate(32, 0); ctx.scale(-1, 1); }
 if (en.hurt > 0) ctx.filter = 'brightness(2.5)';
-// Ноги в синих штанах и красных пластинчатых поножах сунэатэ
-const lStep = Math.round(Math.sin(runT) * 3);
-px(6 + lStep, 26, 5, 11, '#070a12');
-px(7 + lStep, 26, 3, 5, '#1e3a5f');
-px(7 + lStep, 31, 3, 5, '#dc2626');
-px(7 + lStep, 33, 3, 1, '#facc15');
-px(5 + lStep, 36, 6, 2, '#78350f');
-px(17 - lStep, 26, 5, 11, '#070a12');
-px(18 - lStep, 26, 3, 5, '#1e3a5f');
-px(18 - lStep, 31, 3, 5, '#dc2626');
-px(18 - lStep, 33, 3, 1, '#facc15');
-px(16 - lStep, 36, 6, 2, '#78350f');
-// Набедренные пластинчатые щитки кусадзури (3 секции с полосами)
-const ay = 11 + bob;
-px(4, ay + 9, 20, 8, '#070a12');
-for (let row = 0; row < 3; row++) {
-px(5, ay + 10 + row * 2, 5, 1, '#dc2626');
-px(11, ay + 10 + row * 2, 6, 1, '#b91c1c');
-px(18, ay + 10 + row * 2, 5, 1, '#dc2626');
-}
-// Кираса О-Ёрой из горизонтальных красных пластин с золотой окантовкой сверху
-px(6, ay, 16, 10, '#070a12');
-px(7, ay + 1, 14, 8, '#991b1b');
-px(8, ay + 1, 12, 2, '#facc15');
-px(8, ay + 3, 12, 1, '#ef4444');
-px(8, ay + 5, 12, 1, '#ef4444');
-px(8, ay + 7, 12, 1, '#ef4444');
-// Белый тканевый пояс ува-оби с узлом
-px(7, ay + 8, 14, 2, '#f8fafc');
-px(12, ay + 8, 4, 3, '#e2e8f0');
-// Массивные многослойные наплечники о-содэ с золотыми пластинами
-px(1, ay - 1, 6, 10, '#070a12');
-px(2, ay, 4, 2, '#facc15');
-px(2, ay + 2, 4, 2, '#dc2626');
-px(2, ay + 4, 4, 2, '#b91c1c');
-px(2, ay + 6, 4, 2, '#dc2626');
-px(21, ay - 1, 6, 10, '#070a12');
-px(22, ay, 4, 2, '#facc15');
-px(22, ay + 2, 4, 2, '#dc2626');
-px(22, ay + 4, 4, 2, '#b91c1c');
-px(22, ay + 6, 4, 2, '#dc2626');
-// Голова, грозное лицо с черными усами, бородой и белыми глазами (по 2-му референсу)
-const hy = 2 + bob;
-px(8, hy, 12, 9, '#070a12');
-px(9, hy + 2, 10, 6, '#fdba74');
-px(10, hy + 2, 8, 4, '#fed7aa');
-// Густые брови и белые злые глаза
-px(10, hy + 3, 3, 1, '#070a12');
-px(15, hy + 3, 3, 1, '#070a12');
-px(11, hy + 4, 2, 1, '#ffffff');
-px(16, hy + 4, 2, 1, '#ffffff');
-// Пышные черные усы и темная защита подбородка мэмпо
-px(10, hy + 6, 8, 2, '#090d16');
-px(9, hy + 7, 2, 1, '#090d16');
-px(17, hy + 7, 2, 1, '#090d16');
-px(11, hy + 8, 6, 1, '#1e293b');
-// Шлем Кабуто с боковыми отворотами и золотыми рогами Кувагата
-px(7, hy - 1, 14, 3, '#b91c1c');
-px(8, hy - 2, 12, 2, '#dc2626');
-px(6, hy + 1, 3, 6, '#991b1b');
-px(19, hy + 1, 3, 6, '#991b1b');
-// Золотой гребень и изогнутые рога кувагата
-px(12, hy - 2, 4, 2, '#facc15');
-px(9, hy - 6, 2, 4, '#facc15');
-px(8, hy - 7, 2, 2, '#fef08a');
-px(17, hy - 6, 2, 4, '#facc15');
-px(18, hy - 7, 2, 2, '#fef08a');
-// Длинная двуручная катана/нагината наперевес по диагонали (как на референсе)
-drawKatanaLine(2, ay + 12, 28, ay + 3, 0, 0);
-px(20, ay + 4, 2, 4, '#facc15');
-px(21, ay + 4, 6, 2, '#1e293b');
-// Руки в красных наручах котэ держат оружие
-px(10, ay + 7, 3, 3, '#dc2626');
-px(18, ay + 5, 3, 3, '#dc2626');
+drawMatrix(SAMURAI_MATRIX, 0, bob);
+// Длинная двуручная катана/нагината по диагонали (как на референсе)
+drawKatanaBlade(1, 25 + bob, 31, 12 + bob, 0, 0);
+px(22, 15 + bob, 2, 4, '#eab308');
+px(23, 14 + bob, 7, 2, '#1e293b');
 ctx.restore();
 if (!en.boss && en.hp < en.maxHp) {
 px(x + 2, y - 7, en.w - 4, 4, '#070a12');
@@ -374,20 +371,20 @@ px(x + 3, y - 6, (en.w - 6) * (en.hp / en.maxHp), 2, '#ef4444');
 }
 }
 const player = {
-x: 40, y: 100, w: 22, h: 42, vx: 0, vy: 0, facing: 1, jumps: 2, grounded: false,
+x: 40, y: 100, w: 22, h: 40, vx: 0, vy: 0, facing: 1, jumps: 2, grounded: false,
 hp: 100, maxHp: 100, stam: 100, atkT: 0, atkCd: 0, dashT: 0, dashCd: 0, inv: 0, anim: 0,
 init(x, y) { this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.jumps = 2; this.atkT = 0; this.dashT = 0; },
 jump() {
 if (gameState === 'playing' && this.jumps > 0) {
 this.vy = -6.6; this.jumps--; this.grounded = false;
-AudioSys.jump(); spawnPx(this.x + 11, this.y + 42, '#cbd5e1', 8, 1.8);
+AudioSys.jump(); spawnPx(this.x + 11, this.y + 40, '#cbd5e1', 8, 1.8);
 }
 },
 dash() {
 if (gameState === 'playing' && this.dashCd <= 0 && this.stam >= 25) {
 this.stam -= 25; this.dashT = 9; this.dashCd = 28; this.inv = 14; this.vy = 0;
 this.vx = this.facing * 8.4;
-AudioSys.dash(); spawnPx(this.x + 11, this.y + 21, '#60a5fa', 12, 2.4);
+AudioSys.dash(); spawnPx(this.x + 11, this.y + 20, '#60a5fa', 12, 2.4);
 }
 },
 attack() {
@@ -452,7 +449,7 @@ damage(amt) {
 if (this.inv > 0 || gameState !== 'playing') return;
 this.hp = Math.max(0, this.hp - amt);
 this.inv = 36; this.vy = -3.4; AudioSys.hit(); shake = 6;
-spawnPx(this.x + 11, this.y + 21, '#ef4444', 15, 2.8);
+spawnPx(this.x + 11, this.y + 20, '#ef4444', 15, 2.8);
 if (this.hp <= 0) endGame();
 },
 draw() {
@@ -479,7 +476,7 @@ platforms.push({ x: 308, y: 136, w: 104, h: 12, type: 'bridge', seed: 33 });
 platforms.push({ x: 516, y: 168, w: 104, h: 12, type: 'bridge', seed: 44 });
 decors.push({ x: 54, y: 230, kind: 'torii' }, { x: 610, y: 230, kind: 'torii' });
 enemies.push({
-x: 520, y: 165, startX: 390, patrol: 210, w: 42, h: 58, vx: 0, vy: 0,
+x: 520, y: 165, startX: 390, patrol: 210, w: 48, h: 54, vx: 0, vy: 0,
 hp: 260 + num * 45, maxHp: 260 + num * 45, boss: true, facing: -1, hurt: 0, anim: 0
 });
 gate = null;
@@ -501,7 +498,7 @@ const enemyCount = num > 2 && w > 195 ? 2 : 1;
 for (let k = 0; k < enemyCount; k++) {
 const ex = curX + 42 + k * 64;
 enemies.push({
-x: ex, y: curY - 38, startX: ex, patrol: Math.max(28, w * 0.28), w: 28, h: 38,
+x: ex, y: curY - 35, startX: ex, patrol: Math.max(28, w * 0.28), w: 32, h: 35,
 vx: 0, vy: 0, hp: 65 + num * 8, maxHp: 65 + num * 8, boss: false, facing: -1, hurt: 0, anim: Math.random() * 10
 });
 }
@@ -514,7 +511,7 @@ curY = Math.max(145, Math.min(255, curY + (Math.random() * 58 - 29)));
 platforms.push({ x: curX, y: curY, w: 220, h: 150, type: 'stone', seed: 99 });
 const toriiX = curX + 95;
 decors.push({ x: toriiX, y: curY, kind: 'torii' });
-gate = { x: toriiX + 14, y: curY - 30 };
+gate = { x: toriiX + 15, y: curY - 30 };
 }
 }
 function hitBox(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
@@ -556,8 +553,8 @@ if (en.boss) document.getElementById('boss-hp-fill').style.width = Math.max(0, (
 if (stageNum % 3 === 0 && enemies.every(e => e.hp <= 0)) {
 document.getElementById('boss-hud').classList.add('hidden');
 if (!gate) {
-gate = { x: 624, y: 200 };
-spawnPx(624, 200, '#fde047', 28, 3.4);
+gate = { x: 625, y: 200 };
+spawnPx(625, 200, '#fde047', 28, 3.4);
 }
 }
 }
@@ -711,7 +708,7 @@ px(c.x - 4, cy - 4, 8, 8, '#78350f');
 px(c.x - 3, cy - 3, 6, 6, '#facc15');
 px(c.x - 2, cy - 2, 2, 2, '#fef08a');
 px(c.x - 1, cy - 1, 2, 2, '#451a03');
-if (Math.hypot((player.x + 11) - c.x, (player.y + 21) - cy) < 20) {
+if (Math.hypot((player.x + 11) - c.x, (player.y + 20) - cy) < 20) {
 c.taken = true; score += 50; player.hp = Math.min(player.maxHp, player.hp + 12);
 AudioSys.coin(); spawnPx(c.x, cy, '#fef08a', 10, 2);
 }
@@ -722,7 +719,7 @@ const pulse = Math.round(Math.sin(t * 2.5) * 2);
 px(gx - 9 - pulse, gy - 8, 18 + pulse * 2, 38, 'rgba(52, 211, 153, 0.25)');
 px(gx - 6, gy - 4, 12, 34, '#10b981');
 px(gx - 2, gy, 4, 28, '#a7f3d0');
-if (gateCooldown <= 0 && Math.abs((player.x + 11) - gx) < 22 && Math.abs((player.y + 21) - (gy + 14)) < 28) {
+if (gateCooldown <= 0 && Math.abs((player.x + 11) - gx) < 22 && Math.abs((player.y + 20) - (gy + 14)) < 28) {
 gate = null;
 AudioSys.coin();
 generateStage(stageNum + 1);
@@ -780,13 +777,11 @@ drawParallaxBackground(globalTick * 0.35);
 drawAtmosphereParticles();
 const ledgeY = H - 56;
 const ledgeW = Math.min(235, Math.round(W * 0.46));
-// Силуэт тории позади лагеря
 px(16, ledgeY - 72, 7, 72, '#450a0a');
 px(70, ledgeY - 72, 7, 72, '#450a0a');
 px(8, ledgeY - 76, 78, 6, '#991b1b');
 px(12, ledgeY - 60, 70, 4, '#991b1b');
 px(6, ledgeY - 79, 82, 3, '#090d16');
-// Скалистый уступ под ногами
 px(0, ledgeY + 4, ledgeW, 60, '#0b111e');
 px(12, ledgeY + 12, 46, 22, '#1e293b');
 px(72, ledgeY + 16, 62, 26, '#1e293b');
@@ -798,7 +793,6 @@ for (let gx = 4; gx < ledgeW - 4; gx += 4) {
 const gh = (gx * 5) % 4 + 1;
 px(gx, ledgeY - gh, 2, gh, '#4ade80');
 }
-// Сидящий на камне у костра Синий Ронин и воткнутая рядом катана
 drawSittingRoninAtCampfire(Math.round(ledgeW * 0.24), ledgeY, globalTick);
 }
 function loop() {
