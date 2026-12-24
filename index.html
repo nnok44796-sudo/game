@@ -295,23 +295,26 @@ function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
     // LANDING: Присед с амортизацией при приземлении (кадр 6 референса JUMP)
     bodyLean = 0.35; torsoDrop = 8; armAngle = 0.55; elbowBend = 0.85; swordAngle = 2.8;
     lThighA = 1.15; lShinA = -0.15; rThighA = 0.85; rShinA = -0.35;
-  } else {
-    // IDLE: Стойка с плавным дыханием
-    torsoDrop = Math.sin(tick * 0.08) * 1.1;
-    swordAngle = 0.76 + Math.sin(tick * 0.08) * 0.04;
+    } else {
+    // IDLE: Ноги неподвижно стоят на земле, дышит только грудная клетка
+    torsoDrop = 0;
+    swordAngle = 0.76 + Math.sin(tick * 0.08) * 0.03;
   }
   ctx.translate(Math.round(x + lungeX * facing), Math.round(y));
   if (scale !== 1) ctx.scale(scale, scale);
   if (facing === -1) { ctx.translate(22, 0); ctx.scale(-1, 1); }
+  const isIdle = !isRun && !isJump && !isFall && !isDash && !isAtk && !isDead && player.landT <= 0;
+  const chestBreath = isIdle ? Math.sin(tick * 0.08) * 0.8 : 0;
   const hipX = 11, hipY = 26 + torsoDrop;
-  const shoulderX = hipX + Math.sin(bodyLean) * 15, shoulderY = hipY - Math.cos(bodyLean) * 15;
+  const shoulderX = hipX + Math.sin(bodyLean) * 15, shoulderY = hipY - Math.cos(bodyLean) * 15 + chestBreath;
   const headX = shoulderX + Math.sin(bodyLean * 0.85) * 6, headY = shoulderY - Math.cos(bodyLean * 0.85) * 6;
-  const targetTailX = headX - 7 - (isRun || isDash ? 7 : 0);
-  const targetTailY = headY - 3 + (isJump ? 4 : (isFall ? -5 : Math.sin(tick * 0.16) * 1.5));
-  hairPhysics.tailX += (targetTailX - hairPhysics.tailX) * 0.35;
-  hairPhysics.tailY += (targetTailY - hairPhysics.tailY) * 0.35;
-  hairPhysics.tipX += (hairPhysics.tailX - 5 - (isRun ? 4 : 0) - hairPhysics.tipX) * 0.25;
-  hairPhysics.tipY += (hairPhysics.tailY + 3 + Math.cos(tick * 0.2) * 2 - hairPhysics.tipY) * 0.25;
+  const isMoving = isRun || isDash || isJump || isFall || isAtk;
+  const targetTailX = headX - (isMoving ? 13 : 4);
+  const targetTailY = headY + (isMoving ? -3 + (isJump ? 4 : (isFall ? -5 : Math.sin(tick * 0.2) * 1.5)) : 4 + Math.sin(tick * 0.08) * 0.6);
+  hairPhysics.tailX += (targetTailX - hairPhysics.tailX) * 0.28;
+  hairPhysics.tailY += (targetTailY - hairPhysics.tailY) * 0.28;
+  hairPhysics.tipX += (hairPhysics.tailX - (isMoving ? 8 : 2) - hairPhysics.tipX) * 0.22;
+  hairPhysics.tipY += (hairPhysics.tailY + (isMoving ? 2 + Math.cos(tick * 0.22) * 2 : 6) - hairPhysics.tipY) * 0.22;
   // 1. Ножны за поясом (в беге и прыжке направлены назад)
   const scabAngle = isRun || isJump || isFall ? bodyLean - 0.85 : bodyLean - 0.55;
   drawKatanaBlade(hipX - 1, hipY - 1, hipX - Math.cos(scabAngle) * 17, hipY - Math.sin(scabAngle) * 17, -1.0, 0, '#1e293b', '#475569');
