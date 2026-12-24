@@ -13,7 +13,25 @@ window.addEventListener('resize', resize);
 resize();
 const AudioSys = {
   ctx: null,
-  init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); },
+  files: {},
+  init() {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const list = ['slash1', 'slash2', 'slash3', 'hit', 'jump', 'land', 'dash', 'step'];
+    list.forEach(name => {
+      if (!this.files[name]) {
+        const a = new Audio(name + '.mp3');
+        a.preload = 'auto';
+        this.files[name] = a;
+      }
+    });
+  },
+  play(name, vol = 0.5) {
+    const src = this.files[name];
+    if (!src) return;
+    const snd = src.cloneNode();
+    snd.volume = vol;
+    snd.play().catch(() => {});
+  },
   tone(f, t, d, v = 0.08, s = 0) {
     if (!this.ctx) return;
     const o = this.ctx.createOscillator(), g = this.ctx.createGain();
@@ -23,10 +41,12 @@ const AudioSys = {
     g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + d);
     o.connect(g); g.connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + d);
   },
-  slash() { this.tone(420, 'sawtooth', 0.13, 0.08, 110); },
-  jump() { this.tone(220, 'square', 0.12, 0.05, 460); },
-  hit() { this.tone(90, 'square', 0.15, 0.1, 36); },
-  dash() { this.tone(540, 'triangle', 0.12, 0.08, 160); },
+  slash(step = 0) { this.play('slash' + ((step % 3) + 1), 0.55); },
+  jump() { this.play('jump', 0.45); },
+  land() { this.play('land', 0.4); },
+  hit() { this.play('hit', 0.65); },
+  dash() { this.play('dash', 0.55); },
+  step() { this.play('step', 0.25); },
   coin() { this.tone(780, 'square', 0.14, 0.06, 1200); }
 };
 function hoverBtnFx(el) {
@@ -403,7 +423,7 @@ attack() {
 if (gameState === 'playing' && !this.isDead && this.atkCd <= 0 && this.stam >= 12) {
 this.stam -= 12; this.atkT = 18; this.atkCd = 20; this.comboReset = 48; this.parryT = 0;
 this.vx = this.facing * 3.2;
-AudioSys.slash();
+AudioSys.slash(this.comboStep);
 const reach = 44, hx = this.facing === 1 ? this.x + this.w : this.x - reach;
 const box = { x: hx, y: this.y - 4, w: reach, h: this.h + 8 };
 const isCrit = this.critReady;
@@ -461,7 +481,9 @@ if (keys['KeyD'] || keys['ArrowRight']) m += 1;
 if (m !== 0 && this.atkT < 8) {
 this.facing = m;
 this.vx += (m * 3.1 - this.vx) * 0.3;
-if (this.grounded && this.anim % 10 === 0) spawnPx(this.x + 10, this.y + 45, '#64748b', 2, 0.9);
+if (this.grounded && this.anim % 14 === 0) {
+  spawnPx(this.x + 10, this.y + 45, '#64748b', 2, 0.9);
+  AudioSys.step();
 } else { this.vx *= 0.76; }
 this.vy += 0.31;
 }
@@ -478,7 +500,9 @@ for (const p of platforms) {
 if (hitBox(this, p)) {
 if (this.vy > 0) {
 this.y = p.y - this.h; this.vy = 0; this.grounded = true; this.jumps = 2;
-if (!wasGrounded) this.landT = 7;
+if (!wasGrounded) {
+  this.landT = 7;
+  AudioSys.land();
 } else if (this.vy < 0) { this.y = p.y + p.h; this.vy = 0; }
 }
 }
