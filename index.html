@@ -238,8 +238,8 @@ function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
     bodyLean = 0.55; torsoDrop = 4; swordAngle = 2.75;
   } else if (isRun) {
     bodyLean = 0.38;
-    torsoDrop = Math.abs(Math.sin(tick * 0.38)) * 2.5;
-    swordAngle = 2.55 + Math.sin(tick * 0.38) * 0.15;
+      torsoDrop = Math.abs(Math.sin(tick * 0.22)) * 2.5;
+  swordAngle = 2.55 + Math.sin(tick * 0.22) * 0.15;
   } else if (isJump) {
     bodyLean = 0.16; torsoDrop = -2; swordAngle = 1.2;
   } else if (isFall) {
@@ -267,14 +267,14 @@ function drawBlueRonin(x, y, facing, state, tick, atkT, scale = 1, alpha = 1) {
   px(hipX - 2, hipY - 2, 3, 2, '#eab308');
   // 2. Углы сгиба ног в коленях для каждого состояния (6-фазный бег, выпад, прыжок)
   let lThighA = 0.14, lShinA = 0.05, rThighA = -0.18, rShinA = 0.08;
-   if (isRun) {
-    const cyc = tick * 0.36;
+  if (isRun) {
+    const cyc = tick * 0.22;
     const s1 = Math.sin(cyc), c1 = Math.cos(cyc);
     const s2 = Math.sin(cyc + Math.PI), c2 = Math.cos(cyc + Math.PI);
-    lThighA = s1 * 0.85 + 0.18;
-    lShinA = lThighA - (c1 > 0 ? c1 * 1.45 : 0.15);
-    rThighA = s2 * 0.85 + 0.18;
-    rShinA = rThighA - (c2 > 0 ? c2 * 1.45 : 0.15);
+    lThighA = s1 * 0.92 + 0.15;
+    lShinA = s1 > 0 ? lThighA - 0.12 : lThighA - Math.abs(c1) * 1.55;
+    rThighA = s2 * 0.92 + 0.15;
+    rShinA = s2 > 0 ? rThighA - 0.12 : rThighA - Math.abs(c2) * 1.55;
   }
  else if (isJump) {
     lThighA = 0.95; lShinA = 1.65; rThighA = -0.25; rShinA = 0.45;
