@@ -592,12 +592,13 @@ px(rockX + 5, rockY - 13, 18, 1, '#64748b');
 px(rockX + 12, rockY - 9, 2, 6, '#05080f');
 const rx = rockX + 10, ry = rockY - 38 + breath;
 drawKatanaBlade(rx + 2, ry + 19, rx - 10, ry + 28, -1, 0, '#1e293b', '#475569');
-drawPixelLimb(rx + 4, ry + 21, rx + 15, ry + 20, 4, 3.5, '#172b4d', '#2a4d85');
-drawPixelLimb(rx + 15, ry + 20, rx + 16, ry + 32, 2.2, 1.5, '#0f172a', '#334155');
-px(rx + 15, ry + 31, 5, 2, '#a66541');
-drawPixelLimb(rx + 3, ry + 21, rx + 6, ry + 7, 4.2, 5, '#1d3557', '#2b4c7c');
-drawPixelLimb(rx + 2, ry + 19, rx + 8, ry + 20, 4.5, 4.5, '#693c24', '#a66541');
-drawPixelLimb(rx + 6, ry + 9, rx + 13, ry + 16, 2.5, 2, '#1d3557', '#3c68ad');
+  const oc = CHAR_CFG.outfitColor, ob = CHAR_CFG.obiColor;
+  drawPixelLimb(rx + 4, ry + 21, rx + 15, ry + 20, 4, 3.5, oc.base, oc.mid);
+  drawPixelLimb(rx + 15, ry + 20, rx + 16, ry + 32, 2.2, 1.5, '#0f172a', '#334155');
+  px(rx + 15, ry + 31, 5, 2, ob.light);
+  drawPixelLimb(rx + 3, ry + 21, rx + 6, ry + 7, 4.2, 5, oc.mid, oc.hi);
+  drawPixelLimb(rx + 2, ry + 19, rx + 8, ry + 20, 4.5, 4.5, ob.dark, ob.light);
+  drawPixelLimb(rx + 6, ry + 9, rx + 13, ry + 16, 2.5, 2, oc.mid, oc.hi);
 px(rx + 12, ry + 15, 3, 2, '#f4c79c');
 drawPixelPoly([[rx + 2, ry + 1], [rx - 5, ry - 2 + hairSway], [rx - 10, ry + 1 + hairSway], [rx - 4, ry + 4 + hairSway]], '#0b1426');
 drawPixelPoly([[rx + 3, ry - 2], [rx + 9, ry - 2], [rx + 10, ry + 3], [rx + 7, ry + 5], [rx + 3, ry + 4]], '#f4c79c');
@@ -721,10 +722,11 @@ const stX = x + Math.round(en.w / 2 + Math.sin(globalTick * 0.25) * 6);
 px(stX, y - 9, 2, 2, '#facc15');
 px(x + Math.round(en.w / 2 - Math.sin(globalTick * 0.25) * 6), y - 9, 2, 2, '#fef08a');
 }
-if (!en.boss && en.hp < en.maxHp) {
-px(x + 2, y - 7, en.w - 4, 4, '#070a12');
-px(x + 3, y - 6, (en.w - 6) * (en.hp / en.maxHp), 2, '#ef4444');
-}
+const barW = en.boss ? 44 : 26;
+const barX = x + Math.round((en.w - barW) / 2);
+const barY = y - (en.boss ? 11 : 7);
+px(barX - 1, barY - 1, barW + 2, 4, '#05080f');
+px(barX, barY, Math.max(0, Math.round(barW * (en.hp / en.maxHp))), 2, en.boss ? '#f87171' : (en.archer ? '#38bdf8' : '#ef4444'));
 }
 const player = {
 x: 40, y: 100, w: 20, h: 46, vx: 0, vy: 0, facing: 1, jumps: 2, grounded: false,
@@ -765,7 +767,7 @@ let hitAny = false;
 enemies.forEach(en => {
 if (en.hp > 0 && hitBox(box, en)) {
 hitAny = true;
-const baseDmg = 34 + (this.comboStep % 3) * 8;
+const baseDmg = [30, 36, 45][this.comboStep % 3];
 const dmg = isCrit ? baseDmg * 2 : baseDmg;
 en.hp -= dmg;
 en.vx = this.facing * (en.boss ? 1.8 : 4.6);
@@ -799,7 +801,7 @@ if (this.inv > 0) this.inv--;
 if (this.landT > 0) this.landT--;
 if (this.comboReset > 0) this.comboReset--; else this.comboStep = 0;
 if (gateCooldown > 0) gateCooldown--;
-this.stam = Math.min(100, this.stam + 0.45);
+this.stam = Math.min(100, this.stam + (this.parryT > 0 ? 0.22 : 0.62));
 if (this.dashT > 0) {
 this.dashT--;
 if (this.dashT % 2 === 0) afterimages.push({ x: this.x - 1, y: this.y, facing: this.facing, state: 'dash', tick: this.anim, atkT: 0, life: 10 });
@@ -848,17 +850,25 @@ if (this.y > 540) { this.hp = 0; this.isDead = true; this.deadTimer = 45; }
 damage(amt, attacker = null) {
 if (this.inv > 0 || this.isDead || gameState !== 'playing') return;
 if (this.parryT > 0) {
-this.parryT = 0; this.parryCd = 10; this.inv = 22; this.critReady = true;
-this.stam = Math.min(100, this.stam + 25);
-hitStop = 6; shake = 8;
-AudioSys.tone(1180, 'triangle', 0.22, 0.12, 520);
-spawnPx(this.x + 10 + this.facing * 12, this.y + 18, '#fef08a', 24, 3.6);
-if (attacker) {
-attacker.vx = this.facing * (attacker.boss ? 3.5 : 6.5);
-attacker.vy = -2.2;
-attacker.stun = attacker.boss ? 55 : 95;
-}
-return;
+  const blockCost = attacker && attacker.boss ? 28 : 18;
+  if (this.stam >= 10) {
+    this.stam = Math.max(0, this.stam - blockCost);
+    this.parryT = 0; this.parryCd = 12; this.inv = 22; this.critReady = true;
+    hitStop = 6; shake = 8;
+    AudioSys.tone(1180, 'triangle', 0.22, 0.12, 520);
+    spawnPx(this.x + 10 + this.facing * 12, this.y + 18, '#fef08a', 24, 3.6);
+    if (attacker) {
+      attacker.vx = this.facing * (attacker.boss ? 3.2 : 6.0);
+      attacker.vy = -2.0;
+      attacker.stun = attacker.boss ? 50 : 90;
+    }
+    return;
+  } else {
+    // Пробитие блока при нулевой стамине!
+    this.parryT = 0;
+    amt = Math.round(amt * 0.6);
+    spawnPx(this.x + 10, this.y + 18, '#f87171', 18, 3.0);
+  }
 }
 this.hp = Math.max(0, this.hp - amt);
 this.inv = 36; this.vy = -3.4; AudioSys.hit(); shake = 6;
@@ -871,7 +881,7 @@ if (this.hp <= 0) { this.isDead = true; this.deadTimer = 0; }
     // Мягкий холодный лунный ореол за спиной героя, отделяющий силуэт от темного фона
     const cx = Math.round(this.x + 10), cy = Math.round(this.y + 22);
     const rim = ctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
-    rim.addColorStop(0, this.critReady ? 'rgba(253, 224, 71, 0.28)' : 'rgba(147, 197, 253, 0.22)');
+    rim.addColorStop(0, this.critReady ? 'rgba(253, 224, 71, 0.32)' : CHAR_CFG.bladeColor.rim);
     rim.addColorStop(0.6, 'rgba(96, 165, 250, 0.08)');
     rim.addColorStop(1, 'rgba(15, 23, 42, 0)');
     ctx.fillStyle = rim;
@@ -898,7 +908,7 @@ platforms.push({ x: 100, y: 162, w: 104, h: 12, type: 'bridge', seed: 22 });
 platforms.push({ x: 308, y: 126, w: 104, h: 12, type: 'bridge', seed: 33 });
 platforms.push({ x: 516, y: 162, w: 104, h: 12, type: 'bridge', seed: 44 });
 decors.push({ x: 54, y: 240, kind: 'torii' }, { x: 610, y: 240, kind: 'torii' });
-enemies.push({ x: 520, y: 175, startX: 390, patrol: 210, w: 48, h: 54, vx: 0, vy: 0, hp: 260 + num * 45, maxHp: 260 + num * 45, boss: true, facing: -1, hurt: 0, stun: 0, anim: 0 });
+enemies.push({ x: 520, y: 175, startX: 390, patrol: 210, w: 48, h: 54, vx: 0, vy: 0, hp: 320 + num * 60, maxHp: 320 + num * 60, boss: true, facing: -1, hurt: 0, stun: 0, anim: 0 });
 gate = null; document.getElementById('boss-hud').classList.remove('hidden');
 } else {
 document.getElementById('boss-hud').classList.add('hidden');
@@ -917,7 +927,7 @@ const ex = curX + 42 + k * 64;
 const isArcher = (k === 1 && w > 180) || (num > 1 && i % 2 === 0 && k === 0 && w > 150);
 enemies.push({
   x: ex, y: curY - 35, startX: ex, patrol: Math.max(28, w * 0.28), w: 32, h: 35,
-  vx: 0, vy: 0, hp: isArcher ? (45 + num * 6) : (65 + num * 8), maxHp: isArcher ? (45 + num * 6) : (65 + num * 8),
+    vx: 0, vy: 0, hp: isArcher ? (60 + num * 8) : (90 + num * 12), maxHp: isArcher ? (60 + num * 8) : (90 + num * 12),
   boss: false, archer: isArcher, facing: -1, hurt: 0, stun: 0, atkWarn: 0, shootCd: 70, anim: Math.random() * 10
 });
 }
@@ -1046,7 +1056,7 @@ function updateEnemies() {
       }
       if (en.atkWarn === 1 && Math.abs(dx) < (en.boss ? 76 : 52) && Math.abs(dy) < 52) {
         if (en.grounded) en.vx = en.facing * (en.boss ? 4.4 : 3.2);
-        player.damage(en.boss ? 24 : 15, en);
+        player.damage(en.boss ? 22 : 14, en);
       }
 
       if (en.grounded && curPlat) {
@@ -1135,7 +1145,7 @@ function updateEnemies() {
       }
     }
     if (en.y > 540) en.hp = 0;
-    if (hitBox(player, en)) player.damage(en.boss ? 20 : 12, en);
+        if (hitBox(player, en)) player.damage(en.boss ? 12 : 8, en);
     if (en.boss) document.getElementById('boss-hp-fill').style.width = Math.max(0, (en.hp / en.maxHp) * 100) + '%';
   }
   if (stageNum % 3 === 0 && enemies.every(e => e.hp <= 0)) {
@@ -1316,17 +1326,23 @@ function drawItemsAndFx() {
     }
     if (!ar.reflected) {
       // Парирование стрелы (отражает ее обратно во врагов!)
-      if (player.parryT > 0 && Math.abs(ax - (player.x + 10)) < 22 && Math.abs(ay - (player.y + 22)) < 24) {
-        ar.reflected = true;
-        ar.vx = -ar.vx * 1.45;
-        ar.vy = -ar.vy;
-        ar.life = 120;
-        player.critReady = true;
-        hitStop = 4; shake = 5;
-        AudioSys.tone(1250, 'triangle', 0.18, 0.1, 600);
-        spawnPx(ax, ay, '#fef08a', 16, 3);
-        continue;
-      }
+   if (player.parryT > 0 && Math.abs(ax - (player.x + 10)) < 22 && Math.abs(ay - (player.y + 22)) < 24) {
+     if (player.stam >= 10) {
+       player.stam = Math.max(0, player.stam - 12);
+       ar.reflected = true;
+       ar.vx = -ar.vx * 1.45;
+       ar.vy = -ar.vy;
+       ar.life = 120;
+       player.critReady = true;
+       hitStop = 4; shake = 5;
+       AudioSys.tone(1250, 'triangle', 0.18, 0.1, 600);
+       spawnPx(ax, ay, '#fef08a', 16, 3);
+     } else {
+       player.parryT = 0;
+       player.damage(12);
+     }
+     continue;
+   }
       // Разрубание стрелы обычным ударом катаны
       if (player.atkT > 6 && Math.abs(ax - (player.x + 10 + player.facing * 22)) < 26 && Math.abs(ay - (player.y + 22)) < 24) {
         spawnPx(ax, ay, '#bae6fd', 10, 2);
@@ -1343,7 +1359,7 @@ function drawItemsAndFx() {
       let hitEn = false;
       for (const en of enemies) {
         if (en.hp > 0 && ax >= en.x && ax <= en.x + en.w && ay >= en.y && ay <= en.y + en.h) {
-          en.hp -= 55; en.hurt = 8; en.stun = 45;
+          en.hp -= 60; en.hurt = 8; en.stun = 45;
           AudioSys.hit(); shake = 5;
           spawnPx(ax, ay, '#fde047', 16, 3);
           if (en.hp <= 0) { score += en.boss ? 500 : 100; spawnPx(en.x + en.w / 2, en.y + en.h / 2, '#fde047', 20, 3); }
