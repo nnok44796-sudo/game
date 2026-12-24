@@ -782,49 +782,194 @@ function getEnemySprite(isArcher, isHurt) {
 function drawRedSamurai(en) {
   if (en.hp <= 0) return;
   const x = Math.round(en.x), y = Math.round(en.y);
-  const s = en.boss ? 1.55 : 1;
-  const bob = en.stun > 0 ? 0 : Math.abs(Math.round(Math.sin(en.anim * 0.28) * 1.5));
+  const s = en.boss ? 1.48 : 1.02;
+  const isHurt = en.hurt > 0;
+  const isStun = en.stun > 0;
+  const isAir = !en.grounded;
+  const isRun = en.grounded && Math.abs(en.vx) > 0.35;
+  const isWarn = en.atkWarn > 0;
+  const isSwing = en.shootCd > 42 && en.atkWarn === 0 && !en.archer;
+
+  // Цветовая палитра (Мечник / Босс в алых доспехах или Лучник в стальных)
+  const pal = isHurt
+    ? { base: '#ffffff', mid: '#ffffff', hi: '#ffffff', gold: '#ffffff', skin: '#ffffff', dark: '#e2e8f0' }
+    : (en.archer
+      ? { base: '#1e293b', mid: '#334155', hi: '#64748b', gold: '#7dd3fc', skin: '#f4c79c', dark: '#090d16' }
+      : (en.boss
+        ? { base: '#450a0a', mid: '#991b1b', hi: '#ef4444', gold: '#facc15', skin: '#f4c79c', dark: '#06080f' }
+        : { base: '#5c1010', mid: '#991b1b', hi: '#dc2626', gold: '#eab308', skin: '#f4c79c', dark: '#070910' }));
+
+  let bodyLean = 0, torsoDrop = 0, swordAngle = 0.65;
+  let armAngle = 0.2, elbowBend = 0.45, twoHanded = false;
+  let lThighA = 0.16, lShinA = 0.05, rThighA = -0.18, rShinA = 0.08;
+
+  if (isStun) {
+    // Поза оглушения после парирования: корпус сгорблен, руки опущены
+    bodyLean = 0.46; torsoDrop = 4; armAngle = 0.15; elbowBend = 0.25; swordAngle = 1.45;
+    lThighA = 0.35; lShinA = 0.25; rThighA = -0.25; rShinA = 0.35;
+  } else if (en.archer) {
+    if (isWarn) {
+      // Натяжение тетивы лука перед выстрелом
+      bodyLean = -0.1; torsoDrop = 1; armAngle = 1.45; elbowBend = 0.1; twoHanded = true;
+      lThighA = 0.38; lShinA = 0.15; rThighA = -0.42; rShinA = 0.2;
+    } else if (isRun) {
+      const cyc = en.anim * 0.22;
+      const s1 = Math.sin(cyc), c1 = Math.cos(cyc);
+      const s2 = Math.sin(cyc + Math.PI), c2 = Math.cos(cyc + Math.PI);
+      bodyLean = 0.32; torsoDrop = Math.abs(s1) * 1.6; armAngle = 0.6; elbowBend = 0.8;
+      lThighA = s1 * 0.8 + 0.15; lShinA = c1 > 0 ? lThighA - c1 * 1.4 : lThighA - 0.1;
+      rThighA = s2 * 0.8 + 0.15; rShinA = c2 > 0 ? rThighA - c2 * 1.4 : rThighA - 0.1;
+    } else {
+      torsoDrop = Math.sin(en.anim * 0.08) * 0.6;
+      armAngle = 0.75; elbowBend = 0.7;
+    }
+  } else if (isWarn) {
+    // Телеграфирование удара: замах катаной над головой двумя руками
+    bodyLean = -0.26; torsoDrop = 2; armAngle = -2.45; elbowBend = 0.45; swordAngle = -1.75; twoHanded = true;
+    lThighA = 0.42; lShinA = 0.35; rThighA = -0.42; rShinA = 0.25;
+  } else if (isSwing) {
+    // Рубящий удар сверху вниз с выпадом
+    bodyLean = 0.38; torsoDrop = 4; armAngle = 1.35; elbowBend = 0.08; swordAngle = 0.15; twoHanded = true;
+    lThighA = 0.78; lShinA = 0.22; rThighA = -0.75; rShinA = -0.45;
+  } else if (isAir) {
+    // Прыжок между платформами
+    bodyLean = 0.24; torsoDrop = -1; armAngle = -0.4; elbowBend = 0.9; swordAngle = 2.75;
+    lThighA = 0.85; lShinA = -0.2; rThighA = -0.25; rShinA = -0.4;
+  } else if (isRun) {
+    // Бег в доспехах с сгибанием коленей
+    const cyc = en.anim * 0.24;
+    const s1 = Math.sin(cyc), c1 = Math.cos(cyc);
+    const s2 = Math.sin(cyc + Math.PI), c2 = Math.cos(cyc + Math.PI);
+    bodyLean = 0.42; torsoDrop = Math.abs(s1) * 1.8 + 1;
+    armAngle = -0.2 + s1 * 0.2; elbowBend = 1.05; swordAngle = 2.95;
+    lThighA = s1 * 0.88 + 0.18; lShinA = c1 > 0 ? lThighA - c1 * 1.5 : lThighA - 0.12;
+    rThighA = s2 * 0.88 + 0.18; rShinA = c2 > 0 ? rThighA - c2 * 1.5 : rThighA - 0.12;
+  } else {
+    // Боевая стойка
+    torsoDrop = Math.sin(en.anim * 0.08) * 0.7;
+    swordAngle = 0.72 + Math.sin(en.anim * 0.08) * 0.04;
+  }
+
   ctx.save();
   ctx.translate(x, y);
   if (s !== 1) ctx.scale(s, s);
   if (en.facing === -1) { ctx.translate(32, 0); ctx.scale(-1, 1); }
-  ctx.drawImage(getEnemySprite(en.archer, en.hurt > 0), 0, bob);
-if (en.archer) {
-  // Изогнутый деревянный лук и тетива
-  ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(20, 17 + bob, 9, -1.2, 1.2); ctx.stroke();
-  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(23, 9 + bob); ctx.lineTo(en.atkWarn > 0 ? 17 : 23, 17 + bob); ctx.lineTo(23, 25 + bob); ctx.stroke();
-} else {
-  drawKatanaBlade(1, 25 + bob, 31, 12 + bob, 0, 0);
-  px(22, 15 + bob, 2, 4, '#eab308');
-  px(23, 14 + bob, 7, 2, '#1e293b');
-}
-// Красный блик в глазах при подготовке удара/выстрела (сигнал для парирования)
-if (en.atkWarn > 0) {
-  px(19, 8 + bob, 2, 2, '#ff2a2a');
-  px(15, 8 + bob, 6, 1, 'rgba(255, 42, 42, 0.7)');
-}
-ctx.restore();
-// Тонкий красный луч прицеливания у лучника перед выстрелом
-if (en.archer && en.atkWarn > 0) {
-  ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(x + (en.facing === 1 ? en.w : 0), y + 15);
-  ctx.lineTo(x + (en.facing === 1 ? en.w + 180 : -180), y + 15);
-  ctx.stroke();
-}
-if (en.stun > 0) {
-const stX = x + Math.round(en.w / 2 + Math.sin(globalTick * 0.25) * 6);
-px(stX, y - 9, 2, 2, '#facc15');
-px(x + Math.round(en.w / 2 - Math.sin(globalTick * 0.25) * 6), y - 9, 2, 2, '#fef08a');
-}
-const barW = en.boss ? 44 : 26;
-const barX = x + Math.round((en.w - barW) / 2);
-const barY = y - (en.boss ? 11 : 7);
-px(barX - 1, barY - 1, barW + 2, 4, '#05080f');
-px(barX, barY, Math.max(0, Math.round(barW * (en.hp / en.maxHp))), 2, en.boss ? '#f87171' : (en.archer ? '#38bdf8' : '#ef4444'));
+
+  const hipX = 16, hipY = 19 + torsoDrop;
+  const shoulderX = hipX + Math.sin(bodyLean) * 11, shoulderY = hipY - Math.cos(bodyLean) * 11;
+  const headX = shoulderX + Math.sin(bodyLean * 0.85) * 5, headY = shoulderY - Math.cos(bodyLean * 0.85) * 5;
+
+  // 1. Ноги в пластинчатых поножах и набедренниках кусадзури
+  const thighLen = 8, shinLen = 8;
+  const drawEnemyLeg = (offX, tA, sA, back) => {
+    const hx = hipX + offX, hy = hipY;
+    const kx = hx + Math.sin(tA) * thighLen, ky = hy + Math.cos(tA) * thighLen;
+    const fx = kx + Math.sin(sA) * shinLen, fy = ky + Math.cos(sA) * shinLen;
+    drawPixelLimb(kx, ky, fx, fy, 2.0, 1.5, pal.dark, pal.mid, pal.dark);
+    px(fx - 1, fy - 1, 5, 2, pal.dark);
+    px(fx, fy, 3, 1, pal.gold);
+    drawPixelLimb(hx, hy, kx, ky, 3.0, 3.4, back ? pal.base : pal.mid, pal.hi, pal.dark);
+    // Золотая окантовка набедренного щитка
+    px(kx - 2, ky - 2, 4, 1, pal.gold);
+  };
+  drawEnemyLeg(-2, rThighA, rShinA, true);
+  drawEnemyLeg(2, lThighA, lShinA, false);
+
+  // 2. Нагрудный панцирь (До) и пояс
+  drawPixelLimb(hipX, hipY, shoulderX, shoulderY, 4.2, 5.0, pal.mid, pal.hi, pal.dark);
+  px(hipX - 3, hipY - 2, 7, 2, pal.gold);
+  px(shoulderX - 1, shoulderY + 2, 4, 1, pal.gold);
+
+  // 3. Задняя рука
+  const elbX = shoulderX + Math.sin(armAngle) * 5, elbY = shoulderY + Math.cos(armAngle) * 5;
+  const handX = elbX + Math.sin(armAngle + elbowBend) * 5, handY = elbY + Math.cos(armAngle + elbowBend) * 5;
+  if (twoHanded && !en.archer) {
+    drawPixelLimb(shoulderX - 1, shoulderY + 1, handX - 2, handY - 1, 2.0, 1.8, pal.base, pal.mid, pal.dark);
+  } else if (!en.archer) {
+    drawPixelLimb(shoulderX - 1, shoulderY + 1, hipX - 2, hipY - 1, 2.0, 1.6, pal.base, null, pal.dark);
+  }
+
+  // 4. Голова, маска и рогатый самурайский шлем Кабуто
+  drawPixelPoly([[headX - 3, headY - 4], [headX + 4, headY - 4], [headX + 4, headY + 3], [headX - 3, headY + 3]], pal.skin, pal.dark);
+  // Лицевая маска Мэнпо
+  px(headX + 1, headY, 3, 3, pal.base);
+  // Купол шлема и назатыльник сикоро
+  drawPixelPoly([[headX - 5, headY - 3], [headX, headY - 6], [headX + 5, headY - 3], [headX + 4, headY - 1], [headX - 2, headY - 1], [headX - 3, headY + 4], [headX - 6, headY + 3]], pal.mid, pal.dark);
+  px(headX - 2, headY - 5, 5, 1, pal.hi);
+  // Рога кувагата на лбу шлема (у босса длиннее)
+  const hornH = en.boss ? 6 : 4;
+  drawPixelPoly([[headX + 2, headY - 4], [headX + 5, headY - 4 - hornH], [headX + 3, headY - 3]], pal.gold, null);
+  drawPixelPoly([[headX, headY - 4], [headX - 2, headY - 4 - hornH], [headX + 1, headY - 3]], pal.gold, null);
+
+  // Красный блик в глазах перед атакой / выстрелом
+  if (isWarn && !isHurt) {
+    px(headX + 2, headY - 2, 2, 1, '#ff2a2a');
+    px(headX, headY - 2, 5, 1, 'rgba(255, 42, 42, 0.65)');
+  }
+
+  // 5. Ведущая рука, наплечник Содэ и оружие (Лук или Катана)
+  drawPixelLimb(shoulderX + 1, shoulderY + 1, elbX, elbY, 2.5, 3.0, pal.mid, pal.hi, pal.dark);
+  // Пластинчатый наплечник Содэ
+  drawPixelPoly([[shoulderX - 2, shoulderY - 1], [shoulderX + 4, shoulderY - 1], [shoulderX + 4, shoulderY + 4], [shoulderX - 1, shoulderY + 4]], pal.mid, pal.dark);
+  px(shoulderX - 1, shoulderY + 1, 4, 1, pal.gold);
+  drawPixelLimb(elbX, elbY, handX, handY, 2.1, 1.6, pal.mid, pal.hi, pal.dark);
+
+  if (en.archer) {
+    // Лук и анимированная тетива при натяжении
+    const bowX = handX + 2, bowY = handY;
+    ctx.strokeStyle = isHurt ? '#ffffff' : '#d97706';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(bowX - 3, bowY, 9, -1.25, 1.25);
+    ctx.stroke();
+    const pullBack = isWarn ? 5 : 0;
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(bowX, bowY - 8);
+    ctx.lineTo(bowX - pullBack, bowY);
+    ctx.lineTo(bowX, bowY + 8);
+    ctx.stroke();
+    if (isWarn) {
+      // Натянутая стрела в руках
+      drawPixelLimb(shoulderX - 1, shoulderY + 1, bowX - pullBack, bowY, 1.8, 1.5, pal.base, pal.mid, pal.dark);
+      px(bowX - pullBack, bowY, 10, 1, '#cbd5e1');
+      px(bowX + 9 - pullBack, bowY - 1, 2, 3, '#ef4444');
+    }
+  } else {
+    // Катана врага
+    const hiltX = handX - Math.cos(swordAngle) * 4, hiltY = handY - Math.sin(swordAngle) * 4;
+    const guardX = handX + Math.cos(swordAngle) * 2, guardY = handY + Math.sin(swordAngle) * 2;
+    const bladeLen = en.boss ? 24 : 20;
+    const tipX = guardX + Math.cos(swordAngle) * bladeLen, tipY = guardY + Math.sin(swordAngle) * bladeLen;
+    drawKatanaBlade(hiltX, hiltY, guardX, guardY, 0, 0, pal.base, pal.gold);
+    px(guardX - 1, guardY - 1, 3, 3, pal.gold);
+    drawKatanaBlade(guardX, guardY, tipX, tipY, isSwing ? -1.0 : 0.9, 0, '#cbd5e1', '#ffffff');
+  }
+
+  ctx.restore();
+
+  // Тонкий красный луч прицеливания у лучника
+  if (en.archer && isWarn) {
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.45)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + (en.facing === 1 ? en.w : 0), y + 15);
+    ctx.lineTo(x + (en.facing === 1 ? en.w + 180 : -180), y + 15);
+    ctx.stroke();
+  }
+  // Звёздочки оглушения
+  if (isStun) {
+    const stX = x + Math.round(en.w / 2 + Math.sin(globalTick * 0.25) * 6);
+    px(stX, y - 9, 2, 2, '#facc15');
+    px(x + Math.round(en.w / 2 - Math.sin(globalTick * 0.25) * 6), y - 9, 2, 2, '#fef08a');
+  }
+  // Полоска HP над головой
+  const barW = en.boss ? 44 : 26;
+  const barX = x + Math.round((en.w - barW) / 2);
+  const barY = y - (en.boss ? 11 : 7);
+  px(barX - 1, barY - 1, barW + 2, 4, '#05080f');
+  px(barX, barY, Math.max(0, Math.round(barW * (en.hp / en.maxHp))), 2, en.boss ? '#f87171' : (en.archer ? '#38bdf8' : '#ef4444'));
 }
 const player = {
 x: 40, y: 100, w: 20, h: 46, vx: 0, vy: 0, facing: 1, jumps: 2, grounded: false,
