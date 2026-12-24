@@ -484,6 +484,7 @@ this.vx += (m * 3.1 - this.vx) * 0.3;
 if (this.grounded && this.anim % 14 === 0) {
   spawnPx(this.x + 10, this.y + 45, '#64748b', 2, 0.9);
   AudioSys.step();
+}
 } else { this.vx *= 0.76; }
 this.vy += 0.31;
 }
@@ -503,6 +504,7 @@ this.y = p.y - this.h; this.vy = 0; this.grounded = true; this.jumps = 2;
 if (!wasGrounded) {
   this.landT = 7;
   AudioSys.land();
+}
 } else if (this.vy < 0) { this.y = p.y + p.h; this.vy = 0; }
 }
 }
