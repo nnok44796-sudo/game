@@ -1622,14 +1622,47 @@ function getPlatformUnder(ent) {
   }
   return best;
 }
-
-if (stageNum % 3 === 0 && enemies.every(e => e.hp <= 0)) {
-  document.getElementById('boss-hud').classList.add('hidden');
-  if (!gate) {
-    decors.push({ x: 610, y: 250, kind: 'torii' });
-    gate = { x: 625, y: 220, isCastleGate: false };
-    spawnPx(625, 225, '#fde047', 32, 3.6);
+function findNextStepPlatform(startPlat, goalPlat, isBoss) {
+  if (!startPlat || !goalPlat || startPlat === goalPlat) return null;
+  const maxGap = isBoss ? 340 : 120;
+  const maxUp = isBoss ? 150 : 85;
+  const queue = [[startPlat]];
+  const visited = new Set([startPlat]);
+  let guard = 0;
+  while (queue.length > 0 && guard < 80) {
+    guard++;
+    const path = queue.shift();
+    const cur = path[path.length - 1];
+    if (cur === goalPlat) return path[1];
+    for (let i = 0; i < platforms.length; i++) {
+      const nxt = platforms[i];
+      if (visited.has(nxt)) continue;
+      const gapX = Math.max(0, Math.max(nxt.x - (cur.x + cur.w), cur.x - (nxt.x + nxt.w)));
+      const dyUp = cur.y - nxt.y;
+      if (gapX <= maxGap && dyUp <= maxUp) {
+        visited.add(nxt);
+        queue.push([...path, nxt]);
+      }
+    }
   }
+  return null;
+}
+
+function launchJumpToTarget(en, targetX, targetY) {
+  const startX = en.x + en.w / 2;
+  const startY = en.y + en.h;
+  const apexY = Math.min(startY, targetY) - (en.boss ? 44 : 30);
+  const vy = -Math.sqrt(Math.max(14, 2 * 0.31 * (startY - apexY)));
+  const tUp = -vy / 0.31;
+  const tDown = Math.sqrt(Math.max(1, 2 * Math.max(4, targetY - apexY) / 0.31));
+  const totalFrames = Math.max(12, tUp + tDown);
+  en.vy = vy;
+  let rawVx = (targetX - startX) / totalFrames;
+  if (!en.boss) rawVx = Math.max(-3.4, Math.min(3.4, rawVx));
+  en.vx = rawVx;
+  en.facing = en.vx >= 0 ? 1 : -1;
+  en.grounded = false;
+  en.jumpCd = 18;
 }
 function updateEnemies() {
   const playerPlat = getPlatformUnder(player);
@@ -1918,10 +1951,14 @@ if (en.y > 540) en.hp = 0;
 if (hitBox(player, en)) player.damage(en.boss ? 12 : 8, en);
 if (en.boss) document.getElementById('boss-hp-fill').style.width = Math.max(0, (en.hp / en.maxHp) * 100) + '%';
 }
-if (stageNum % 3 === 0 && enemies.every(e => e.hp <= 0)) {
-document.getElementById('boss-hud').classList.add('hidden');
-if (!gate) { gate = { x: 625, y: 210 }; spawnPx(625, 210, '#fde047', 28, 3.4); }
-}
+  if (stageNum % 3 === 0 && enemies.every(e => e.hp <= 0)) {
+    document.getElementById('boss-hud').classList.add('hidden');
+    if (!gate) {
+      decors.push({ x: 610, y: 250, kind: 'torii' });
+      gate = { x: 625, y: 220, isCastleGate: false };
+      spawnPx(625, 225, '#fde047', 32, 3.6);
+    }
+  }
 }
 function drawParallaxBackground(scrollX) {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -2010,9 +2047,8 @@ function drawPlatformsAndDecor() {
       px(x, y - 44, 5, 44, '#7f1d1d'); px(x + 26, y - 44, 5, 44, '#7f1d1d');
       px(x + 1, y - 44, 2, 44, '#dc2626'); px(x + 27, y - 44, 2, 44, '#dc2626');
       px(x - 7, y - 46, 45, 4, '#dc2626'); px(x - 3, y - 36, 37, 3, '#dc2626');
-      px(x - 8, y - 48, 47, 2, '#0f172a'); px(x + 13, y - 43, 5, 7, '#0f172a');
-    }
-        } else if (d.kind === 'building') {
+        px(x - 8, y - 48, 47, 2, '#0f172a'); px(x + 13, y - 43, 5, 7, '#0f172a');
+ } else if (d.kind === 'building') {
       const totalH = d.floors * d.floorH;
       const topY = y - totalH;
       // Темный интерьер помещения и несущие деревянные балки
@@ -2055,9 +2091,9 @@ function drawPlatformsAndDecor() {
       px(x + 23, y - 66, 2, 3, '#fef08a');
       px(x + 27, y - 66, 2, 3, '#fef08a');
       const flk = Math.round(Math.sin(globalTick * 0.35) * 2);
-      px(x - 3, y - 34 - flk, 4, 5 + flk, '#f97316');
-      px(x + 51, y - 34 - flk, 4, 5 + flk, '#f97316');
-    else if (d.kind === 'lantern') {
+         px(x - 3, y - 34 - flk, 4, 5 + flk, '#f97316');
+   px(x + 51, y - 34 - flk, 4, 5 + flk, '#f97316');
+ } else if (d.kind === 'lantern') {
       const flk = Math.sin(globalTick * 0.25 + x) * 3;
       const lg = ctx.createRadialGradient(x + 5, y - 18, 2, x + 5, y - 18, 30 + flk);
       lg.addColorStop(0, 'rgba(251, 146, 60, 0.35)');
