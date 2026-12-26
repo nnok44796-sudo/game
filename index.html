@@ -1391,6 +1391,13 @@ if (this.vx > 0) this.x = p.x - this.w; else if (this.vx < 0) this.x = p.x + p.w
 this.vx = 0;
 }
 }
+  for (const b of barriers) {
+  if (b.guards.some(g => g.hp > 0) && hitBox(this, b)) {
+    if (this.vx > 0) this.x = b.x - this.w;
+    else if (this.vx < 0) this.x = b.x + b.w;
+    this.vx = 0;
+  }
+}
 const wasGrounded = this.grounded;
 const prevBottom = this.y + this.h;
 this.y += this.vy; this.grounded = false;
@@ -1450,70 +1457,157 @@ if (this.hp <= 0) { this.isDead = true; this.deadTimer = 0; }
     drawBlueRonin(this.x - 1, this.y, this.facing, st, this.anim, this.atkT, 1, 1);
   }
 };
-let platforms = new Array(), enemies = new Array(), coins = new Array(), decors = new Array(), arrows = new Array(), gate = null, cam = { x: 0, y: 0 };
+let platforms = new Array(), enemies = new Array(), coins = new Array(), decors = new Array(), arrows = new Array(), barriers = new Array(), gate = null, cam = { x: 0, y: 0 }, castleEnterT = 0;
+
+function spawnBuilding(startX, groundY, floors, width, stageNum, hasSeal) {
+  const floorH = 54;
+  // Каменный фундамент постройки
+  platforms.push({ x: startX, y: groundY, w: width, h: 160, type: 'stone', seed: Math.floor(startX) });
+  // Задний фон помещения (деревянные стены, окна сёдзи, крыша пагоды)
+  decors.push({ x: startX + 8, y: groundY, w: width - 16, floors, floorH, kind: 'building' });
+
+  for (let f = 1; f <= floors; f++) {
+    const fy = groundY - f * floorH;
+    // Перекрытие этажа работает как односторонний мост (можно запрыгнуть снизу и спрыгнуть вниз)
+    platforms.push({ x: startX + 10, y: fy, w: width - 20, h: 10, type: 'bridge', seed: f * 31 + stageNum });
+  }
+
+  // Расставляем врагов на этажах постройки (на верхних этажах чаще лучники)
+  const roomEnemies = [];
+  for (let f = 0; f < floors; f++) {
+    if (f > 0 && floors === 3 && Math.random() < 0.25) continue;
+    const fy = groundY - f * floorH;
+    const ex = startX + 34 + Math.floor(Math.random() * Math.max(20, width - 95));
+    const isArcher = f > 0 && (Math.random() < 0.65);
+    const enObj = {
+      x: ex, y: fy - 35, startX: ex, patrol: Math.max(24, (width - 60) * 0.35), w: 32, h: 35,
+      vx: 0, vy: 0, hp: isArcher ? (60 + stageNum * 8) : (90 + stageNum * 12), maxHp: isArcher ? (60 + stageNum * 8) : (90 + stageNum * 12),
+      boss: false, archer: isArcher, facing: -1, hurt: 0, stun: 0, atkWarn: 0, shootCd: 70, anim: Math.random() * 10
+    };
+    enemies.push(enObj);
+    roomEnemies.push(enObj);
+    if (f === floors - 1) {
+      coins.push({ x: startX + width / 2, y: fy - 20, taken: false });
+    }
+  }
+
+  // Запечатанный энергетический барьер на выходе из башни/заставы (не даёт пробежать мимо на Shift)
+  if (hasSeal && roomEnemies.length > 0) {
+    barriers.push({
+      x: startX + width - 14,
+      y: groundY - floors * floorH - 18,
+      w: 10,
+      h: floors * floorH + 18,
+      guards: roomEnemies
+    });
+  }
+}
+
 function generateStage(num) {
-stageNum = num; gateCooldown = 45;
-const isBossStage = num % 3 === 0;
-const names = ['БАМБУКОВЫЙ ТРАКТ', 'МОСТ НЕФРИТОВЫХ ПАГОД', 'САД КРАСНОЙ ЛУНЫ', 'ХРАМ ДРЕВНИХ ВРАТ'];
-document.getElementById('level-text').textContent = isBossStage ? 'ЭТАП ' + num + ' — ЦИТАДЕЛЬ ВОЕВОДЫ' : 'ЭТАП ' + num + ' — ' + names[(num - 1) % names.length];
-platforms = new Array(); enemies = new Array(); coins = new Array(); decors = new Array(); arrows = new Array();
-player.init(42, 160);
-if (isBossStage) {
-  document.getElementById('level-text').textContent = 'ЭТАП ' + num + ' — РУИНЫ ЗАМКА ОНИ';
-  document.getElementById('boss-name').textContent = 'АЛЫЙ ДЕМОН ОНИ • СТРАЖ ПРЕИСПОДНЕЙ';
-  platforms.push({ x: 0, y: 250, w: 960, h: 160, type: 'castle_floor', seed: 11 });
-  // 6 разнесенных ярусов балок разрушенного замка
-  platforms.push({ x: 80, y: 185, w: 115, h: 12, type: 'bridge', seed: 21 });
-  platforms.push({ x: 765, y: 185, w: 115, h: 12, type: 'bridge', seed: 22 });
-  platforms.push({ x: 270, y: 145, w: 120, h: 12, type: 'bridge', seed: 31 });
-  platforms.push({ x: 570, y: 145, w: 120, h: 12, type: 'bridge', seed: 32 });
-  platforms.push({ x: 420, y: 98, w: 120, h: 12, type: 'bridge', seed: 41 });
-  // Декор руин замка: треснувшие колонны, обломки стен и жаровни
-  decors.push(
-    { x: 45, y: 250, kind: 'pillar' },
-    { x: 230, y: 250, kind: 'brazier' },
-    { x: 465, y: 250, kind: 'broken_wall' },
-    { x: 710, y: 250, kind: 'brazier' },
-    { x: 890, y: 250, kind: 'pillar' }
-  );
+  stageNum = num; gateCooldown = 45; castleEnterT = 0;
+  const isBossStage = num % 3 === 0;
+  const names = ['БАМБУКОВЫЙ ТРАКТ', 'КВАРТАЛ ТЁМНЫХ ПАГОД', 'ХРЕБЕТ КРАСНОЙ ЛУНЫ', 'ЗАСТАВА ЗАБЫТОГО КЛАНА', 'ДОЛИНА ТУМАННЫХ ВРАТ'];
+  document.getElementById('level-text').textContent = isBossStage ? 'ЭТАП ' + num + ' — РУИНЫ ЗАМКА ОНИ' : 'ЭТАП ' + num + ' — ' + names[(num - 1) % names.length];
+  platforms = new Array(); enemies = new Array(); coins = new Array(); decors = new Array(); arrows = new Array(); barriers = new Array();
+  player.init(42, 160);
+
+  if (isBossStage) {
+    document.getElementById('boss-name').textContent = 'АЛЫЙ ДЕМОН ОНИ • СТРАЖ ПРЕИСПОДНЕЙ';
+    platforms.push({ x: 0, y: 250, w: 960, h: 160, type: 'castle_floor', seed: 11 });
+    platforms.push({ x: 80, y: 185, w: 115, h: 12, type: 'bridge', seed: 21 });
+    platforms.push({ x: 765, y: 185, w: 115, h: 12, type: 'bridge', seed: 22 });
+    platforms.push({ x: 270, y: 145, w: 120, h: 12, type: 'bridge', seed: 31 });
+    platforms.push({ x: 570, y: 145, w: 120, h: 12, type: 'bridge', seed: 32 });
+    platforms.push({ x: 420, y: 98, w: 120, h: 12, type: 'bridge', seed: 41 });
+    decors.push(
+      { x: 45, y: 250, kind: 'pillar' },
+      { x: 230, y: 250, kind: 'brazier' },
+      { x: 465, y: 250, kind: 'broken_wall' },
+      { x: 710, y: 250, kind: 'brazier' },
+      { x: 890, y: 250, kind: 'pillar' }
+    );
     enemies.push({
-    x: 740, y: 20, startX: 480, patrol: 360, w: 68, h: 102,
-    vx: 0, vy: 2, hp: 520 + num * 90, maxHp: 520 + num * 90,
-    boss: true, oni: true, introT: 85, atkType: 0, phase2: false, recoverT: 0, rushT: 0,
-    facing: -1, hurt: 0, stun: 0, atkWarn: 0, shootCd: 60, anim: 0
-  });
-  gate = null; document.getElementById('boss-hud').classList.remove('hidden');
-} else {
-document.getElementById('boss-hud').classList.add('hidden');
-let curX = 0, curY = 240;
-const segments = 6 + Math.min(num, 5);
-for (let i = 0; i < segments; i++) {
-const w = i === 0 ? 250 : (130 + Math.floor(Math.random() * 115));
-const isBridge = i > 0 && i % 2 === 1;
-const h = isBridge ? 12 : 150;
-platforms.push({ x: curX, y: curY, w, h, type: isBridge ? 'bridge' : 'stone', seed: i * 17 + num });
-if (i > 0 && !isBridge && Math.random() < 0.7) decors.push({ x: curX + 26, y: curY, kind: Math.random() < 0.5 ? 'bamboo' : 'lantern' });
-if (i > 0 && i < segments - 1) {
-const enemyCount = num > 2 && w > 195 ? 2 : 1;
-for (let k = 0; k < enemyCount; k++) {
-const ex = curX + 42 + k * 64;
-const isArcher = (k === 1 && w > 180) || (num > 1 && i % 2 === 0 && k === 0 && w > 150);
-enemies.push({
-  x: ex, y: curY - 35, startX: ex, patrol: Math.max(28, w * 0.28), w: 32, h: 35,
-    vx: 0, vy: 0, hp: isArcher ? (60 + num * 8) : (90 + num * 12), maxHp: isArcher ? (60 + num * 8) : (90 + num * 12),
-  boss: false, archer: isArcher, facing: -1, hurt: 0, stun: 0, atkWarn: 0, shootCd: 70, anim: Math.random() * 10
-});
-}
-}
-coins.push({ x: curX + w / 2, y: curY - 22, taken: false });
-const gap = 42 + Math.floor(Math.random() * 34);
-curX += w + gap; curY = Math.max(150, Math.min(265, curY + (Math.random() * 58 - 29)));
-}
-platforms.push({ x: curX, y: curY, w: 220, h: 150, type: 'stone', seed: 99 });
-const toriiX = curX + 95;
-decors.push({ x: toriiX, y: curY, kind: 'torii' });
-gate = { x: toriiX + 15, y: curY - 30 };
-}
+      x: 740, y: 20, startX: 480, patrol: 360, w: 68, h: 102,
+      vx: 0, vy: 2, hp: 520 + num * 90, maxHp: 520 + num * 90,
+      boss: true, oni: true, introT: 85, atkType: 0, phase2: false, recoverT: 0, rushT: 0,
+      facing: -1, hurt: 0, stun: 0, atkWarn: 0, shootCd: 60, anim: 0
+    });
+    gate = null; document.getElementById('boss-hud').classList.remove('hidden');
+  } else {
+    document.getElementById('boss-hud').classList.add('hidden');
+    let curX = 0, curY = 240;
+    // Делаем этапы в 2 раза длиннее (11–16 секций) и полностью случайными
+    const segments = 11 + Math.min(num, 5);
+    let sealsPlaced = 0;
+
+    for (let i = 0; i < segments; i++) {
+      if (i === 0) {
+        platforms.push({ x: 0, y: curY, w: 230, h: 160, type: 'stone', seed: num });
+        decors.push({ x: 150, y: curY, kind: 'lantern' });
+        curX += 230 + 46;
+        continue;
+      }
+
+      const roll = Math.random();
+      if (roll < 0.42) {
+        // Постройка: 1-, 2- или 3-этажная японская башня/дом с врагами внутри
+        const floors = Math.random() < 0.35 ? 1 : (Math.random() < 0.65 ? 2 : 3);
+        const bw = 165 + Math.floor(Math.random() * 65);
+        const putSeal = sealsPlaced < 2 && i >= 3 && Math.random() < 0.65;
+        if (putSeal) sealsPlaced++;
+        spawnBuilding(curX, curY, floors, bw, num, putSeal);
+        const gap = 46 + Math.floor(Math.random() * 34);
+        curX += bw + gap;
+        curY = Math.max(175, Math.min(265, curY + (Math.random() * 44 - 22)));
+      } else if (roll < 0.68) {
+        // Длинный подвесной канатный мост (иногда с верхним ярусом)
+        const w = 135 + Math.floor(Math.random() * 75);
+        platforms.push({ x: curX, y: curY, w, h: 12, type: 'bridge', seed: i * 19 + num });
+        if (Math.random() < 0.45) {
+          platforms.push({ x: curX + 20, y: curY - 52, w: w - 40, h: 10, type: 'bridge', seed: i * 29 + num });
+          coins.push({ x: curX + w / 2, y: curY - 72, taken: false });
+        } else {
+          coins.push({ x: curX + w / 2, y: curY - 22, taken: false });
+        }
+        const gap = 44 + Math.floor(Math.random() * 32);
+        curX += w + gap;
+        curY = Math.max(165, Math.min(265, curY + (Math.random() * 48 - 24)));
+      } else {
+        // Открытый каменный тракт с патрулём (мечник + лучник)
+        const w = 160 + Math.floor(Math.random() * 110);
+        platforms.push({ x: curX, y: curY, w, h: 160, type: 'stone', seed: i * 17 + num });
+        if (Math.random() < 0.75) decors.push({ x: curX + 24, y: curY, kind: Math.random() < 0.5 ? 'bamboo' : 'lantern' });
+        const enemyCount = w > 195 ? 2 : 1;
+        const localGuards = [];
+        for (let k = 0; k < enemyCount; k++) {
+          const ex = curX + 44 + k * 68;
+          const isArcher = (k === 1) || (Math.random() < 0.35);
+          const enObj = {
+            x: ex, y: curY - 35, startX: ex, patrol: Math.max(28, w * 0.28), w: 32, h: 35,
+            vx: 0, vy: 0, hp: isArcher ? (60 + num * 8) : (90 + num * 12), maxHp: isArcher ? (60 + num * 8) : (90 + num * 12),
+            boss: false, archer: isArcher, facing: -1, hurt: 0, stun: 0, atkWarn: 0, shootCd: 70, anim: Math.random() * 10
+          };
+          enemies.push(enObj);
+          localGuards.push(enObj);
+        }
+        if (sealsPlaced < 2 && i >= segments - 4 && localGuards.length > 0) {
+          sealsPlaced++;
+          barriers.push({ x: curX + w - 12, y: curY - 68, w: 10, h: 68, guards: localGuards });
+        }
+        coins.push({ x: curX + w / 2, y: curY - 22, taken: false });
+        const gap = 44 + Math.floor(Math.random() * 34);
+        curX += w + gap;
+        curY = Math.max(165, Math.min(265, curY + (Math.random() * 52 - 26)));
+      }
+    }
+
+    // Финальная платформа этапа: перед боссом (этап 2, 5, 8...) стоят Врата Замка Они, иначе — Ворота Тории
+    platforms.push({ x: curX, y: curY, w: 240, h: 160, type: 'stone', seed: 99 });
+    const toriiX = curX + 95;
+    const nextIsBoss = (num + 1) % 3 === 0;
+    decors.push({ x: toriiX, y: curY, kind: nextIsBoss ? 'castle_gate' : 'torii' });
+    gate = { x: toriiX + (nextIsBoss ? 26 : 15), y: curY - 30, isCastleGate: nextIsBoss };
+  }
 }
 function hitBox(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 function getPlatformUnder(ent) {
@@ -1528,43 +1622,14 @@ function getPlatformUnder(ent) {
   }
   return best;
 }
-function findNextStepPlatform(startPlat, goalPlat, isBoss) {
-  if (!startPlat || !goalPlat || startPlat === goalPlat) return null;
-  const maxGap = isBoss ? 320 : 120; 
-  const maxUp = isBoss ? 145 : 85;
-  const goalCenter = goalPlat.x + goalPlat.w / 2;
-  let best = null, bestScore = 999999;
-  for (let i = 0; i < platforms.length; i++) {
-    const nxt = platforms[i];
-    if (nxt === startPlat) continue;
-    const gapX = Math.max(0, Math.max(nxt.x - (startPlat.x + startPlat.w), startPlat.x - (nxt.x + nxt.w)));
-    const dyUp = startPlat.y - nxt.y;
-    if (gapX <= maxGap && dyUp <= maxUp) {
-      if (nxt === goalPlat) return nxt;
-      const nxtCenter = nxt.x + nxt.w / 2;
-      const score = Math.abs(nxtCenter - goalCenter) + Math.abs(nxt.y - goalPlat.y) * 1.5;
-      if (score < bestScore) { bestScore = score; best = nxt; }
-    }
+
+if (stageNum % 3 === 0 && enemies.every(e => e.hp <= 0)) {
+  document.getElementById('boss-hud').classList.add('hidden');
+  if (!gate) {
+    decors.push({ x: 610, y: 250, kind: 'torii' });
+    gate = { x: 625, y: 220, isCastleGate: false };
+    spawnPx(625, 225, '#fde047', 32, 3.6);
   }
-  return best;
-}
-
-
-function launchJumpToTarget(en, targetX, targetY) {
-  const startX = en.x + en.w / 2;
-  const startY = en.y + en.h;
-  const apexY = Math.min(startY, targetY) - 30;
-  const vy = -Math.sqrt(Math.max(14, 2 * 0.31 * (startY - apexY)));
-  const tUp = -vy / 0.31;
-  const tDown = Math.sqrt(Math.max(1, 2 * Math.max(4, targetY - apexY) / 0.31));
-  const totalFrames = Math.max(12, tUp + tDown);
-  en.vy = vy;
-  let rawVx = (targetX - startX) / totalFrames;
-  if (!en.boss) rawVx = Math.max(-3.4, Math.min(3.4, rawVx));
-  en.vx = rawVx;
-  en.facing = en.vx >= 0 ? 1 : -1;
-  en.grounded = false;
-  en.jumpCd = 18;
 }
 function updateEnemies() {
   const playerPlat = getPlatformUnder(player);
@@ -1946,7 +2011,53 @@ function drawPlatformsAndDecor() {
       px(x + 1, y - 44, 2, 44, '#dc2626'); px(x + 27, y - 44, 2, 44, '#dc2626');
       px(x - 7, y - 46, 45, 4, '#dc2626'); px(x - 3, y - 36, 37, 3, '#dc2626');
       px(x - 8, y - 48, 47, 2, '#0f172a'); px(x + 13, y - 43, 5, 7, '#0f172a');
-    } else if (d.kind === 'lantern') {
+    }
+        } else if (d.kind === 'building') {
+      const totalH = d.floors * d.floorH;
+      const topY = y - totalH;
+      // Темный интерьер помещения и несущие деревянные балки
+      px(x, topY, d.w, totalH, '#0b101b');
+      px(x, topY, 4, totalH, '#451a03');
+      px(x + d.w - 4, topY, 4, totalH, '#451a03');
+      for (let f = 0; f < d.floors; f++) {
+        const fy = y - f * d.floorH;
+        // Бумажные окна сёдзи с мягким лунным/тёплым отсветом на каждом этаже
+        for (let wx = x + 16; wx < x + d.w - 30; wx += 44) {
+          px(wx, fy - 38, 22, 24, '#1e293b');
+          px(wx + 2, fy - 36, 18, 20, f === 0 ? 'rgba(251, 146, 60, 0.16)' : 'rgba(148, 163, 184, 0.14)');
+          px(wx + 10, fy - 36, 1, 20, '#090d16');
+          px(wx + 2, fy - 26, 18, 1, '#090d16');
+        }
+        // Карниз между этажами
+        if (f > 0) {
+          px(x - 6, fy - 2, d.w + 12, 4, '#1e293b');
+          px(x - 8, fy - 4, d.w + 16, 2, '#475569');
+        }
+      }
+      // Изогнутая самурайская крыша пагоды над верхним этажом
+      px(x - 10, topY - 6, d.w + 20, 6, '#1e293b');
+      px(x - 14, topY - 8, 6, 3, '#334155');
+      px(x + d.w + 8, topY - 8, 6, 3, '#334155');
+      px(x - 4, topY - 11, d.w + 8, 5, '#0f172a');
+      px(x + 6, topY - 15, d.w - 12, 4, '#1e293b');
+    } else if (d.kind === 'castle_gate') {
+      px(x - 10, y - 68, 72, 68, '#1e293b');
+      px(x - 6, y - 64, 64, 64, '#334155');
+      px(x - 18, y - 73, 88, 6, '#0f172a');
+      px(x - 12, y - 78, 76, 5, '#1e293b');
+      px(x - 4, y - 82, 60, 4, '#334155');
+      px(x + 22, y - 86, 8, 4, '#eab308');
+      px(x + 4, y - 54, 7, 54, '#7f1d1d');
+      px(x + 41, y - 54, 7, 54, '#7f1d1d');
+      px(x + 11, y - 50, 30, 50, '#04060a');
+      px(x + 11, y - 54, 30, 4, '#991b1b');
+      px(x + 22, y - 63, 8, 7, '#dc2626');
+      px(x + 23, y - 66, 2, 3, '#fef08a');
+      px(x + 27, y - 66, 2, 3, '#fef08a');
+      const flk = Math.round(Math.sin(globalTick * 0.35) * 2);
+      px(x - 3, y - 34 - flk, 4, 5 + flk, '#f97316');
+      px(x + 51, y - 34 - flk, 4, 5 + flk, '#f97316');
+    else if (d.kind === 'lantern') {
       const flk = Math.sin(globalTick * 0.25 + x) * 3;
       const lg = ctx.createRadialGradient(x + 5, y - 18, 2, x + 5, y - 18, 30 + flk);
       lg.addColorStop(0, 'rgba(251, 146, 60, 0.35)');
@@ -1985,6 +2096,19 @@ for (const p of platforms) {
         px(rx, y - 13 + sag, 2, 1, '#b45309');
         if (rx % 12 === 0) px(rx, y - 12 + sag, 1, 12 - sag, '#b45309');
       }
+        for (let i = barriers.length - 1; i >= 0; i--) {
+    const b = barriers[i];
+    if (b.guards.every(g => g.hp <= 0)) {
+      spawnPx(b.x + 5, b.y + b.h / 2, '#facc15', 18, 2.8);
+      AudioSys.coin();
+      barriers.splice(i, 1);
+      continue;
+    }
+    const pulse = 0.35 + Math.sin(globalTick * 0.2) * 0.2;
+    ctx.fillStyle = 'rgba(239, 68, 68, ' + pulse + ')';
+    ctx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
+    px(b.x + 3, b.y, 4, b.h, '#fca5a5');
+  }
       px(x + 2, y + 6, p.w - 4, 4, '#291206');
       for (let bx = x; bx < x + p.w - 2; bx += 10) {
         const bw = Math.min(8, x + p.w - bx);
@@ -2032,13 +2156,21 @@ function drawItemsAndFx() {
       AudioSys.coin(); spawnPx(c.x, cy, '#fef08a', 10, 2);
     }
   }
-  if (gate) {
+    if (gate) {
     const gx = Math.round(gate.x), gy = Math.round(gate.y);
-    const pulse = Math.round(Math.sin(t * 2.5) * 2);
-    px(gx - 9 - pulse, gy - 8, 18 + pulse * 2, 38, 'rgba(52, 211, 153, 0.25)');
-    px(gx - 6, gy - 4, 12, 34, '#10b981'); px(gx - 2, gy, 4, 28, '#a7f3d0');
+    if (!gate.isCastleGate) {
+      const pulse = Math.round(Math.sin(t * 2.5) * 2);
+      px(gx - 9 - pulse, gy - 8, 18 + pulse * 2, 38, 'rgba(52, 211, 153, 0.25)');
+      px(gx - 6, gy - 4, 12, 34, '#10b981'); px(gx - 2, gy, 4, 28, '#a7f3d0');
+    }
     if (gateCooldown <= 0 && Math.abs((player.x + 10) - gx) < 22 && Math.abs((player.y + 23) - (gy + 14)) < 28) {
-      gate = null; AudioSys.coin(); generateStage(stageNum + 1);
+      if (gate.isCastleGate) {
+        gate = null;
+        castleEnterT = 42;
+        AudioSys.step();
+      } else {
+        gate = null; AudioSys.coin(); generateStage(stageNum + 1);
+      }
     }
   }
     for (let i = arrows.length - 1; i >= 0; i--) {
@@ -2229,6 +2361,7 @@ function loop() {
   if (gameState === 'menu') {
     drawMenuScene();
   } else if (gameState === 'playing') {
+    
     player.update();
     updateEnemies();
     document.getElementById('hp-fill').style.width = ((player.hp / player.maxHp) * 100) + '%';
@@ -2253,6 +2386,17 @@ function loop() {
     player.draw();
     drawItemsAndFx();
     ctx.restore();
+        if (castleEnterT > 0) {
+      castleEnterT--;
+      player.vx = 1.4;
+      player.facing = 1;
+      const fadeAlpha = Math.min(1, (42 - castleEnterT) / 34);
+      ctx.fillStyle = 'rgba(4, 6, 10, ' + fadeAlpha + ')';
+      ctx.fillRect(0, 0, W, H);
+      if (castleEnterT === 0) {
+        generateStage(stageNum + 1);
+      }
+    }
   }
 }
 function startGame() {
