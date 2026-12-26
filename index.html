@@ -1386,10 +1386,10 @@ this.vy += 0.31;
 }
 this.x += this.vx;
 for (const p of platforms) {
-if (hitBox(this, p)) {
-if (this.vx > 0) this.x = p.x - this.w; else if (this.vx < 0) this.x = p.x + p.w;
-this.vx = 0;
-}
+  if (p.type !== 'bridge' && hitBox(this, p)) {
+    if (this.vx > 0) this.x = p.x - this.w; else if (this.vx < 0) this.x = p.x + p.w;
+    this.vx = 0;
+  }
 }
   for (const b of barriers) {
   if (b.guards.some(g => g.hp > 0) && hitBox(this, b)) {
@@ -1460,7 +1460,7 @@ if (this.hp <= 0) { this.isDead = true; this.deadTimer = 0; }
 let platforms = new Array(), enemies = new Array(), coins = new Array(), decors = new Array(), arrows = new Array(), barriers = new Array(), gate = null, cam = { x: 0, y: 0 }, castleEnterT = 0;
 
 function spawnBuilding(startX, groundY, floors, width, stageNum, hasSeal) {
-  const floorH = 54;
+  const floorH = 68;
   // Каменный фундамент постройки
   platforms.push({ x: startX, y: groundY, w: width, h: 160, type: 'stone', seed: Math.floor(startX) });
   // Задний фон помещения (деревянные стены, окна сёдзи, крыша пагоды)
