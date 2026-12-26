@@ -1493,13 +1493,15 @@ function spawnBuilding(startX, groundY, floors, width, stageNum, hasSeal) {
 
   // Запечатанный энергетический барьер на выходе из башни/заставы (не даёт пробежать мимо на Shift)
   if (hasSeal && roomEnemies.length > 0) {
-    barriers.push({
-      x: startX + width - 14,
-      y: groundY - floors * floorH - 18,
-      w: 10,
-      h: floors * floorH + 18,
-      guards: roomEnemies
-    });
+  barriers.push({
+  x: startX + width - 14,
+  y: -400,
+  w: 10,
+  h: 900,
+  visY: groundY - floors * floorH - 18,
+  visH: floors * floorH + 18,
+  guards: roomEnemies
+});
   }
 }
 
@@ -1559,20 +1561,15 @@ function generateStage(num) {
         const gap = 46 + Math.floor(Math.random() * 34);
         curX += bw + gap;
         curY = Math.max(175, Math.min(265, curY + (Math.random() * 44 - 22)));
-      } else if (roll < 0.68) {
-        // Длинный подвесной канатный мост (иногда с верхним ярусом)
-        const w = 135 + Math.floor(Math.random() * 75);
-        platforms.push({ x: curX, y: curY, w, h: 12, type: 'bridge', seed: i * 19 + num });
-        if (Math.random() < 0.45) {
-          platforms.push({ x: curX + 20, y: curY - 52, w: w - 40, h: 10, type: 'bridge', seed: i * 29 + num });
-          coins.push({ x: curX + w / 2, y: curY - 72, taken: false });
-        } else {
-          coins.push({ x: curX + w / 2, y: curY - 22, taken: false });
-        }
-        const gap = 44 + Math.floor(Math.random() * 32);
-        curX += w + gap;
-        curY = Math.max(165, Math.min(265, curY + (Math.random() * 48 - 24)));
-      } else {
+       } else if (roll < 0.68) {
+     // Одиночный подвесной канатный мост над пропастью
+     const w = 135 + Math.floor(Math.random() * 65);
+     platforms.push({ x: curX, y: curY, w, h: 12, type: 'bridge', seed: i * 19 + num });
+     coins.push({ x: curX + w / 2, y: curY - 22, taken: false });
+     const gap = 46 + Math.floor(Math.random() * 30);
+     curX += w + gap;
+     curY = Math.max(175, Math.min(260, curY + (Math.random() * 40 - 20)));
+   } else {
         // Открытый каменный тракт с патрулём (мечник + лучник)
         const w = 160 + Math.floor(Math.random() * 110);
         platforms.push({ x: curX, y: curY, w, h: 160, type: 'stone', seed: i * 17 + num });
@@ -1592,7 +1589,15 @@ function generateStage(num) {
         }
         if (sealsPlaced < 2 && i >= segments - 4 && localGuards.length > 0) {
           sealsPlaced++;
-          barriers.push({ x: curX + w - 12, y: curY - 68, w: 10, h: 68, guards: localGuards });
+          barriers.push({
+  x: curX + w - 12,
+  y: -400,
+  w: 10,
+  h: 900,
+  visY: curY - 68,
+  visH: 68,
+  guards: localGuards
+});
         }
         coins.push({ x: curX + w / 2, y: curY - 22, taken: false });
         const gap = 44 + Math.floor(Math.random() * 34);
@@ -2135,15 +2140,17 @@ for (const p of platforms) {
         for (let i = barriers.length - 1; i >= 0; i--) {
     const b = barriers[i];
     if (b.guards.every(g => g.hp <= 0)) {
-      spawnPx(b.x + 5, b.y + b.h / 2, '#facc15', 18, 2.8);
+      spawnPx(b.x + 5, (b.visY || b.y) + (b.visH || 60) / 2, '#facc15', 18, 2.8);
       AudioSys.coin();
       barriers.splice(i, 1);
       continue;
     }
+    const vy = b.visY !== undefined ? b.visY : b.y;
+    const vh = b.visH !== undefined ? b.visH : b.h;
     const pulse = 0.35 + Math.sin(globalTick * 0.2) * 0.2;
     ctx.fillStyle = 'rgba(239, 68, 68, ' + pulse + ')';
-    ctx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
-    px(b.x + 3, b.y, 4, b.h, '#fca5a5');
+    ctx.fillRect(Math.round(b.x), Math.round(vy), b.w, vh);
+    px(b.x + 3, vy, 4, vh, '#fca5a5');
   }
       px(x + 2, y + 6, p.w - 4, 4, '#291206');
       for (let bx = x; bx < x + p.w - 2; bx += 10) {
